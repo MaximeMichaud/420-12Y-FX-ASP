@@ -1,0 +1,24 @@
+@use 'bootstrap/scss/bootstrap' with (
+  $primary: #215c50,
+  $body-color: #20342f,
+  $body-bg: #f4f7f5
+);
+
+.accueil {
+  max-width: 48rem;
+}
+
+.voyant {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: #697773;
+
+  &[data-etat='disponible'] {
+    background: #287653;
+  }
+
+  &[data-etat='indisponible'] {
+    background: #af3835;
+  }
+}
