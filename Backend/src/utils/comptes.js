@@ -1,4 +1,4 @@
-import { User } from '../models/index.js'
+import { sequelize, User, Entreprise } from '../models/index.js'
 import HttpError from './HttpError.js'
 import {
   objet, estVide, champsManquants, exigerChamps, rejeterInvalides,
@@ -49,4 +49,34 @@ export async function verifierCourrielLibre(courriel, idExclu, transaction) {
   if (existant && existant.id !== idExclu) {
     throw new HttpError(409, 'Cette adresse courriel est déjà utilisée.', { courriel: 'Cette adresse courriel est déjà utilisée.' })
   }
+}
+
+export async function chargerCompte(id) {
+  const utilisateur = await User.findByPk(id, { include: { model: Entreprise, as: 'entreprise' } })
+  if (!utilisateur) throw new HttpError(404, 'Utilisateur introuvable.')
+  const { entreprise, ...reste } = utilisateur.toJSON()
+  return { utilisateur: reste, entreprise: entreprise ?? null }
+}
+
+// Only whitelisted fields are written: role, actif and motDePasse are ignored if they are sent.
+export async function mettreAJourCompte(utilisateur, corps) {
+  const avecEntreprise = utilisateur.role === 'entreprise'
+  const donnees = validerCompte(corps, { avecEntreprise })
+  await sequelize.transaction(async (transaction) => {
+    await verifierCourrielLibre(donnees.utilisateur.courriel, utilisateur.id, transaction)
+    await utilisateur.update(donnees.utilisateur, { transaction })
+    if (avecEntreprise) {
+      const fiche = await Entreprise.findOne({ where: { userId: utilisateur.id }, transaction })
+      if (fiche) await fiche.update(donnees.entreprise, { transaction })
+      else await Entreprise.create({ ...donnees.entreprise, userId: utilisateur.id }, { transaction })
+    }
+  })
+  return chargerCompte(utilisateur.id)
+}
+
+// The platform must always keep at least one active administrator.
+export async function verifierPasDernierAdmin(utilisateur) {
+  if (utilisateur.role !== 'admin' || !utilisateur.actif) return
+  const adminsActifs = await User.count({ where: { role: 'admin', actif: true } })
+  if (adminsActifs <= 1) throw new HttpError(409, 'Le dernier administrateur actif ne peut pas être désactivé.')
 }
