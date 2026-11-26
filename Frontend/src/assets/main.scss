@@ -1,24 +1,21 @@
-@use 'bootstrap/scss/bootstrap' with (
+@use 'bootstrap/scss/bootstrap' as bs with (
   $primary: #215c50,
   $body-color: #20342f,
   $body-bg: #f4f7f5
 );
 
-.accueil {
-  max-width: 48rem;
+.accueil-hero {
+  max-width: 40rem;
 }
 
-.voyant {
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-  background: #697773;
+.carte-formulaire {
+  max-width: 36rem;
+  padding: 1.5rem;
+  background: bs.$white;
+  border: bs.$border-width solid bs.$border-color;
+  border-radius: bs.$border-radius-lg;
 
-  &[data-etat='disponible'] {
-    background: #287653;
-  }
-
-  &[data-etat='indisponible'] {
-    background: #af3835;
+  @include bs.media-breakpoint-up(sm) {
+    padding: 2rem;
   }
 }

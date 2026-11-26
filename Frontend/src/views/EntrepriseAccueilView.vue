@@ -1,0 +1,40 @@
+<script setup>
+import { onMounted, ref } from 'vue'
+import { useProfilStore } from '@/stores/profil'
+import { lireErreur } from '@/utils/erreurs'
+import { formaterTelephone } from '@/utils/validation'
+
+const profil = useProfilStore()
+const message = ref('')
+
+onMounted(async () => {
+  try {
+    await profil.charger()
+  } catch (erreur) {
+    message.value = lireErreur(erreur).message
+  }
+})
+</script>
+
+<template>
+  <main class="container py-5">
+    <h1 class="h3 mb-2">Espace entreprise</h1>
+    <div v-if="message" class="alert alert-danger" role="alert">{{ message }}</div>
+    <p v-else-if="!profil.entreprise" class="text-body-secondary" role="status">Chargement…</p>
+    <section v-else class="card mt-3" aria-labelledby="titre-fiche">
+      <div class="card-body">
+        <h2 id="titre-fiche" class="h4 card-title">{{ profil.entreprise.nom }}</h2>
+        <dl class="row mb-0">
+          <dt class="col-sm-3">Adresse</dt>
+          <dd class="col-sm-9">{{ profil.entreprise.adresse }}</dd>
+          <dt class="col-sm-3">Téléphone</dt>
+          <dd class="col-sm-9">{{ formaterTelephone(profil.entreprise.telephone) }}</dd>
+          <template v-if="profil.entreprise.description">
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9 mb-0">{{ profil.entreprise.description }}</dd>
+          </template>
+        </dl>
+      </div>
+    </section>
+  </main>
+</template>

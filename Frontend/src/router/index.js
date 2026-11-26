@@ -1,9 +1,72 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 import AccueilView from '@/views/AccueilView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [{ path: '/', name: 'accueil', component: AccueilView }],
+  routes: [
+    { path: '/', name: 'accueil', component: AccueilView, meta: { titre: 'Accueil' } },
+    {
+      path: '/connexion',
+      name: 'connexion',
+      component: () => import('@/views/ConnexionView.vue'),
+      meta: { visiteur: true, titre: 'Connexion' },
+    },
+    {
+      path: '/inscription',
+      name: 'inscription',
+      component: () => import('@/views/InscriptionClientView.vue'),
+      meta: { visiteur: true, titre: 'Créer un compte client' },
+    },
+    {
+      path: '/inscription-entreprise',
+      name: 'inscription-entreprise',
+      component: () => import('@/views/InscriptionEntrepriseView.vue'),
+      meta: { visiteur: true, titre: 'Inscrire mon entreprise' },
+    },
+    {
+      path: '/client',
+      name: 'client-accueil',
+      component: () => import('@/views/ClientAccueilView.vue'),
+      meta: { requiresAuth: true, roles: ['client'], titre: 'Espace client' },
+    },
+    {
+      path: '/entreprise',
+      name: 'entreprise-accueil',
+      component: () => import('@/views/EntrepriseAccueilView.vue'),
+      meta: { requiresAuth: true, roles: ['entreprise'], titre: 'Espace entreprise' },
+    },
+    {
+      path: '/admin',
+      name: 'admin-accueil',
+      component: () => import('@/views/AdminAccueilView.vue'),
+      meta: { requiresAuth: true, roles: ['admin'], titre: 'Administration' },
+    },
+    {
+      path: '/:cheminInconnu(.*)*',
+      name: 'introuvable',
+      component: () => import('@/views/PageIntrouvableView.vue'),
+      meta: { titre: 'Page introuvable' },
+    },
+  ],
+})
+
+let sessionRestauree = false
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  if (!sessionRestauree) {
+    sessionRestauree = true
+    await auth.restaurerSession()
+  }
+  // Login and registration pages are for visitors only.
+  if (to.meta.visiteur && auth.estConnecte) return auth.accueil
+  if (to.meta.requiresAuth && !auth.estConnecte) return { name: 'connexion', query: { redirection: to.fullPath } }
+  if (to.meta.roles && !to.meta.roles.includes(auth.role)) return auth.accueil
+})
+
+router.afterEach((to) => {
+  document.title = to.meta.titre ? `${to.meta.titre} · Gestion de rendez-vous` : 'Gestion de rendez-vous'
 })
 
 export default router

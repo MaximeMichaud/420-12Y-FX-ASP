@@ -1,34 +1,24 @@
 <script setup>
-import { onMounted } from 'vue'
-import { useServiceStore } from '@/stores/service'
+import { useAuthStore } from '@/stores/auth'
 
-const service = useServiceStore()
-const messages = {
-  verification: 'Vérification de la connexion…',
-  disponible: 'API en ligne',
-  indisponible: 'Connexion à l’API impossible',
-}
-
-onMounted(service.verifierDisponibilite)
+const auth = useAuthStore()
 </script>
 
 <template>
-  <main class="container accueil py-5">
-    <h1 class="fw-semibold mb-4">Gestion de rendez-vous</h1>
-    <section class="bg-white border rounded-3 p-4" aria-labelledby="titre-etat">
-      <h2 id="titre-etat" class="h5 mb-3">État du service</h2>
-      <p class="d-flex align-items-center gap-2 mb-0" role="status">
-        <span class="voyant" :data-etat="service.etat" aria-hidden="true"></span>
-        {{ messages[service.etat] }}
+  <main class="container py-5">
+    <section class="accueil-hero text-center mx-auto">
+      <h1 class="display-6 fw-semibold mb-3">Gestion de rendez-vous</h1>
+      <p class="lead mb-4">
+        Prenez rendez-vous en ligne auprès d’entreprises de tous les secteurs, au moment qui vous convient.
       </p>
-      <button
-        v-if="service.etat === 'indisponible'"
-        type="button"
-        class="btn btn-outline-primary mt-3"
-        @click="service.verifierDisponibilite"
-      >
-        Réessayer
-      </button>
+      <div v-if="auth.estConnecte">
+        <RouterLink :to="auth.accueil" class="btn btn-primary btn-lg">Aller à mon espace</RouterLink>
+      </div>
+      <div v-else class="d-grid d-sm-flex gap-2 justify-content-center">
+        <RouterLink :to="{ name: 'connexion' }" class="btn btn-primary btn-lg">Se connecter</RouterLink>
+        <RouterLink :to="{ name: 'inscription' }" class="btn btn-outline-primary btn-lg">Créer un compte client</RouterLink>
+        <RouterLink :to="{ name: 'inscription-entreprise' }" class="btn btn-outline-primary btn-lg">Inscrire mon entreprise</RouterLink>
+      </div>
     </section>
   </main>
 </template>
