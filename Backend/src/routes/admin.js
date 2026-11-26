@@ -1,0 +1,76 @@
+import { Router } from 'express'
+import bcrypt from 'bcrypt'
+import { Op } from 'sequelize'
+import { User, Entreprise } from '../models/index.js'
+import { ROLES } from '../models/User.js'
+import { authentifier, autoriser } from '../middlewares/auth.js'
+import { chargerCompte, mettreAJourCompte, verifierPasDernierAdmin } from '../utils/comptes.js'
+import HttpError from '../utils/HttpError.js'
+import { objet, champsManquants, exigerChamps, rejeterInvalides, erreurMotDePasse, lireIdentifiant } from '../utils/validation.js'
+
+const router = Router()
+
+router.use(authentifier, autoriser('admin'))
+
+async function trouverUtilisateur(id) {
+  const utilisateur = await User.findByPk(lireIdentifiant(id))
+  if (!utilisateur) throw new HttpError(404, 'Utilisateur introuvable.')
+  return utilisateur
+}
+
+router.get('/utilisateurs', async (req, res) => {
+  const { q, role, actif } = req.query
+  rejeterInvalides({
+    role: role === undefined || ROLES.includes(role) ? null : 'Rôle inconnu.',
+    actif: actif === undefined || ['true', 'false'].includes(actif) ? null : 'Valeur attendue : true ou false.',
+  })
+  const where = {}
+  if (role) where.role = role
+  if (actif) where.actif = actif === 'true'
+  if (typeof q === 'string' && q.trim()) {
+    const motif = `%${q.trim()}%`
+    where[Op.or] = [
+      { prenom: { [Op.like]: motif } },
+      { nom: { [Op.like]: motif } },
+      { courriel: { [Op.like]: motif } },
+      { '$entreprise.nom$': { [Op.like]: motif } },
+    ]
+  }
+  const utilisateurs = await User.findAll({
+    where,
+    include: { model: Entreprise, as: 'entreprise', attributes: ['id', 'nom'] },
+    order: [['nom', 'ASC'], ['prenom', 'ASC']],
+  })
+  res.json(utilisateurs)
+})
+
+router.get('/utilisateurs/:id', async (req, res) => {
+  res.json(await chargerCompte(lireIdentifiant(req.params.id)))
+})
+
+router.put('/utilisateurs/:id', async (req, res) => {
+  res.json(await mettreAJourCompte(await trouverUtilisateur(req.params.id), req.body))
+})
+
+// Forgotten password: the admin sets a temporary one and gives it to the user outside the application.
+router.put('/utilisateurs/:id/mot-de-passe', async (req, res) => {
+  const utilisateur = await trouverUtilisateur(req.params.id)
+  const corps = objet(req.body)
+  exigerChamps(champsManquants(corps, ['nouveauMotDePasse']))
+  rejeterInvalides({ nouveauMotDePasse: erreurMotDePasse(corps.nouveauMotDePasse) })
+  await utilisateur.update({ motDePasse: await bcrypt.hash(corps.nouveauMotDePasse, 10) })
+  res.status(204).end()
+})
+
+// No account is ever deleted: the admin only switches the active flag.
+router.patch('/utilisateurs/:id/statut', async (req, res) => {
+  const utilisateur = await trouverUtilisateur(req.params.id)
+  const corps = objet(req.body)
+  exigerChamps(champsManquants(corps, ['actif']))
+  rejeterInvalides({ actif: typeof corps.actif === 'boolean' ? null : 'Valeur attendue : true ou false.' })
+  if (!corps.actif) await verifierPasDernierAdmin(utilisateur)
+  await utilisateur.update({ actif: corps.actif })
+  res.json(utilisateur)
+})
+
+export default router

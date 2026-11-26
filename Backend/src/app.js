@@ -1,6 +1,7 @@
 import express from 'express'
 import authRoutes from './routes/auth.js'
 import profilRoutes from './routes/profil.js'
+import adminRoutes from './routes/admin.js'
 import { gererErreurs, routeIntrouvable } from './middlewares/gererErreurs.js'
 
 const app = express()
@@ -14,6 +15,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes)
 app.use('/api/profil', profilRoutes)
+app.use('/api/admin', adminRoutes)
 
 app.use('/api', routeIntrouvable)
 app.use(gererErreurs)
