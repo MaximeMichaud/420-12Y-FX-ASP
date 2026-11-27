@@ -20,7 +20,9 @@ const route = useRoute()
 const router = useRouter()
 const menuOuvert = ref(false)
 
-const liens = computed(() => (auth.estConnecte ? LIENS_PAR_ROLE[auth.role] : LIENS_VISITEUR))
+const liens = computed(() =>
+  auth.estConnecte ? [...LIENS_PAR_ROLE[auth.role], { nom: 'profil', libelle: 'Mon profil' }] : LIENS_VISITEUR,
+)
 
 watch(() => route.fullPath, () => {
   menuOuvert.value = false

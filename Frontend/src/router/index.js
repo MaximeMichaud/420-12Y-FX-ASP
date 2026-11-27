@@ -43,6 +43,18 @@ const router = createRouter({
       meta: { requiresAuth: true, roles: ['admin'], titre: 'Administration' },
     },
     {
+      path: '/profil',
+      name: 'profil',
+      component: () => import('@/views/ProfilView.vue'),
+      meta: { requiresAuth: true, titre: 'Mon profil' },
+    },
+    {
+      path: '/profil/mot-de-passe',
+      name: 'mot-de-passe',
+      component: () => import('@/views/ChangerMotDePasseView.vue'),
+      meta: { requiresAuth: true, titre: 'Changer mon mot de passe' },
+    },
+    {
       path: '/:cheminInconnu(.*)*',
       name: 'introuvable',
       component: () => import('@/views/PageIntrouvableView.vue'),

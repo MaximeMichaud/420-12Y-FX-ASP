@@ -1,18 +1,29 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import api from '@/services/api'
+import { useAuthStore } from './auth'
 
 export const useProfilStore = defineStore('profil', () => {
   const utilisateur = ref(null)
   const entreprise = ref(null)
 
+  function appliquer(donnees) {
+    utilisateur.value = donnees.utilisateur
+    entreprise.value = donnees.entreprise
+    useAuthStore().utilisateur = donnees.utilisateur
+  }
+
   async function charger() {
     utilisateur.value = null
     entreprise.value = null
     const { data } = await api.get('/profil')
-    utilisateur.value = data.utilisateur
-    entreprise.value = data.entreprise
+    appliquer(data)
   }
 
-  return { utilisateur, entreprise, charger }
+  async function enregistrer(donnees) {
+    const { data } = await api.put('/profil', donnees)
+    appliquer(data)
+  }
+
+  return { utilisateur, entreprise, charger, enregistrer }
 })
