@@ -2,18 +2,21 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { ROLES } from '@/utils/libelles'
 
 const LIENS_PAR_ROLE = {
   client: [{ nom: 'client-accueil', libelle: 'Mon espace' }],
   entreprise: [{ nom: 'entreprise-accueil', libelle: 'Mon entreprise' }],
-  admin: [{ nom: 'admin-accueil', libelle: 'Administration' }],
+  admin: [
+    { nom: 'admin-accueil', libelle: 'Administration' },
+    { nom: 'admin-utilisateurs', libelle: 'Utilisateurs' },
+  ],
 }
 const LIENS_VISITEUR = [
   { nom: 'connexion', libelle: 'Connexion' },
   { nom: 'inscription', libelle: 'Créer un compte' },
   { nom: 'inscription-entreprise', libelle: 'Inscrire mon entreprise' },
 ]
-const ROLES = { client: 'Client', entreprise: 'Entreprise', admin: 'Administrateur' }
 
 const auth = useAuthStore()
 const route = useRoute()
