@@ -80,7 +80,7 @@ function soumettre() {
     <fieldset v-if="avecEntreprise" class="mb-2">
       <legend class="h5 mb-3">Votre entreprise</legend>
       <ChampFormulaire id="entreprise-nom" v-model="entreprise.nom" label="Nom de l’entreprise" autocomplete="organization" requis :erreur="erreurs['entreprise.nom']" />
-      <ChampFormulaire id="entreprise-adresse" v-model="entreprise.adresse" label="Adresse" autocomplete="street-address" requis :erreur="erreurs['entreprise.adresse']" />
+      <ChampFormulaire id="entreprise-adresse" v-model="entreprise.adresse" label="Adresse" autocomplete="on" requis :erreur="erreurs['entreprise.adresse']" />
       <ChampFormulaire
         id="entreprise-telephone"
         v-model="entreprise.telephone"

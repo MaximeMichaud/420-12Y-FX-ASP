@@ -12,10 +12,14 @@ const emit = defineEmits(['confirmer'])
 
 const id = useId()
 const element = ref(null)
+// Bootstrap only gives the element its dialog role while it is shown, so the label follows the same state.
+const ouverte = ref(false)
 let modale = null
 
 onMounted(() => {
   modale = new Modal(element.value)
+  element.value.addEventListener('show.bs.modal', () => { ouverte.value = true })
+  element.value.addEventListener('hidden.bs.modal', () => { ouverte.value = false })
 })
 
 onBeforeUnmount(() => {
@@ -39,7 +43,7 @@ defineExpose({ ouvrir: () => modale.show(), fermer })
 </script>
 
 <template>
-  <div ref="element" class="modal fade" tabindex="-1" :aria-labelledby="`${id}-titre`" aria-hidden="true">
+  <div ref="element" class="modal fade" tabindex="-1" :aria-labelledby="ouverte ? `${id}-titre` : undefined" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">

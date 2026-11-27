@@ -71,7 +71,7 @@ function enregistrer() {
     <fieldset v-if="avecEntreprise" class="mb-2">
       <legend class="h5 mb-3">Entreprise</legend>
       <ChampFormulaire id="profil-entreprise-nom" v-model="fiche.nom" label="Nom de l’entreprise" autocomplete="organization" requis :erreur="erreurs['entreprise.nom']" />
-      <ChampFormulaire id="profil-entreprise-adresse" v-model="fiche.adresse" label="Adresse" autocomplete="street-address" requis :erreur="erreurs['entreprise.adresse']" />
+      <ChampFormulaire id="profil-entreprise-adresse" v-model="fiche.adresse" label="Adresse" autocomplete="on" requis :erreur="erreurs['entreprise.adresse']" />
       <ChampFormulaire id="profil-entreprise-telephone" v-model="fiche.telephone" label="Téléphone" type="tel" autocomplete="tel" requis :erreur="erreurs['entreprise.telephone']" />
       <ChampFormulaire id="profil-entreprise-description" v-model="fiche.description" label="Description" multiligne :erreur="erreurs['entreprise.description']" />
     </fieldset>
