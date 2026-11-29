@@ -25,5 +25,8 @@ export const useProfilStore = defineStore('profil', () => {
     appliquer(data)
   }
 
-  return { utilisateur, entreprise, charger, enregistrer }
+  const changerMotDePasse = (motDePasseActuel, nouveauMotDePasse) =>
+    api.put('/profil/mot-de-passe', { motDePasseActuel, nouveauMotDePasse })
+
+  return { utilisateur, entreprise, charger, enregistrer, changerMotDePasse }
 })

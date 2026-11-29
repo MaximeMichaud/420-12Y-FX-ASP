@@ -4,5 +4,6 @@ import BarreNavigation from '@/components/BarreNavigation.vue'
 
 <template>
   <BarreNavigation />
-  <RouterView />
+  <!-- Both registration routes share one view, so each route name gets a fresh instance. -->
+  <RouterView :key="$route.name" />
 </template>

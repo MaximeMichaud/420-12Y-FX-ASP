@@ -15,13 +15,14 @@ const router = createRouter({
     {
       path: '/inscription',
       name: 'inscription',
-      component: () => import('@/views/InscriptionClientView.vue'),
+      component: () => import('@/views/InscriptionView.vue'),
       meta: { visiteur: true, titre: 'Créer un compte client' },
     },
     {
       path: '/inscription-entreprise',
       name: 'inscription-entreprise',
-      component: () => import('@/views/InscriptionEntrepriseView.vue'),
+      component: () => import('@/views/InscriptionView.vue'),
+      props: { avecEntreprise: true },
       meta: { visiteur: true, titre: 'Inscrire mon entreprise' },
     },
     {

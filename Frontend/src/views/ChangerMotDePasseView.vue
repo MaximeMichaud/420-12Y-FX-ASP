@@ -1,10 +1,10 @@
 <script setup>
 import { ref } from 'vue'
 import FormulaireMotDePasse from '@/components/FormulaireMotDePasse.vue'
-import { useAuthStore } from '@/stores/auth'
+import { useProfilStore } from '@/stores/profil'
 import { lireErreur } from '@/utils/erreurs'
 
-const auth = useAuthStore()
+const profil = useProfilStore()
 const formulaire = ref(null)
 const erreursServeur = ref({})
 const message = ref('')
@@ -16,7 +16,7 @@ async function changer({ motDePasseActuel, nouveauMotDePasse }) {
   message.value = ''
   succes.value = ''
   try {
-    await auth.changerMotDePasse(motDePasseActuel, nouveauMotDePasse)
+    await profil.changerMotDePasse(motDePasseActuel, nouveauMotDePasse)
     formulaire.value.vider()
     succes.value = 'Votre mot de passe a été changé.'
   } catch (erreur) {

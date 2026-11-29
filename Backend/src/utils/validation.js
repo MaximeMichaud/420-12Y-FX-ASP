@@ -1,6 +1,6 @@
 import HttpError from './HttpError.js'
 
-const COURRIEL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const COURRIEL = /^[^\s@]+@([^\s@.]+\.)+[^\s@.]{2,}$/
 const TELEPHONE = /^[\d\s().+-]+$/
 
 export const objet = (valeur) => (valeur && typeof valeur === 'object' && !Array.isArray(valeur) ? valeur : {})

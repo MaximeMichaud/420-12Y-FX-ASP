@@ -1,4 +1,4 @@
-const COURRIEL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const COURRIEL = /^[^\s@]+@([^\s@.]+\.)+[^\s@.]{2,}$/
 
 export const OBLIGATOIRE = 'Ce champ est obligatoire.'
 export const REGLE_MOT_DE_PASSE = 'Au moins 8 caractères, dont une majuscule, une minuscule, un chiffre et un symbole.'

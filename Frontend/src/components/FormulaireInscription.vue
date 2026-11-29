@@ -20,18 +20,20 @@ watch(() => props.erreursServeur, (valeur) => {
   erreurs.value = { ...valeur }
 })
 
+function validerEntreprise(e) {
+  for (const champ of ['nom', 'adresse', 'telephone']) if (estVide(entreprise[champ])) e[`entreprise.${champ}`] = OBLIGATOIRE
+  if (!e['entreprise.telephone'] && !telephoneValide(entreprise.telephone)) {
+    e['entreprise.telephone'] = 'Le téléphone doit contenir 10 chiffres.'
+  }
+}
+
 function valider() {
   const e = {}
   for (const champ of ['prenom', 'nom', 'courriel', 'motDePasse']) if (estVide(champs[champ])) e[champ] = OBLIGATOIRE
   if (!e.courriel && !courrielValide(champs.courriel)) e.courriel = 'Adresse courriel invalide.'
   if (!e.motDePasse && !motDePasseConforme(champs.motDePasse)) e.motDePasse = REGLE_MOT_DE_PASSE
   if (champs.confirmation !== champs.motDePasse) e.confirmation = 'La confirmation ne correspond pas au mot de passe.'
-  if (props.avecEntreprise) {
-    for (const champ of ['nom', 'adresse', 'telephone']) if (estVide(entreprise[champ])) e[`entreprise.${champ}`] = OBLIGATOIRE
-    if (!e['entreprise.telephone'] && !telephoneValide(entreprise.telephone)) {
-      e['entreprise.telephone'] = 'Le téléphone doit contenir 10 chiffres.'
-    }
-  }
+  if (props.avecEntreprise) validerEntreprise(e)
   erreurs.value = e
   return Object.keys(e).length === 0
 }

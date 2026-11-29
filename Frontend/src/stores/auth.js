@@ -4,7 +4,7 @@ import api from '@/services/api'
 
 const CLE_JETON = 'gestion-rdv.jeton'
 
-export const ACCUEIL_PAR_ROLE = { client: 'client-accueil', entreprise: 'entreprise-accueil', admin: 'admin-accueil' }
+const ACCUEIL_PAR_ROLE = { client: 'client-accueil', entreprise: 'entreprise-accueil', admin: 'admin-accueil' }
 
 function lireJeton() {
   try {
@@ -53,9 +53,6 @@ export const useAuthStore = defineStore('auth', () => {
   const inscrire = (donnees) => api.post('/auth/inscription', donnees)
   const inscrireEntreprise = (donnees) => api.post('/auth/inscription-entreprise', donnees)
 
-  const changerMotDePasse = (motDePasseActuel, nouveauMotDePasse) =>
-    api.put('/profil/mot-de-passe', { motDePasseActuel, nouveauMotDePasse })
-
   async function desactiverCompte() {
     await api.post('/profil/desactivation')
     deconnecter()
@@ -63,6 +60,6 @@ export const useAuthStore = defineStore('auth', () => {
 
   return {
     token, utilisateur, estConnecte, role, accueil,
-    connecter, deconnecter, restaurerSession, inscrire, inscrireEntreprise, changerMotDePasse, desactiverCompte,
+    connecter, deconnecter, restaurerSession, inscrire, inscrireEntreprise, desactiverCompte,
   }
 })

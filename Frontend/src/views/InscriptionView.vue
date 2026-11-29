@@ -5,6 +5,8 @@ import FormulaireInscription from '@/components/FormulaireInscription.vue'
 import { useAuthStore } from '@/stores/auth'
 import { lireErreur } from '@/utils/erreurs'
 
+// Shared by the client and company registration routes: the router passes avecEntreprise.
+const props = defineProps({ avecEntreprise: Boolean })
 const auth = useAuthStore()
 const router = useRouter()
 const erreursServeur = ref({})
@@ -15,8 +17,8 @@ async function inscrire(donnees) {
   enCours.value = true
   message.value = ''
   try {
-    await auth.inscrire(donnees)
-    // No automatic login: the new client signs in with the account just created.
+    await (props.avecEntreprise ? auth.inscrireEntreprise(donnees) : auth.inscrire(donnees))
+    // No automatic login: the new account signs in on the login page.
     await router.push({ name: 'connexion', query: { message: 'inscription' } })
   } catch (erreur) {
     ;({ message: message.value, erreurs: erreursServeur.value } = lireErreur(erreur))
@@ -29,10 +31,10 @@ async function inscrire(donnees) {
 <template>
   <main class="container py-5">
     <div class="carte-formulaire mx-auto">
-      <h1 class="h3 mb-1">Créer mon compte client</h1>
+      <h1 class="h3 mb-1">{{ avecEntreprise ? 'Inscrire mon entreprise' : 'Créer mon compte client' }}</h1>
       <p class="text-body-secondary mb-4">Les champs marqués d’un astérisque (*) sont obligatoires.</p>
       <div v-if="message" class="alert alert-danger" role="alert">{{ message }}</div>
-      <FormulaireInscription :erreurs-serveur="erreursServeur" :en-cours="enCours" @soumettre="inscrire" />
+      <FormulaireInscription :avec-entreprise="avecEntreprise" :erreurs-serveur="erreursServeur" :en-cours="enCours" @soumettre="inscrire" />
       <p class="mt-4 mb-0">Déjà inscrit ? <RouterLink :to="{ name: 'connexion' }">Se connecter</RouterLink></p>
     </div>
   </main>
