@@ -1,7 +1,7 @@
 <script setup>
 import { reactive, ref, watch } from 'vue'
 import ChampFormulaire from './ChampFormulaire.vue'
-import { OBLIGATOIRE, REGLE_MOT_DE_PASSE, estVide, motDePasseConforme } from '@/utils/validation'
+import { OBLIGATOIRE, REGLE_MOT_DE_PASSE, estVide, erreurMotDePasse } from '@/utils/validation'
 
 const props = defineProps({
   // The admin reset form has no "current password" field.
@@ -23,9 +23,10 @@ watch(() => props.erreursServeur, (valeur) => {
 function valider() {
   const e = {}
   if (props.avecActuel && estVide(champs.motDePasseActuel)) e.motDePasseActuel = OBLIGATOIRE
-  if (estVide(champs.nouveauMotDePasse)) e.nouveauMotDePasse = OBLIGATOIRE
-  else if (!motDePasseConforme(champs.nouveauMotDePasse)) e.nouveauMotDePasse = REGLE_MOT_DE_PASSE
-  if (champs.confirmation !== champs.nouveauMotDePasse) e.confirmation = 'La confirmation ne correspond pas au nouveau mot de passe.'
+  const regle = estVide(champs.nouveauMotDePasse) ? OBLIGATOIRE : erreurMotDePasse(champs.nouveauMotDePasse)
+  if (regle) e.nouveauMotDePasse = regle
+  if (estVide(champs.confirmation)) e.confirmation = OBLIGATOIRE
+  else if (champs.confirmation !== champs.nouveauMotDePasse) e.confirmation = 'La confirmation ne correspond pas au nouveau mot de passe.'
   erreurs.value = e
   return Object.keys(e).length === 0
 }

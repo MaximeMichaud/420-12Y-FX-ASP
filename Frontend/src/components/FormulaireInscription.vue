@@ -2,7 +2,7 @@
 import { reactive, ref, watch } from 'vue'
 import ChampFormulaire from './ChampFormulaire.vue'
 import {
-  OBLIGATOIRE, REGLE_MOT_DE_PASSE, estVide, courrielValide, motDePasseConforme, telephoneValide,
+  OBLIGATOIRE, REGLE_MOT_DE_PASSE, estVide, courrielValide, erreurMotDePasse, telephoneValide,
 } from '@/utils/validation'
 
 const props = defineProps({
@@ -29,10 +29,12 @@ function validerEntreprise(e) {
 
 function valider() {
   const e = {}
-  for (const champ of ['prenom', 'nom', 'courriel', 'motDePasse']) if (estVide(champs[champ])) e[champ] = OBLIGATOIRE
+  for (const champ of ['prenom', 'nom', 'courriel']) if (estVide(champs[champ])) e[champ] = OBLIGATOIRE
   if (!e.courriel && !courrielValide(champs.courriel)) e.courriel = 'Adresse courriel invalide.'
-  if (!e.motDePasse && !motDePasseConforme(champs.motDePasse)) e.motDePasse = REGLE_MOT_DE_PASSE
-  if (champs.confirmation !== champs.motDePasse) e.confirmation = 'La confirmation ne correspond pas au mot de passe.'
+  const regle = estVide(champs.motDePasse) ? OBLIGATOIRE : erreurMotDePasse(champs.motDePasse)
+  if (regle) e.motDePasse = regle
+  if (estVide(champs.confirmation)) e.confirmation = OBLIGATOIRE
+  else if (champs.confirmation !== champs.motDePasse) e.confirmation = 'La confirmation ne correspond pas au mot de passe.'
   if (props.avecEntreprise) validerEntreprise(e)
   erreurs.value = e
   return Object.keys(e).length === 0

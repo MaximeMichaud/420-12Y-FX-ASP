@@ -32,12 +32,13 @@ export function erreurMotDePasse(valeur) {
   const conforme =
     typeof valeur === 'string' &&
     valeur.length >= 8 &&
-    Buffer.byteLength(valeur) <= 72 &&
     /[a-z]/.test(valeur) &&
     /[A-Z]/.test(valeur) &&
     /\d/.test(valeur) &&
     /[^A-Za-z0-9]/.test(valeur)
-  return conforme ? null : 'Au moins 8 caractères, dont une majuscule, une minuscule, un chiffre et un symbole.'
+  if (!conforme) return 'Au moins 8 caractères, dont une majuscule, une minuscule, un chiffre et un symbole.'
+  // bcrypt ignores everything after 72 bytes, so a longer password would not be checked in full.
+  return Buffer.byteLength(valeur) > 72 ? 'Le mot de passe est trop long : 72 caractères au maximum, les lettres accentuées comptent double.' : null
 }
 
 export function erreurTelephone(valeur) {
