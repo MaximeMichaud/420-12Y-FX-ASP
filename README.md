@@ -20,7 +20,64 @@ Application web de prise de rendez-vous pour des entreprises de différents sect
 | [Frontend/](Frontend/) | Interface et espaces client, entreprise et administration | Vue 3 avec l’API de composition, Pinia, Vue Router, Bootstrap 5 et Sass |
 | [Backend/](Backend/) | API REST, authentification JWT et accès à la base de données | Node.js, Express, Sequelize, MariaDB et bcrypt |
 | [bd/](bd/) | Exportation de la base de données avec les comptes de démonstration | MariaDB |
+| [docs/](docs/) | Diagramme entité-association | Mermaid |
 | [postman/](postman/) | Collection de tests de l’API | Postman |
+
+## Diagramme entité-association
+
+Le diagramme reprend le schéma de la base `gestion_rdv`. Ses versions [PNG](docs/diagramme-ea.png) et [PDF](docs/diagramme-ea.pdf) sont générées à partir de [docs/diagramme-ea.mmd](docs/diagramme-ea.mmd) :
+
+```sh
+npx -p @mermaid-js/mermaid-cli mmdc -i docs/diagramme-ea.mmd -o docs/diagramme-ea.pdf
+```
+
+```mermaid
+---
+title: Gestion de rendez-vous, modèle de données du sprint 1
+config:
+  theme: base
+  fontFamily: -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif
+  themeVariables:
+    fontFamily: -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif
+    fontSize: 15px
+    primaryColor: "#e2e8f0"
+    primaryTextColor: "#0f172a"
+    primaryBorderColor: "#64748b"
+    lineColor: "#64748b"
+    textColor: "#64748b"
+    edgeLabelBackground: "#ffffff"
+    tertiaryColor: "#ffffff"
+    rowOdd: "#ffffff"
+    rowEven: "#f8fafc"
+---
+erDiagram
+    direction LR
+
+    utilisateurs ||..o| entreprises : "possède"
+
+    utilisateurs {
+        int id PK
+        varchar(100) prenom
+        varchar(100) nom
+        varchar(255) courriel UK
+        varchar(255) motDePasse
+        enum role
+        tinyint(1) actif
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    entreprises {
+        int id PK
+        int userId FK, UK
+        varchar(150) nom
+        varchar(255) adresse
+        varchar(10) telephone
+        text description "facultatif"
+        datetime createdAt
+        datetime updatedAt
+    }
+```
 
 ## Installation
 
