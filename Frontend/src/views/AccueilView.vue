@@ -14,7 +14,7 @@ const auth = useAuthStore()
       <div v-if="auth.estConnecte">
         <RouterLink :to="auth.accueil" class="btn btn-primary btn-lg">Aller à mon espace</RouterLink>
       </div>
-      <div v-else class="d-grid d-sm-flex gap-2 justify-content-center">
+      <div v-else class="d-grid d-lg-flex gap-2 justify-content-center">
         <RouterLink :to="{ name: 'connexion' }" class="btn btn-primary btn-lg">Se connecter</RouterLink>
         <RouterLink :to="{ name: 'inscription' }" class="btn btn-outline-primary btn-lg">Créer un compte client</RouterLink>
         <RouterLink :to="{ name: 'inscription-entreprise' }" class="btn btn-outline-primary btn-lg">Inscrire mon entreprise</RouterLink>

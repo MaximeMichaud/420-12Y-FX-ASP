@@ -27,6 +27,7 @@ const liens = computed(() =>
   auth.estConnecte ? [...LIENS_PAR_ROLE[auth.role], { nom: 'profil', libelle: 'Mon profil' }] : LIENS_VISITEUR,
 )
 
+// Each link also closes the menu on click, because a link to the current page leaves the URL unchanged.
 watch(() => route.fullPath, () => {
   menuOuvert.value = false
 })
@@ -41,7 +42,7 @@ function deconnecter() {
   <header>
     <nav class="navbar navbar-expand-md bg-primary" data-bs-theme="dark" aria-label="Navigation principale">
       <div class="container">
-        <RouterLink class="navbar-brand fw-semibold" :to="{ name: 'accueil' }">Gestion de rendez-vous</RouterLink>
+        <RouterLink class="navbar-brand fw-semibold" :to="{ name: 'accueil' }" @click="menuOuvert = false">Gestion de rendez-vous</RouterLink>
         <button
           class="navbar-toggler"
           type="button"
@@ -55,7 +56,9 @@ function deconnecter() {
         <div id="menu-principal" class="collapse navbar-collapse" :class="{ show: menuOuvert }">
           <ul class="navbar-nav me-auto">
             <li v-for="lien in liens" :key="lien.nom" class="nav-item">
-              <RouterLink class="nav-link" active-class="active" :to="{ name: lien.nom }">{{ lien.libelle }}</RouterLink>
+              <RouterLink class="nav-link" active-class="active" :to="{ name: lien.nom }" @click="menuOuvert = false">
+                {{ lien.libelle }}
+              </RouterLink>
             </li>
           </ul>
           <div v-if="auth.estConnecte" class="d-flex flex-column flex-md-row align-items-md-center gap-2 pb-3 pb-md-0">
