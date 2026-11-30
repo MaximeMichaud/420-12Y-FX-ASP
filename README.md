@@ -79,6 +79,16 @@ erDiagram
     }
 ```
 
+## Démarrage avec Docker
+
+Docker Compose lance toute l’application sans installer Node.js ni MariaDB. Au premier démarrage, la base importe `bd/gestion-rdv.sql`, l’API Express s’y connecte et nginx sert l’interface compilée en transmettant les requêtes `/api` à l’API. Le dépôt doit être cloné avec Git LFS, comme indiqué dans les prérequis de l’installation.
+
+```sh
+docker compose up --build
+```
+
+Ouvrir ensuite `http://127.0.0.1:8080` et se connecter avec un des comptes de démonstration. La variable `WEB_PORT` change le port, par exemple `WEB_PORT=8081 docker compose up --build`. Le mot de passe de la base et la clé JWT ont des valeurs de démonstration, que `DB_PASSWORD` et `JWT_SECRET` remplacent ; `DB_PASSWORD` doit être défini avant le premier démarrage, car la base garde le mot de passe de sa création. La commande `docker compose down -v` supprime la base pour repartir de l’export de démonstration.
+
 ## Installation
 
 ### Prérequis

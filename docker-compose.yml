@@ -1,0 +1,51 @@
+name: gestion-rdv
+
+services:
+  bd:
+    image: mariadb:12.3
+    environment:
+      MARIADB_DATABASE: gestion_rdv
+      MARIADB_USER: gestion_rdv
+      MARIADB_PASSWORD: ${DB_PASSWORD:-gestion-rdv-docker}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - ./bd/gestion-rdv.sql:/docker-entrypoint-initdb.d/gestion-rdv.sql:ro
+      - bd-donnees:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  api:
+    build: ./Backend
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      DB_HOST: bd
+      DB_PORT: 3306
+      DB_NAME: gestion_rdv
+      DB_USER: gestion_rdv
+      DB_PASSWORD: ${DB_PASSWORD:-gestion-rdv-docker}
+      JWT_SECRET: ${JWT_SECRET:-secret-de-demonstration-docker-a-remplacer}
+      JWT_EXPIRES_IN: 2h
+    depends_on:
+      bd:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: ./Frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  bd-donnees:
