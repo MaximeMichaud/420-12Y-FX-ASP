@@ -1,6 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, useId } from 'vue'
-import Modal from 'bootstrap/js/dist/modal'
+import { nextTick, ref } from 'vue'
 
 defineProps({
   titre: { type: String, required: true },
@@ -10,56 +9,44 @@ defineProps({
 })
 const emit = defineEmits(['confirmer'])
 
-const id = useId()
-const element = ref(null)
-// Bootstrap ne donne le rôle dialog qu’à l’ouverture, donc le libellé suit le même état.
 const ouverte = ref(false)
-let modale = null
+const boutonAnnuler = ref(null)
 
-onMounted(() => {
-  modale = new Modal(element.value)
-  element.value.addEventListener('show.bs.modal', () => { ouverte.value = true })
-  element.value.addEventListener('hidden.bs.modal', () => { ouverte.value = false })
-})
-
-onBeforeUnmount(() => {
-  modale?.dispose()
-  // Ne laisse pas de fond gris si la page change pendant que la modale est ouverte.
-  document.querySelectorAll('.modal-backdrop').forEach((fond) => fond.remove())
-  document.body.classList.remove('modal-open')
-  document.body.style.removeProperty('overflow')
-  document.body.style.removeProperty('padding-right')
-})
-
-function fermer() {
-  if (!element.value?.classList.contains('show')) return Promise.resolve()
-  return new Promise((resolve) => {
-    element.value.addEventListener('hidden.bs.modal', resolve, { once: true })
-    modale.hide()
-  })
+async function ouvrir() {
+  ouverte.value = true
+  // Place le focus dans la modale pour que Tab et Échap fonctionnent tout de suite.
+  await nextTick()
+  boutonAnnuler.value.focus()
 }
 
-defineExpose({ ouvrir: () => modale.show(), fermer })
+function fermer() {
+  ouverte.value = false
+}
+
+defineExpose({ ouvrir, fermer })
 </script>
 
 <template>
-  <div ref="element" class="modal fade" tabindex="-1" :aria-labelledby="ouverte ? `${id}-titre` : undefined" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 :id="`${id}-titre`" class="modal-title h5">{{ titre }}</h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
-        </div>
-        <div class="modal-body">
-          <slot></slot>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
-          <button type="button" class="btn" :class="`btn-${variante}`" :disabled="enCours" @click="emit('confirmer')">
-            {{ libelleConfirmer }}
-          </button>
+  <div v-if="ouverte">
+    <div class="modal d-block show" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="modale-titre" @click.self="fermer" @keydown.esc="fermer">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="modale-titre" class="modal-title h5">{{ titre }}</h2>
+            <button type="button" class="btn-close" aria-label="Fermer" @click="fermer"></button>
+          </div>
+          <div class="modal-body">
+            <slot></slot>
+          </div>
+          <div class="modal-footer">
+            <button ref="boutonAnnuler" type="button" class="btn btn-outline-secondary" @click="fermer">Annuler</button>
+            <button type="button" class="btn" :class="`btn-${variante}`" :disabled="enCours" @click="emit('confirmer')">
+              {{ libelleConfirmer }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
+    <div class="modal-backdrop show"></div>
   </div>
 </template>
