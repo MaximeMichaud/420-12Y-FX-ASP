@@ -35,7 +35,9 @@ async function enregistrer(donnees) {
     erreursServeur.value = {}
     succes.value = 'Vos renseignements sont enregistrés.'
   } catch (erreur) {
-    ;({ message: message.value, erreurs: erreursServeur.value } = lireErreur(erreur))
+    const resultat = lireErreur(erreur)
+    message.value = resultat.message
+    erreursServeur.value = resultat.erreurs
   } finally {
     enCours.value = false
   }

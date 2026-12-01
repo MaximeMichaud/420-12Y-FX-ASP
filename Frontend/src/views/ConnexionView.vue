@@ -43,7 +43,9 @@ async function connecter() {
     await auth.connecter(champs.courriel, champs.motDePasse)
     await router.push(destination())
   } catch (erreur) {
-    ;({ message: message.value, erreurs: erreurs.value } = lireErreur(erreur))
+    const resultat = lireErreur(erreur)
+    message.value = resultat.message
+    erreurs.value = resultat.erreurs
   } finally {
     enCours.value = false
   }

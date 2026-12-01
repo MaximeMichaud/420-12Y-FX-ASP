@@ -20,7 +20,9 @@ async function changer({ motDePasseActuel, nouveauMotDePasse }) {
     formulaire.value.vider()
     succes.value = 'Votre mot de passe a été changé.'
   } catch (erreur) {
-    ;({ message: message.value, erreurs: erreursServeur.value } = lireErreur(erreur))
+    const resultat = lireErreur(erreur)
+    message.value = resultat.message
+    erreursServeur.value = resultat.erreurs
   } finally {
     enCours.value = false
   }

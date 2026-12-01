@@ -25,26 +25,34 @@ onMounted(async () => {
 })
 
 async function enregistrer(donnees) {
-  profil.value = { ...profil.value, message: '', succes: '', enCours: true }
+  profil.value.message = ''
+  profil.value.succes = ''
+  profil.value.enCours = true
   try {
     compte.value = await admin.enregistrer(route.params.id, donnees)
     profil.value.erreurs = {}
     profil.value.succes = 'Les renseignements du compte sont enregistrés.'
   } catch (erreur) {
-    ;({ message: profil.value.message, erreurs: profil.value.erreurs } = lireErreur(erreur))
+    const resultat = lireErreur(erreur)
+    profil.value.message = resultat.message
+    profil.value.erreurs = resultat.erreurs
   } finally {
     profil.value.enCours = false
   }
 }
 
 async function reinitialiser({ nouveauMotDePasse }) {
-  reinitialisation.value = { ...reinitialisation.value, message: '', succes: '', enCours: true }
+  reinitialisation.value.message = ''
+  reinitialisation.value.succes = ''
+  reinitialisation.value.enCours = true
   try {
     await admin.reinitialiserMotDePasse(route.params.id, nouveauMotDePasse)
     formulaireMotDePasse.value.vider()
     reinitialisation.value.succes = 'Mot de passe temporaire enregistré. Transmettez-le à l’utilisateur hors de l’application.'
   } catch (erreur) {
-    ;({ message: reinitialisation.value.message, erreurs: reinitialisation.value.erreurs } = lireErreur(erreur))
+    const resultat = lireErreur(erreur)
+    reinitialisation.value.message = resultat.message
+    reinitialisation.value.erreurs = resultat.erreurs
   } finally {
     reinitialisation.value.enCours = false
   }

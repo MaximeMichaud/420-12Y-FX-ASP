@@ -21,7 +21,9 @@ async function inscrire(donnees) {
     // No automatic login: the new account signs in on the login page.
     await router.push({ name: 'connexion', query: { message: 'inscription' } })
   } catch (erreur) {
-    ;({ message: message.value, erreurs: erreursServeur.value } = lireErreur(erreur))
+    const resultat = lireErreur(erreur)
+    message.value = resultat.message
+    erreursServeur.value = resultat.erreurs
   } finally {
     enCours.value = false
   }
