@@ -1,16 +1,12 @@
 import jwt from 'jsonwebtoken'
 
-const secret = () => {
-  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is missing from the environment.')
-  return process.env.JWT_SECRET
-}
-
+// Le jeton contient l’id du compte (sub) et son rôle. Il expire après 2 h par défaut.
 export function signerJeton(utilisateur) {
-  return jwt.sign({ role: utilisateur.role }, secret(), {
-    algorithm: 'HS256',
-    subject: String(utilisateur.id),
+  return jwt.sign({ sub: String(utilisateur.id), role: utilisateur.role }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '2h',
   })
 }
 
-export const verifierJeton = (jeton) => jwt.verify(jeton, secret(), { algorithms: ['HS256'] })
+export function verifierJeton(jeton) {
+  return jwt.verify(jeton, process.env.JWT_SECRET)
+}

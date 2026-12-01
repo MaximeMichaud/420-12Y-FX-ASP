@@ -6,11 +6,10 @@ import { gererErreurs, routeIntrouvable } from './middlewares/gererErreurs.js'
 
 const app = express()
 
-app.disable('x-powered-by')
-app.use(express.json({ limit: '100kb' }))
+app.use(express.json())
 
 app.get('/api/health', (_req, res) => {
-  res.set('Cache-Control', 'no-store').json({ status: 'ok' })
+  res.json({ status: 'ok' })
 })
 
 app.use('/api/auth', authRoutes)
