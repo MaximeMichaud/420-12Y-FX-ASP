@@ -5,7 +5,7 @@ import FormulaireInscription from '@/components/FormulaireInscription.vue'
 import { useAuthStore } from '@/stores/auth'
 import { lireErreur } from '@/utils/erreurs'
 
-// Shared by the client and company registration routes: the router passes avecEntreprise.
+// Sert aux deux inscriptions, client et entreprise : le routeur passe avecEntreprise.
 const props = defineProps({ avecEntreprise: Boolean })
 const auth = useAuthStore()
 const router = useRouter()
@@ -18,7 +18,7 @@ async function inscrire(donnees) {
   message.value = ''
   try {
     await (props.avecEntreprise ? auth.inscrireEntreprise(donnees) : auth.inscrire(donnees))
-    // No automatic login: the new account signs in on the login page.
+    // Pas de connexion automatique : le nouveau compte se connecte sur la page de connexion.
     await router.push({ name: 'connexion', query: { message: 'inscription' } })
   } catch (erreur) {
     const resultat = lireErreur(erreur)

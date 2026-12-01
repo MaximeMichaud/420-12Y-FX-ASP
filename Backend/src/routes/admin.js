@@ -10,6 +10,7 @@ import { champsManquants, exigerChamps, rejeterInvalides, erreurMotDePasse, lire
 
 const router = Router()
 
+// Toutes les routes admin : il faut être connecté (sinon 401) et avoir le rôle admin (sinon 403).
 router.use(authentifier, autoriser('admin'))
 
 async function trouverUtilisateur(id) {
@@ -52,7 +53,7 @@ router.put('/utilisateurs/:id', async (req, res) => {
   res.json(await mettreAJourCompte(await trouverUtilisateur(req.params.id), req.body))
 })
 
-// Forgotten password: the admin sets a temporary one and gives it to the user outside the application.
+// Mot de passe oublié : l’admin en choisit un temporaire et le transmet à l’utilisateur hors de l’application.
 router.put('/utilisateurs/:id/mot-de-passe', async (req, res) => {
   const utilisateur = await trouverUtilisateur(req.params.id)
   const corps = req.body ?? {}
@@ -62,7 +63,7 @@ router.put('/utilisateurs/:id/mot-de-passe', async (req, res) => {
   res.status(204).end()
 })
 
-// No account is ever deleted: the admin only switches the active flag.
+// Aucun compte n’est supprimé : l’admin change seulement actif.
 router.patch('/utilisateurs/:id/statut', async (req, res) => {
   const utilisateur = await trouverUtilisateur(req.params.id)
   const corps = req.body ?? {}

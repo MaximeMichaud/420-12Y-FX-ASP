@@ -12,7 +12,7 @@ const emit = defineEmits(['confirmer'])
 
 const id = useId()
 const element = ref(null)
-// Bootstrap only gives the element its dialog role while it is shown, so the label follows the same state.
+// Bootstrap ne donne le rôle dialog qu’à l’ouverture, donc le libellé suit le même état.
 const ouverte = ref(false)
 let modale = null
 
@@ -24,7 +24,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   modale?.dispose()
-  // Leaves no backdrop behind if the page changes while the modal is open.
+  // Ne laisse pas de fond gris si la page change pendant que la modale est ouverte.
   document.querySelectorAll('.modal-backdrop').forEach((fond) => fond.remove())
   document.body.classList.remove('modal-open')
   document.body.style.removeProperty('overflow')

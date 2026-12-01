@@ -23,7 +23,7 @@ export const useAdminStore = defineStore('admin', () => {
 
   async function enregistrer(id, donnees) {
     const { data } = await api.put(`/admin/utilisateurs/${id}`, donnees)
-    // An admin who corrects their own account sees the change in the navigation bar right away.
+    // Un admin qui corrige son propre compte voit le changement tout de suite dans la barre de navigation.
     const auth = useAuthStore()
     if (data.utilisateur.id === auth.utilisateur?.id) auth.utilisateur = data.utilisateur
     return data

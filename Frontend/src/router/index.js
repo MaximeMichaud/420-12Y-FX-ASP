@@ -84,7 +84,7 @@ router.beforeEach(async (to) => {
     sessionRestauree = true
     await auth.restaurerSession()
   }
-  // Login and registration pages are for visitors only.
+  // Les pages de connexion et d’inscription sont réservées aux visiteurs.
   if (to.meta.visiteur && auth.estConnecte) return auth.accueil
   if (to.meta.requiresAuth && !auth.estConnecte) return { name: 'connexion', query: { redirection: to.fullPath } }
   if (to.meta.roles && !to.meta.roles.includes(auth.role)) return auth.accueil

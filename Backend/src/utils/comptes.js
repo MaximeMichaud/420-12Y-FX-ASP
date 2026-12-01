@@ -7,7 +7,7 @@ import {
 
 const CHAMPS_ENTREPRISE = ['nom', 'adresse', 'telephone']
 
-// Validates the editable fields of an account. Missing fields (400) are reported before invalid ones (422).
+// Valide les champs modifiables d’un compte. Les champs manquants (400) passent avant les valeurs invalides (422).
 export function validerCompte(corps, { avecEntreprise = false, avecMotDePasse = false } = {}) {
   const source = corps ?? {}
   const entreprise = source.entreprise ?? {}
@@ -63,7 +63,7 @@ export async function chargerCompte(id) {
   return { utilisateur, entreprise }
 }
 
-// Only whitelisted fields are written: role, actif and motDePasse are ignored if they are sent.
+// Seuls les champs prévus sont écrits : role, actif et motDePasse sont ignorés s’ils sont envoyés.
 export async function mettreAJourCompte(utilisateur, corps) {
   const avecEntreprise = utilisateur.role === 'entreprise'
   const donnees = validerCompte(corps, { avecEntreprise })
@@ -77,7 +77,7 @@ export async function mettreAJourCompte(utilisateur, corps) {
   return chargerCompte(utilisateur.id)
 }
 
-// The platform must always keep at least one active administrator.
+// Il doit toujours rester au moins un administrateur actif.
 export async function verifierPasDernierAdmin(utilisateur) {
   if (utilisateur.role !== 'admin' || !utilisateur.actif) return
   const adminsActifs = await User.count({ where: { role: 'admin', actif: true } })

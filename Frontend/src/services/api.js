@@ -3,7 +3,7 @@ import { useAuthStore } from '@/stores/auth'
 
 const api = axios.create({ baseURL: '/api' })
 
-// Registered once the app has its Pinia instance and router.
+// Installé au démarrage, une fois Pinia et le routeur prêts.
 export function installerIntercepteurs(router) {
   api.interceptors.request.use((config) => {
     const auth = useAuthStore()
@@ -15,7 +15,7 @@ export function installerIntercepteurs(router) {
     (reponse) => reponse,
     (erreur) => {
       const auth = useAuthStore()
-      // A 401 on a protected route means the session is over (expired token or deactivated account).
+      // Un 401 avec un jeton veut dire que la session est finie (jeton expiré ou compte désactivé).
       if (erreur.response?.status === 401 && auth.token) {
         auth.deconnecter()
         router.push({ name: 'connexion', query: { message: 'session-expiree' } })

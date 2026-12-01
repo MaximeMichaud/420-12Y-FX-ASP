@@ -4,6 +4,6 @@ import BarreNavigation from '@/components/BarreNavigation.vue'
 
 <template>
   <BarreNavigation />
-  <!-- Both registration routes share one view, so each route name gets a fresh instance. -->
+  <!-- Les deux routes d’inscription utilisent la même vue : la clé donne un formulaire vide à chaque route. -->
   <RouterView :key="$route.name" />
 </template>

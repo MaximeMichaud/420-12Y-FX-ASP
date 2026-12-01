@@ -42,7 +42,7 @@ async function changerStatut() {
     const { actif, prenom, nom } = await admin.changerStatut(cible.value.id, !cible.value.actif)
     await modale.value.fermer()
     succes.value = `Le compte de ${prenom} ${nom} est maintenant ${actif ? 'actif' : 'inactif'}.`
-    // Keeps the list consistent with the status filter.
+    // Garde la liste cohérente avec le filtre de statut.
     if (filtres.actif) await rechercher()
   } catch (erreur) {
     erreurStatut.value = lireErreur(erreur).message

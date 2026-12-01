@@ -1,4 +1,4 @@
-// Turns an axios error into a message and a map of field errors sent by the API.
+// Transforme une erreur axios en message et en erreurs par champ envoyées par l’API.
 export function lireErreur(erreur, messageParDefaut = 'Une erreur est survenue. Réessayez plus tard.') {
   const donnees = erreur?.response?.data
   if (!erreur?.response) return { message: 'Le serveur ne répond pas. Vérifiez votre connexion.', erreurs: {} }

@@ -12,7 +12,7 @@ const router = Router()
 router.post('/inscription', async (req, res) => {
   const { utilisateur, motDePasse } = validerCompte(req.body, { avecMotDePasse: true })
   await verifierCourrielLibre(utilisateur.courriel)
-  // The role is always set by the server: a client cannot register as admin.
+  // Le rôle est toujours fixé par le serveur : impossible de s’inscrire comme admin.
   const cree = await User.create({ ...utilisateur, role: 'client', motDePasse: await bcrypt.hash(motDePasse, 10) })
   res.status(201).json({ id: cree.id, courriel: cree.courriel, role: cree.role })
 })
@@ -21,7 +21,7 @@ router.post('/inscription-entreprise', async (req, res) => {
   const { utilisateur, entreprise, motDePasse } = validerCompte(req.body, { avecEntreprise: true, avecMotDePasse: true })
   await verifierCourrielLibre(utilisateur.courriel)
   const hash = await bcrypt.hash(motDePasse, 10)
-  // The User and its Entreprise are created together or not at all.
+  // Le User et son Entreprise sont créés ensemble ou pas du tout.
   const cree = await sequelize.transaction(async (transaction) => {
     const user = await User.create({ ...utilisateur, role: 'entreprise', motDePasse: hash }, { transaction })
     const fiche = await Entreprise.create({ ...entreprise, userId: user.id }, { transaction })
@@ -42,7 +42,7 @@ router.post('/connexion', async (req, res) => {
   if (!utilisateur || !(await bcrypt.compare(corps.motDePasse, utilisateur.motDePasse))) {
     throw new HttpError(401, 'Courriel ou mot de passe invalide.')
   }
-  // Checked after the password so the status of an account is never revealed to a stranger.
+  // Vérifié après le mot de passe : un inconnu n’apprend pas qu’un compte est désactivé.
   if (!utilisateur.actif) throw new HttpError(403, 'Ce compte est désactivé. Contactez l’administrateur.')
 
   res.json({ token: signerJeton(utilisateur), utilisateur })

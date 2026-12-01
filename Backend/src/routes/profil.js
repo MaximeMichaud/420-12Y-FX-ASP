@@ -8,7 +8,7 @@ import { champsManquants, exigerChamps, rejeterInvalides, erreurMotDePasse } fro
 
 const router = Router()
 
-// The account always comes from the token, never from an id in the URL.
+// Le compte vient toujours du jeton, jamais d’un id dans l’URL.
 router.use(authentifier)
 
 router.get('/', async (req, res) => {
@@ -25,7 +25,7 @@ router.put('/mot-de-passe', async (req, res) => {
   rejeterInvalides({ motDePasseActuel: typeof corps.motDePasseActuel === 'string' ? null : 'Format invalide.' })
 
   const utilisateur = await User.scope('avecMotDePasse').findByPk(req.utilisateur.id)
-  // 403 rather than 401: the session is valid, and a 401 would log the user out in the interface.
+  // 403 et non 401 : la session est valide, et un 401 déconnecterait l’utilisateur dans l’interface.
   if (!(await bcrypt.compare(corps.motDePasseActuel, utilisateur.motDePasse))) {
     throw new HttpError(403, 'Le mot de passe actuel est incorrect.', { motDePasseActuel: 'Le mot de passe actuel est incorrect.' })
   }
@@ -39,7 +39,7 @@ router.put('/mot-de-passe', async (req, res) => {
   res.status(204).end()
 })
 
-// Deactivation only: the account and its data are kept, and only an admin can reactivate it.
+// Désactivation seulement : le compte et ses données restent, et seul un admin peut le réactiver.
 router.post('/desactivation', async (req, res) => {
   await verifierPasDernierAdmin(req.utilisateur)
   await req.utilisateur.update({ actif: false })

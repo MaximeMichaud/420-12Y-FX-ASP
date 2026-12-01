@@ -4,7 +4,7 @@ import ChampFormulaire from './ChampFormulaire.vue'
 import { OBLIGATOIRE, REGLE_MOT_DE_PASSE, estVide, erreurMotDePasse } from '@/utils/validation'
 
 const props = defineProps({
-  // The admin reset form has no "current password" field.
+  // Le formulaire de réinitialisation de l’admin n’a pas de champ « mot de passe actuel ».
   avecActuel: { type: Boolean, default: true },
   prefixe: { type: String, default: 'mdp' },
   libelleBouton: { type: String, default: 'Changer le mot de passe' },

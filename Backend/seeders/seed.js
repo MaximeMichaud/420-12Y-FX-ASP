@@ -42,7 +42,7 @@ const comptes = [
       description: 'Mécanique générale et pneus sur le Plateau-Mont-Royal.',
     },
   },
-  // The admin role is set directly by this script, never through the API.
+  // Le rôle admin est donné directement par ce script, jamais par l’API.
   { prenom: 'Admin', nom: 'Plateforme', courriel: 'admin@example.com', role: 'admin' },
   { prenom: 'Inès', nom: 'Dufour', courriel: 'inactif@example.com', role: 'client', actif: false },
 ]

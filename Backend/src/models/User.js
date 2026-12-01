@@ -15,7 +15,7 @@ const User = sequelize.define(
   },
   {
     tableName: 'utilisateurs',
-    // The bcrypt hash is only loaded by the routes that need to compare it.
+    // Le hash bcrypt n’est chargé que par les routes qui doivent le comparer.
     defaultScope: { attributes: { exclude: ['motDePasse'] } },
     scopes: { avecMotDePasse: {} },
   },

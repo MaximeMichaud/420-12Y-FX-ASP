@@ -31,7 +31,7 @@ export const useAuthStore = defineStore('auth', () => {
     ouvrirSession(data.token, data.utilisateur)
   }
 
-  // Reloads the account behind a stored token when the page is opened or refreshed.
+  // Recharge le compte du jeton conservé quand la page s’ouvre ou est rechargée.
   async function restaurerSession() {
     if (!token.value) return
     try {
