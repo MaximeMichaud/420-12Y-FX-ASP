@@ -7,9 +7,6 @@ import { signerJeton } from '../utils/jeton.js'
 import { objet, champsManquants, exigerChamps, rejeterInvalides, erreurCourriel, normaliserCourriel } from '../utils/validation.js'
 import { authentifier } from '../middlewares/auth.js'
 
-// Compared when the email is unknown, so both failures take the same time.
-const HASH_FICTIF = bcrypt.hashSync('compte-inexistant', 10)
-
 const router = Router()
 
 router.post('/inscription', async (req, res) => {
@@ -42,8 +39,9 @@ router.post('/connexion', async (req, res) => {
   })
 
   const utilisateur = await User.scope('avecMotDePasse').findOne({ where: { courriel: normaliserCourriel(corps.courriel) } })
-  const valide = await bcrypt.compare(corps.motDePasse, utilisateur?.motDePasse ?? HASH_FICTIF)
-  if (!utilisateur || !valide) throw new HttpError(401, 'Courriel ou mot de passe invalide.')
+  if (!utilisateur || !(await bcrypt.compare(corps.motDePasse, utilisateur.motDePasse))) {
+    throw new HttpError(401, 'Courriel ou mot de passe invalide.')
+  }
   // Checked after the password so the status of an account is never revealed to a stranger.
   if (!utilisateur.actif) throw new HttpError(403, 'Ce compte est désactivé. Contactez l’administrateur.')
 
