@@ -13,9 +13,12 @@ const props = defineProps({
 })
 const modele = defineModel({ type: String, default: '' })
 
-const descriptions = computed(
-  () => [props.aide && `${props.id}-aide`, props.erreur && `${props.id}-erreur`].filter(Boolean).join(' ') || undefined,
-)
+const descriptions = computed(() => {
+  const ids = []
+  if (props.aide) ids.push(`${props.id}-aide`)
+  if (props.erreur) ids.push(`${props.id}-erreur`)
+  return ids.length > 0 ? ids.join(' ') : undefined
+})
 </script>
 
 <template>
