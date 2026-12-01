@@ -7,7 +7,11 @@ export const useAdminStore = defineStore('admin', () => {
   const utilisateurs = ref([])
 
   async function lister({ q, role, actif } = {}) {
-    const params = Object.fromEntries(Object.entries({ q: q?.trim(), role, actif }).filter(([, valeur]) => valeur))
+    // Seuls les filtres remplis sont envoyés : l’API refuse un rôle vide.
+    const params = {}
+    if (q && q.trim()) params.q = q.trim()
+    if (role) params.role = role
+    if (actif) params.actif = actif
     const { data } = await api.get('/admin/utilisateurs', { params })
     utilisateurs.value = data
   }
@@ -30,8 +34,8 @@ export const useAdminStore = defineStore('admin', () => {
 
   async function changerStatut(id, actif) {
     const { data } = await api.patch(`/admin/utilisateurs/${id}/statut`, { actif })
-    const index = utilisateurs.value.findIndex((utilisateur) => utilisateur.id === id)
-    if (index >= 0) utilisateurs.value[index] = { ...utilisateurs.value[index], actif: data.actif }
+    const utilisateur = utilisateurs.value.find((u) => u.id === id)
+    if (utilisateur) utilisateur.actif = data.actif
     return data
   }
 

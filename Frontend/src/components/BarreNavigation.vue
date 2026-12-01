@@ -1,6 +1,6 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { ROLES } from '@/utils/libelles'
 
@@ -19,7 +19,6 @@ const LIENS_VISITEUR = [
 ]
 
 const auth = useAuthStore()
-const route = useRoute()
 const router = useRouter()
 const menuOuvert = ref(false)
 
@@ -27,12 +26,8 @@ const liens = computed(() =>
   auth.estConnecte ? [...LIENS_PAR_ROLE[auth.role], { nom: 'profil', libelle: 'Mon profil' }] : LIENS_VISITEUR,
 )
 
-// Each link also closes the menu on click, because a link to the current page leaves the URL unchanged.
-watch(() => route.fullPath, () => {
-  menuOuvert.value = false
-})
-
 function deconnecter() {
+  menuOuvert.value = false
   auth.deconnecter()
   router.push({ name: 'accueil' })
 }
@@ -47,7 +42,7 @@ function deconnecter() {
           class="navbar-toggler"
           type="button"
           aria-controls="menu-principal"
-          :aria-expanded="menuOuvert ? 'true' : 'false'"
+          :aria-expanded="menuOuvert"
           aria-label="Afficher ou masquer le menu"
           @click="menuOuvert = !menuOuvert"
         >

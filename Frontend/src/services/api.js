@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { useAuthStore } from '@/stores/auth'
 
-const api = axios.create({ baseURL: '/api', timeout: 10000 })
+const api = axios.create({ baseURL: '/api' })
 
 // Registered once the app has its Pinia instance and router.
 export function installerIntercepteurs(router) {

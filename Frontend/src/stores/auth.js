@@ -6,16 +6,8 @@ const CLE_JETON = 'gestion-rdv.jeton'
 
 const ACCUEIL_PAR_ROLE = { client: 'client-accueil', entreprise: 'entreprise-accueil', admin: 'admin-accueil' }
 
-function lireJeton() {
-  try {
-    return localStorage.getItem(CLE_JETON)
-  } catch {
-    return null
-  }
-}
-
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref(lireJeton())
+  const token = ref(localStorage.getItem(CLE_JETON))
   const utilisateur = ref(null)
 
   const estConnecte = computed(() => Boolean(token.value && utilisateur.value))
