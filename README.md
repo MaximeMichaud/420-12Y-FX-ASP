@@ -21,7 +21,6 @@ Application web de prise de rendez-vous pour des entreprises de différents sect
 | [Backend/](Backend/) | API REST, authentification JWT et accès à la base de données | Node.js, Express, Sequelize, MariaDB et bcrypt |
 | [bd/](bd/) | Exportation de la base de données avec les comptes de démonstration | MariaDB |
 | [docs/](docs/) | Diagramme entité-association | Mermaid |
-| [postman/](postman/) | Collection de tests de l’API | Postman |
 
 ## Diagramme entité-association
 
@@ -155,16 +154,6 @@ Tous les comptes utilisent le mot de passe `Password123!`.
 | ent3@example.com | Entreprise | Garage Plateau, Montréal |
 | admin@example.com | Administrateur | Rôle attribué directement dans la base de données |
 | inactif@example.com | Client | Compte désactivé, la connexion est refusée (403) |
-
-## Tests d’API
-
-La collection [postman/gestion-rdv.postman_collection.json](postman/gestion-rdv.postman_collection.json) teste l’inscription, la connexion et l’accès aux routes protégées, avec les codes 400, 401, 403, 404, 409 et 422. Importer la collection dans Postman et l’exécuter dans l’ordre avec le Collection Runner, l’API démarrée sur une base qui contient les comptes de démonstration. Les courriels créés sont uniques à chaque exécution, ce qui permet de relancer la collection.
-
-La collection peut aussi s’exécuter en ligne de commande :
-
-```sh
-npx newman run postman/gestion-rdv.postman_collection.json
-```
 
 ## Exportation de la base
 
