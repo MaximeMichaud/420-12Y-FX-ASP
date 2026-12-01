@@ -1,22 +1,28 @@
 import HttpError from './HttpError.js'
 
-const COURRIEL = /^[^\s@]+@([^\s@.]+\.)+[^\s@.]{2,}$/
+const COURRIEL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const TELEPHONE = /^[\d\s().+-]+$/
 
-export const objet = (valeur) => (valeur && typeof valeur === 'object' && !Array.isArray(valeur) ? valeur : {})
 export const estVide = (valeur) => valeur === undefined || valeur === null || (typeof valeur === 'string' && valeur.trim() === '')
 
 export function champsManquants(source, champs, prefixe = '') {
-  return Object.fromEntries(champs.filter((champ) => estVide(source[champ])).map((champ) => [prefixe + champ, 'Ce champ est obligatoire.']))
+  const manquants = {}
+  for (const champ of champs) {
+    if (estVide(source[champ])) manquants[prefixe + champ] = 'Ce champ est obligatoire.'
+  }
+  return manquants
 }
 
 export function exigerChamps(manquants) {
-  if (Object.keys(manquants).length) throw new HttpError(400, 'Des champs obligatoires sont manquants.', manquants)
+  if (Object.keys(manquants).length > 0) throw new HttpError(400, 'Des champs obligatoires sont manquants.', manquants)
 }
 
 export function rejeterInvalides(erreurs) {
-  const invalides = Object.fromEntries(Object.entries(erreurs).filter(([, message]) => message))
-  if (Object.keys(invalides).length) throw new HttpError(422, 'Certaines valeurs sont invalides.', invalides)
+  const invalides = {}
+  for (const champ in erreurs) {
+    if (erreurs[champ]) invalides[champ] = erreurs[champ]
+  }
+  if (Object.keys(invalides).length > 0) throw new HttpError(422, 'Certaines valeurs sont invalides.', invalides)
 }
 
 export function erreurTexte(valeur, maximum) {

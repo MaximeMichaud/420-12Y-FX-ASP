@@ -6,7 +6,7 @@ import { ROLES } from '../models/User.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { chargerCompte, mettreAJourCompte, verifierPasDernierAdmin } from '../utils/comptes.js'
 import HttpError from '../utils/HttpError.js'
-import { objet, champsManquants, exigerChamps, rejeterInvalides, erreurMotDePasse, lireIdentifiant } from '../utils/validation.js'
+import { champsManquants, exigerChamps, rejeterInvalides, erreurMotDePasse, lireIdentifiant } from '../utils/validation.js'
 
 const router = Router()
 
@@ -55,7 +55,7 @@ router.put('/utilisateurs/:id', async (req, res) => {
 // Forgotten password: the admin sets a temporary one and gives it to the user outside the application.
 router.put('/utilisateurs/:id/mot-de-passe', async (req, res) => {
   const utilisateur = await trouverUtilisateur(req.params.id)
-  const corps = objet(req.body)
+  const corps = req.body ?? {}
   exigerChamps(champsManquants(corps, ['nouveauMotDePasse']))
   rejeterInvalides({ nouveauMotDePasse: erreurMotDePasse(corps.nouveauMotDePasse) })
   await utilisateur.update({ motDePasse: await bcrypt.hash(corps.nouveauMotDePasse, 10) })
@@ -65,7 +65,7 @@ router.put('/utilisateurs/:id/mot-de-passe', async (req, res) => {
 // No account is ever deleted: the admin only switches the active flag.
 router.patch('/utilisateurs/:id/statut', async (req, res) => {
   const utilisateur = await trouverUtilisateur(req.params.id)
-  const corps = objet(req.body)
+  const corps = req.body ?? {}
   exigerChamps(champsManquants(corps, ['actif']))
   rejeterInvalides({ actif: typeof corps.actif === 'boolean' ? null : 'Valeur attendue : true ou false.' })
   if (!corps.actif) await verifierPasDernierAdmin(utilisateur)
