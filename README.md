@@ -80,7 +80,7 @@ erDiagram
 
 ## Démarrage avec Docker
 
-Docker Compose lance toute l’application sans installer Node.js ni MariaDB. Au premier démarrage, la base importe `bd/gestion-rdv.sql`, l’API Express s’y connecte et nginx sert l’interface compilée en transmettant les requêtes `/api` à l’API. Le dépôt doit être cloné avec Git LFS, comme indiqué dans les prérequis de l’installation.
+Docker Compose lance toute l’application sans installer Node.js ni MariaDB. Au premier démarrage, la base importe `bd/gestion-rdv.sql`, l’API Express s’y connecte et nginx sert l’interface compilée en transmettant les requêtes `/api` à l’API.
 
 ```sh
 docker compose up --build
@@ -94,7 +94,6 @@ Ouvrir ensuite `http://127.0.0.1:8080` et se connecter avec un des comptes de d�
 
 - Node.js **26.13.1 LTS** avec npm. Avec nvm, exécuter `nvm install` puis `nvm use` à la racine du dépôt pour charger la version indiquée dans `.nvmrc`.
 - Un serveur MariaDB local.
-- [Git LFS](https://git-lfs.com), activé une fois par poste avec `git lfs install` avant de cloner le dépôt. L’exportation `bd/gestion-rdv.sql` y est stockée : sans Git LFS, le fichier cloné ne contient qu’un pointeur de trois lignes. Dans un dépôt déjà cloné, `git lfs pull` récupère le vrai fichier.
 
 ### 1. Base de données
 
