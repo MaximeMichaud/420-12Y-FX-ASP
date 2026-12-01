@@ -49,24 +49,16 @@ const comptes = [
 
 await sequelize.sync()
 
-let crees = 0
-await sequelize.transaction(async (transaction) => {
-  for (const { entreprise, ...compte } of comptes) {
-    const [utilisateur, cree] = await User.findOrCreate({
-      where: { courriel: compte.courriel },
-      defaults: { ...compte, motDePasse: await bcrypt.hash(MOT_DE_PASSE, 10) },
-      transaction,
-    })
-    if (cree) crees += 1
-    if (entreprise) {
-      await Entreprise.findOrCreate({
-        where: { userId: utilisateur.id },
-        defaults: entreprise,
-        transaction,
-      })
-    }
+for (const { entreprise, ...compte } of comptes) {
+  // findOrCreate : relancer le script ne crée pas de doublon.
+  const [utilisateur] = await User.findOrCreate({
+    where: { courriel: compte.courriel },
+    defaults: { ...compte, motDePasse: await bcrypt.hash(MOT_DE_PASSE, 10) },
+  })
+  if (entreprise) {
+    await Entreprise.findOrCreate({ where: { userId: utilisateur.id }, defaults: entreprise })
   }
-})
+}
 
-console.log(`Données de démonstration prêtes : ${crees} compte(s) créé(s), ${comptes.length - crees} déjà présent(s).`)
+console.log('Données de démonstration prêtes.')
 await sequelize.close()
