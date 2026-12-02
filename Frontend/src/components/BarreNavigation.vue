@@ -57,7 +57,7 @@ function deconnecter() {
             </li>
           </ul>
           <div v-if="auth.estConnecte" class="d-flex flex-column flex-md-row align-items-md-center gap-2 pb-3 pb-md-0">
-            <span class="navbar-text text-light">{{ auth.utilisateur.prenom }} {{ auth.utilisateur.nom }} · {{ ROLES[auth.role] }}</span>
+            <span class="navbar-text text-light">{{ auth.utilisateur.courriel }} · {{ ROLES[auth.role] }}</span>
             <button type="button" class="btn btn-outline-light btn-sm" @click="deconnecter">Se déconnecter</button>
           </div>
         </div>

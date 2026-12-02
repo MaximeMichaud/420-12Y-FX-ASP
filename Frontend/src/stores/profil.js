@@ -5,16 +5,19 @@ import { useAuthStore } from './auth'
 
 export const useProfilStore = defineStore('profil', () => {
   const utilisateur = ref(null)
+  const client = ref(null)
   const entreprise = ref(null)
 
   function appliquer(donnees) {
     utilisateur.value = donnees.utilisateur
+    client.value = donnees.client
     entreprise.value = donnees.entreprise
     useAuthStore().utilisateur = donnees.utilisateur
   }
 
   async function charger() {
     utilisateur.value = null
+    client.value = null
     entreprise.value = null
     const { data } = await api.get('/profil')
     appliquer(data)
@@ -28,5 +31,5 @@ export const useProfilStore = defineStore('profil', () => {
   const changerMotDePasse = (motDePasseActuel, nouveauMotDePasse) =>
     api.put('/profil/mot-de-passe', { motDePasseActuel, nouveauMotDePasse })
 
-  return { utilisateur, entreprise, charger, enregistrer, changerMotDePasse }
+  return { utilisateur, client, entreprise, charger, enregistrer, changerMotDePasse }
 })

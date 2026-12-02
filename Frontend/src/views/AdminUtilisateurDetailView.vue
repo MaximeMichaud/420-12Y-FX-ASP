@@ -5,7 +5,7 @@ import FormulaireMotDePasse from '@/components/FormulaireMotDePasse.vue'
 import FormulaireProfil from '@/components/FormulaireProfil.vue'
 import { useAdminStore } from '@/stores/admin'
 import { lireErreur } from '@/utils/erreurs'
-import { ROLES } from '@/utils/libelles'
+import { ROLES, nomDuCompte } from '@/utils/libelles'
 
 const route = useRoute()
 const admin = useAdminStore()
@@ -66,7 +66,7 @@ async function reinitialiser({ nouveauMotDePasse }) {
     <p v-else-if="!compte" class="text-body-secondary" role="status">Chargement…</p>
 
     <template v-else>
-      <h1 class="h3 mb-1">{{ compte.utilisateur.prenom }} {{ compte.utilisateur.nom }}</h1>
+      <h1 class="h3 mb-1">{{ nomDuCompte(compte.utilisateur.courriel, compte.client, compte.entreprise) }}</h1>
       <p class="mb-4">
         {{ ROLES[compte.utilisateur.role] }}
         <span class="badge ms-2" :class="compte.utilisateur.actif ? 'text-bg-success' : 'text-bg-secondary'">
@@ -82,8 +82,8 @@ async function reinitialiser({ nouveauMotDePasse }) {
             <div v-if="profil.message" class="alert alert-danger" role="alert">{{ profil.message }}</div>
             <FormulaireProfil
               :utilisateur="compte.utilisateur"
+              :client="compte.client"
               :entreprise="compte.entreprise"
-              :avec-entreprise="compte.utilisateur.role === 'entreprise'"
               :erreurs-serveur="profil.erreurs"
               :en-cours="profil.enCours"
               @enregistrer="enregistrer"

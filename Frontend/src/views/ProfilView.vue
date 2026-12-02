@@ -72,8 +72,8 @@ async function desactiver() {
       <template v-if="profil.utilisateur">
         <FormulaireProfil
           :utilisateur="profil.utilisateur"
+          :client="profil.client"
           :entreprise="profil.entreprise"
-          :avec-entreprise="profil.utilisateur.role === 'entreprise'"
           :erreurs-serveur="erreursServeur"
           :en-cours="enCours"
           @enregistrer="enregistrer"

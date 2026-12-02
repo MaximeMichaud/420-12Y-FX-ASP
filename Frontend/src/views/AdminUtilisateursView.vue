@@ -3,9 +3,10 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import ModaleConfirmation from '@/components/ModaleConfirmation.vue'
 import { useAdminStore } from '@/stores/admin'
 import { lireErreur } from '@/utils/erreurs'
-import { ROLES } from '@/utils/libelles'
+import { ROLES, nomDuCompte } from '@/utils/libelles'
 
 const admin = useAdminStore()
+const nom = (utilisateur) => nomDuCompte(utilisateur.courriel, utilisateur.client, utilisateur.entreprise)
 const filtres = reactive({ q: '', role: '', actif: '' })
 const chargement = ref(true)
 const message = ref('')
@@ -39,9 +40,9 @@ function demanderChangement(utilisateur) {
 async function changerStatut() {
   statutEnCours.value = true
   try {
-    const { actif, prenom, nom } = await admin.changerStatut(cible.value.id, !cible.value.actif)
+    const { actif } = await admin.changerStatut(cible.value.id, !cible.value.actif)
     await modale.value.fermer()
-    succes.value = `Le compte de ${prenom} ${nom} est maintenant ${actif ? 'actif' : 'inactif'}.`
+    succes.value = `Le compte de ${nom(cible.value)} est maintenant ${actif ? 'actif' : 'inactif'}.`
     // Garde la liste cohérente avec le filtre de statut.
     if (filtres.actif) await rechercher()
   } catch (erreur) {
@@ -102,10 +103,7 @@ onMounted(rechercher)
         </thead>
         <tbody>
           <tr v-for="utilisateur in admin.utilisateurs" :key="utilisateur.id">
-            <td>
-              {{ utilisateur.prenom }} {{ utilisateur.nom }}
-              <span v-if="utilisateur.entreprise" class="d-block small text-body-secondary">{{ utilisateur.entreprise.nom }}</span>
-            </td>
+            <td>{{ nom(utilisateur) }}</td>
             <td class="text-break">{{ utilisateur.courriel }}</td>
             <td>{{ ROLES[utilisateur.role] }}</td>
             <td>
@@ -141,10 +139,10 @@ onMounted(rechercher)
     >
       <p v-if="cible" class="mb-0">
         <template v-if="cible.actif">
-          {{ cible.prenom }} {{ cible.nom }} ne pourra plus se connecter. Son compte et ses données sont conservés.
+          {{ nom(cible) }} ne pourra plus se connecter. Son compte et ses données sont conservés.
         </template>
         <template v-else>
-          {{ cible.prenom }} {{ cible.nom }} pourra de nouveau se connecter avec son mot de passe actuel.
+          {{ nom(cible) }} pourra de nouveau se connecter avec son mot de passe actuel.
         </template>
       </p>
       <div v-if="erreurStatut" class="alert alert-danger mt-3 mb-0" role="alert">{{ erreurStatut }}</div>
