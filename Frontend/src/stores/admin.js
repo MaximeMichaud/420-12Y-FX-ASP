@@ -39,5 +39,42 @@ export const useAdminStore = defineStore('admin', () => {
     return data
   }
 
-  return { utilisateurs, lister, charger, enregistrer, reinitialiserMotDePasse, changerStatut }
+  const categories = ref([])
+
+  async function listerCategories() {
+    const { data } = await api.get('/admin/categories')
+    categories.value = data
+  }
+
+  // Après chaque changement, la liste est rechargée pour rester triée par nom.
+  async function creerCategorie(nom) {
+    const { data } = await api.post('/admin/categories', { nom })
+    await listerCategories()
+    return data
+  }
+
+  async function modifierCategorie(id, modifications) {
+    const { data } = await api.patch(`/admin/categories/${id}`, modifications)
+    await listerCategories()
+    return data
+  }
+
+  async function supprimerCategorie(id) {
+    await api.delete(`/admin/categories/${id}`)
+    await listerCategories()
+  }
+
+  return {
+    utilisateurs,
+    lister,
+    charger,
+    enregistrer,
+    reinitialiserMotDePasse,
+    changerStatut,
+    categories,
+    listerCategories,
+    creerCategorie,
+    modifierCategorie,
+    supprimerCategorie,
+  }
 })

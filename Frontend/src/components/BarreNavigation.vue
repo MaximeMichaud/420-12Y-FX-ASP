@@ -10,6 +10,7 @@ const LIENS_PAR_ROLE = {
   admin: [
     { nom: 'admin-accueil', libelle: 'Administration' },
     { nom: 'admin-utilisateurs', libelle: 'Utilisateurs' },
+    { nom: 'admin-categories', libelle: 'Catégories' },
   ],
 }
 const LIENS_VISITEUR = [
