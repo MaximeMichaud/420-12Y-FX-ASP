@@ -1,5 +1,5 @@
 ---
-title: Gestion de rendez-vous, modèle de données du sprint 1
+title: Gestion de rendez-vous, modèle de données
 config:
   theme: base
   fontFamily: -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif
@@ -19,16 +19,26 @@ config:
 erDiagram
     direction LR
 
+    utilisateurs ||..o| clients : "possède"
     utilisateurs ||..o| entreprises : "possède"
 
     utilisateurs {
         int id PK
-        varchar(100) prenom
-        varchar(100) nom
         varchar(255) courriel UK
         varchar(255) motDePasse
         enum role
         tinyint(1) actif
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    clients {
+        int id PK
+        int userId FK, UK
+        varchar(100) prenom
+        varchar(100) nom
+        varchar(10) telephone "facultatif"
+        varchar(255) adresse "facultatif"
         datetime createdAt
         datetime updatedAt
     }
