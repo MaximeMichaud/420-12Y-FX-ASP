@@ -2,6 +2,7 @@ import sequelize from '../config/database.js'
 import User from './User.js'
 import Client from './Client.js'
 import Entreprise from './Entreprise.js'
+import Categorie from './Categorie.js'
 
 // Un compte a au plus une fiche : client ou entreprise selon son rôle. L’admin n’en a pas.
 User.hasOne(Client, {
@@ -18,4 +19,4 @@ User.hasOne(Entreprise, {
 })
 Entreprise.belongsTo(User, { as: 'utilisateur', foreignKey: 'userId' })
 
-export { sequelize, User, Client, Entreprise }
+export { sequelize, User, Client, Entreprise, Categorie }

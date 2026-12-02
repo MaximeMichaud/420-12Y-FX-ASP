@@ -52,7 +52,7 @@ export function erreurTelephone(valeur) {
 
 export const normaliserCourriel = (valeur) => valeur.trim().toLowerCase()
 
-export function lireIdentifiant(valeur) {
-  if (!/^\d{1,10}$/.test(valeur)) throw new HttpError(404, 'Utilisateur introuvable.')
+export function lireIdentifiant(valeur, message = 'Utilisateur introuvable.') {
+  if (!/^\d{1,10}$/.test(valeur)) throw new HttpError(404, message)
   return Number(valeur)
 }

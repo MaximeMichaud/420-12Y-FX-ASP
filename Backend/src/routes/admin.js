@@ -1,12 +1,12 @@
 import { Router } from 'express'
 import bcrypt from 'bcrypt'
 import { Op } from 'sequelize'
-import { User, Client, Entreprise } from '../models/index.js'
+import { User, Client, Entreprise, Categorie } from '../models/index.js'
 import { ROLES } from '../models/User.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { chargerCompte, mettreAJourCompte, verifierPasDernierAdmin } from '../utils/comptes.js'
 import HttpError from '../utils/HttpError.js'
-import { champsManquants, exigerChamps, rejeterInvalides, erreurMotDePasse, lireIdentifiant } from '../utils/validation.js'
+import { champsManquants, exigerChamps, rejeterInvalides, erreurMotDePasse, erreurTexte, lireIdentifiant } from '../utils/validation.js'
 
 const router = Router()
 
@@ -76,6 +76,53 @@ router.patch('/utilisateurs/:id/statut', async (req, res) => {
   if (!corps.actif) await verifierPasDernierAdmin(utilisateur)
   await utilisateur.update({ actif: corps.actif })
   res.json(utilisateur)
+})
+
+async function trouverCategorie(id) {
+  const categorie = await Categorie.findByPk(lireIdentifiant(id, 'Catégorie introuvable.'))
+  if (!categorie) throw new HttpError(404, 'Catégorie introuvable.')
+  return categorie
+}
+
+// Le nom est obligatoire, fait 100 caractères au plus et n’appartient à aucune autre catégorie.
+async function validerNomCategorie(nom, idActuel) {
+  exigerChamps(champsManquants({ nom }, ['nom']))
+  rejeterInvalides({ nom: erreurTexte(nom, 100) })
+  const existante = await Categorie.findOne({ where: { nom: nom.trim() } })
+  if (existante && existante.id !== idActuel) {
+    throw new HttpError(409, 'Cette catégorie existe déjà.', { nom: 'Cette catégorie existe déjà.' })
+  }
+  return nom.trim()
+}
+
+// L’admin voit toutes les catégories, actives et inactives.
+router.get('/categories', async (_req, res) => {
+  res.json(await Categorie.findAll({ order: [['nom', 'ASC']] }))
+})
+
+router.post('/categories', async (req, res) => {
+  const nom = await validerNomCategorie((req.body ?? {}).nom)
+  res.status(201).json(await Categorie.create({ nom }))
+})
+
+// Renommer, désactiver ou réactiver : seuls les champs envoyés changent.
+router.patch('/categories/:id', async (req, res) => {
+  const categorie = await trouverCategorie(req.params.id)
+  const corps = req.body ?? {}
+  const modifications = {}
+  if (corps.nom !== undefined) modifications.nom = await validerNomCategorie(corps.nom, categorie.id)
+  if (corps.actif !== undefined) {
+    rejeterInvalides({ actif: typeof corps.actif === 'boolean' ? null : 'Valeur attendue : true ou false.' })
+    modifications.actif = corps.actif
+  }
+  await categorie.update(modifications)
+  res.json(categorie)
+})
+
+router.delete('/categories/:id', async (req, res) => {
+  const categorie = await trouverCategorie(req.params.id)
+  await categorie.destroy()
+  res.status(204).end()
 })
 
 export default router
