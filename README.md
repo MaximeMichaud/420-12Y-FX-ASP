@@ -86,6 +86,14 @@ erDiagram
         datetime createdAt
         datetime updatedAt
     }
+
+    categories {
+        int id PK
+        varchar(100) nom UK
+        tinyint(1) actif
+        datetime createdAt
+        datetime updatedAt
+    }
 ```
 
 ## Démarrage avec Docker
