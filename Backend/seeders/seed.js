@@ -3,6 +3,7 @@ import { sequelize, User, Client, Entreprise } from '../src/models/index.js'
 
 const MOT_DE_PASSE = 'Password123!'
 
+// Les coordonnées des entreprises sont écrites ici : le script n’appelle pas Nominatim.
 const comptes = [
   {
     courriel: 'a@example.com',
@@ -22,6 +23,8 @@ const comptes = [
       adresse: '425, rue Saint-Joseph Est, Québec (Québec) G1K 3B6',
       telephone: '4185550101',
       description: 'Entretien et réparation automobile au centre-ville de Québec.',
+      latitude: 46.81424,
+      longitude: -71.224197,
     },
   },
   {
@@ -32,6 +35,8 @@ const comptes = [
       adresse: '800, 3e Avenue, Québec (Québec) G1L 2W7',
       telephone: '4185550102',
       description: 'Coiffure et soins pour toute la famille.',
+      latitude: 46.825728,
+      longitude: -71.228868,
     },
   },
   {
@@ -42,6 +47,8 @@ const comptes = [
       adresse: '4200, rue Saint-Denis, Montréal (Québec) H2J 2K8',
       telephone: '5145550103',
       description: 'Mécanique générale et pneus sur le Plateau-Mont-Royal.',
+      latitude: 45.521656,
+      longitude: -73.578559,
     },
   },
   // Le rôle admin est donné directement par ce script, jamais par l’API.

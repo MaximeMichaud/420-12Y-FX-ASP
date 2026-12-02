@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt'
 import { sequelize, User, Client, Entreprise } from '../models/index.js'
 import { validerCompte, verifierCourrielLibre } from '../utils/comptes.js'
 import HttpError from '../utils/HttpError.js'
+import { geocoder } from '../utils/geocodage.js'
 import { signerJeton } from '../utils/jeton.js'
 import { champsManquants, exigerChamps, rejeterInvalides, erreurCourriel, normaliserCourriel } from '../utils/validation.js'
 import { authentifier } from '../middlewares/auth.js'
@@ -26,11 +27,13 @@ router.post('/inscription', async (req, res) => {
 router.post('/inscription-entreprise', async (req, res) => {
   const { utilisateur, entreprise, motDePasse } = validerCompte(req.body, { role: 'entreprise', avecMotDePasse: true })
   await verifierCourrielLibre(utilisateur.courriel)
+  // Localisée avant la transaction : une adresse introuvable ne crée aucun compte.
+  const coordonnees = await geocoder(entreprise.adresse)
   const hash = await bcrypt.hash(motDePasse, 10)
   // Le User et son Entreprise sont créés ensemble ou pas du tout.
   const cree = await sequelize.transaction(async (transaction) => {
     const user = await User.create({ ...utilisateur, role: 'entreprise', motDePasse: hash }, { transaction })
-    const fiche = await Entreprise.create({ ...entreprise, userId: user.id }, { transaction })
+    const fiche = await Entreprise.create({ ...entreprise, ...coordonnees, userId: user.id }, { transaction })
     return { user, fiche }
   })
   res.status(201).json({ id: cree.user.id, courriel: cree.user.courriel, role: cree.user.role, entreprise: cree.fiche })
