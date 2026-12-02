@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "4631aae7-e2cb-5c5a-902d-1b31b7accea2",
     "name": "Gestion de rendez-vous – Authentification et création de compte",
-    "description": "Tests d’API du sprint 1. Exécuter dans l’ordre avec le Collection Runner, sur une base chargée par npm run seed (dossier Backend). Les courriels créés sont uniques à chaque exécution.",
+    "description": "Tests d’API des comptes. Exécuter dans l’ordre avec le Collection Runner, sur une base chargée par npm run seed (dossier Backend). Les courriels créés sont uniques à chaque exécution.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -30,6 +30,8 @@
                   "const corps = pm.response.json();",
                   "pm.test('Le compte créé a le rôle client', () => pm.expect(corps.role).to.eql('client'));",
                   "pm.test('Le courriel est celui envoyé', () => pm.expect(corps.courriel).to.eql(pm.collectionVariables.get('courrielClient')));",
+                  "pm.test('La fiche client est liée au compte', () => pm.expect(corps.client.userId).to.eql(corps.id));",
+                  "pm.test('Le téléphone est enregistré en 10 chiffres', () => pm.expect(corps.client.telephone).to.eql('4185550123'));",
                   "pm.test('Le mot de passe n’est jamais renvoyé', () => pm.expect(corps).to.not.have.property('motDePasse'));"
                 ]
               }
@@ -55,7 +57,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"prenom\": \"Camille\",\n  \"nom\": \"Test\",\n  \"courriel\": \"{{courrielClient}}\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"role\": \"admin\"\n}",
+              "raw": "{\n  \"courriel\": \"{{courrielClient}}\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"role\": \"admin\",\n  \"client\": {\n    \"prenom\": \"Camille\",\n    \"nom\": \"Test\",\n    \"telephone\": \"418 555-0123\",\n    \"adresse\": \"100, rue Test, Québec (Québec) G1K 1A1\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -75,7 +77,7 @@
                   "pm.test('Le code HTTP est 400', () => pm.response.to.have.status(400));",
                   "const corps = pm.response.json();",
                   "pm.test('La réponse contient un message', () => pm.expect(corps.message).to.be.a('string'));",
-                  "pm.test(\"Le champ nom est signalé\", () => pm.expect(corps.erreurs).to.have.property('nom'));"
+                  "pm.test(\"Le champ client.nom est signalé\", () => pm.expect(corps.erreurs).to.have.property('client.nom'));"
                 ]
               }
             }
@@ -100,7 +102,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"prenom\": \"Camille\",\n  \"courriel\": \"manquant@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}",
+              "raw": "{\n  \"courriel\": \"manquant@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"client\": {\n    \"prenom\": \"Camille\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -154,7 +156,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"prenom\": \"Camille\",\n  \"nom\": \"Test\",\n  \"courriel\": \"{{courrielClientMajuscules}}\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}",
+              "raw": "{\n  \"courriel\": \"{{courrielClientMajuscules}}\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"client\": {\n    \"prenom\": \"Camille\",\n    \"nom\": \"Test\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -200,7 +202,52 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"prenom\": \"Camille\",\n  \"nom\": \"Test\",\n  \"courriel\": \"pas-un-courriel\",\n  \"motDePasse\": \"Ab1!x\"\n}",
+              "raw": "{\n  \"courriel\": \"pas-un-courriel\",\n  \"motDePasse\": \"Ab1!x\",\n  \"client\": {\n    \"prenom\": \"Camille\",\n    \"nom\": \"Test\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Téléphone invalide (9 chiffres)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "const corps = pm.response.json();",
+                  "pm.test('La réponse contient un message', () => pm.expect(corps.message).to.be.a('string'));",
+                  "pm.test(\"Le champ client.telephone est signalé\", () => pm.expect(corps.erreurs).to.have.property('client.telephone'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/inscription",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "inscription"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courriel\": \"telephone-client@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"client\": {\n    \"prenom\": \"Camille\",\n    \"nom\": \"Test\",\n    \"telephone\": \"418555012\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -260,7 +307,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"prenom\": \"Rémi\",\n  \"nom\": \"Test\",\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"100, rue Test, Québec (Québec) G1K 1A1\",\n    \"telephone\": \"418 555-0199\",\n    \"description\": \"Entreprise créée par Postman.\"\n  }\n}",
+              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"100, rue Test, Québec (Québec) G1K 1A1\",\n    \"telephone\": \"418 555-0199\",\n    \"description\": \"Entreprise créée par Postman.\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -305,7 +352,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"prenom\": \"Rémi\",\n  \"nom\": \"Test\",\n  \"courriel\": \"sans-adresse@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"telephone\": \"4185550199\"\n  }\n}",
+              "raw": "{\n  \"courriel\": \"sans-adresse@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"telephone\": \"4185550199\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -350,7 +397,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"prenom\": \"Rémi\",\n  \"nom\": \"Test\",\n  \"courriel\": \"ent1@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"100, rue Test, Québec (Québec) G1K 1A1\",\n    \"telephone\": \"418 555-0199\",\n    \"description\": \"Entreprise créée par Postman.\"\n  }\n}",
+              "raw": "{\n  \"courriel\": \"ent1@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"100, rue Test, Québec (Québec) G1K 1A1\",\n    \"telephone\": \"418 555-0199\",\n    \"description\": \"Entreprise créée par Postman.\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -395,7 +442,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"prenom\": \"Rémi\",\n  \"nom\": \"Test\",\n  \"courriel\": \"telephone@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"100, rue Test, Québec (Québec) G1K 1A1\",\n    \"telephone\": \"418555019\",\n    \"description\": \"Entreprise créée par Postman.\"\n  }\n}",
+              "raw": "{\n  \"courriel\": \"telephone@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"100, rue Test, Québec (Québec) G1K 1A1\",\n    \"telephone\": \"418555019\",\n    \"description\": \"Entreprise créée par Postman.\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"

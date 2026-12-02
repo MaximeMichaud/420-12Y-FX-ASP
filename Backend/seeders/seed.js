@@ -1,14 +1,20 @@
 import bcrypt from 'bcrypt'
-import { sequelize, User, Entreprise } from '../src/models/index.js'
+import { sequelize, User, Client, Entreprise } from '../src/models/index.js'
 
 const MOT_DE_PASSE = 'Password123!'
 
 const comptes = [
-  { prenom: 'Alice', nom: 'Tremblay', courriel: 'a@example.com', role: 'client' },
-  { prenom: 'Benoît', nom: 'Gagnon', courriel: 'b@example.com', role: 'client' },
   {
-    prenom: 'Julie',
-    nom: 'Côté',
+    courriel: 'a@example.com',
+    role: 'client',
+    client: { prenom: 'Alice', nom: 'Tremblay', telephone: '4185550201', adresse: '1050, avenue Cartier, Québec (Québec) G1R 2S6' },
+  },
+  {
+    courriel: 'b@example.com',
+    role: 'client',
+    client: { prenom: 'Benoît', nom: 'Gagnon', telephone: '4185550202', adresse: '2600, boulevard Laurier, Québec (Québec) G1V 4T3' },
+  },
+  {
     courriel: 'ent1@example.com',
     role: 'entreprise',
     entreprise: {
@@ -19,8 +25,6 @@ const comptes = [
     },
   },
   {
-    prenom: 'Marc',
-    nom: 'Bouchard',
     courriel: 'ent2@example.com',
     role: 'entreprise',
     entreprise: {
@@ -31,8 +35,6 @@ const comptes = [
     },
   },
   {
-    prenom: 'Sophie',
-    nom: 'Lavoie',
     courriel: 'ent3@example.com',
     role: 'entreprise',
     entreprise: {
@@ -43,18 +45,21 @@ const comptes = [
     },
   },
   // Le rôle admin est donné directement par ce script, jamais par l’API.
-  { prenom: 'Admin', nom: 'Plateforme', courriel: 'admin@example.com', role: 'admin' },
-  { prenom: 'Inès', nom: 'Dufour', courriel: 'inactif@example.com', role: 'client', actif: false },
+  { courriel: 'admin@example.com', role: 'admin' },
+  { courriel: 'inactif@example.com', role: 'client', actif: false, client: { prenom: 'Inès', nom: 'Dufour' } },
 ]
 
 await sequelize.sync()
 
-for (const { entreprise, ...compte } of comptes) {
+for (const { client, entreprise, ...compte } of comptes) {
   // findOrCreate : relancer le script ne crée pas de doublon.
   const [utilisateur] = await User.findOrCreate({
     where: { courriel: compte.courriel },
     defaults: { ...compte, motDePasse: await bcrypt.hash(MOT_DE_PASSE, 10) },
   })
+  if (client) {
+    await Client.findOrCreate({ where: { userId: utilisateur.id }, defaults: client })
+  }
   if (entreprise) {
     await Entreprise.findOrCreate({ where: { userId: utilisateur.id }, defaults: entreprise })
   }

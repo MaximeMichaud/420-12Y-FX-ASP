@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import bcrypt from 'bcrypt'
 import { Op } from 'sequelize'
-import { User, Entreprise } from '../models/index.js'
+import { User, Client, Entreprise } from '../models/index.js'
 import { ROLES } from '../models/User.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { chargerCompte, mettreAJourCompte, verifierPasDernierAdmin } from '../utils/comptes.js'
@@ -31,16 +31,20 @@ router.get('/utilisateurs', async (req, res) => {
   if (typeof q === 'string' && q.trim()) {
     const motif = `%${q.trim()}%`
     where[Op.or] = [
-      { prenom: { [Op.like]: motif } },
-      { nom: { [Op.like]: motif } },
       { courriel: { [Op.like]: motif } },
+      { '$client.prenom$': { [Op.like]: motif } },
+      { '$client.nom$': { [Op.like]: motif } },
       { '$entreprise.nom$': { [Op.like]: motif } },
     ]
   }
   const utilisateurs = await User.findAll({
     where,
-    include: { model: Entreprise, as: 'entreprise', attributes: ['id', 'nom'] },
-    order: [['nom', 'ASC'], ['prenom', 'ASC']],
+    include: [
+      { model: Client, as: 'client', attributes: ['prenom', 'nom'] },
+      { model: Entreprise, as: 'entreprise', attributes: ['nom'] },
+    ],
+    // Trié par courriel, le seul champ que tous les comptes ont.
+    order: [['courriel', 'ASC']],
   })
   res.json(utilisateurs)
 })

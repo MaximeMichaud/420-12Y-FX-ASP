@@ -6,8 +6,6 @@ export const ROLES = ['client', 'entreprise', 'admin']
 const User = sequelize.define(
   'User',
   {
-    prenom: { type: DataTypes.STRING(100), allowNull: false },
-    nom: { type: DataTypes.STRING(100), allowNull: false },
     courriel: { type: DataTypes.STRING(255), allowNull: false, unique: true },
     motDePasse: { type: DataTypes.STRING(255), allowNull: false },
     role: { type: DataTypes.ENUM(...ROLES), allowNull: false, defaultValue: 'client' },

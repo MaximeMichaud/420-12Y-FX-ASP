@@ -16,6 +16,44 @@
 /*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
 
 --
+-- Table structure for table `clients`
+--
+
+DROP TABLE IF EXISTS `clients`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `clients` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `prenom` varchar(100) NOT NULL,
+  `nom` varchar(100) NOT NULL,
+  `telephone` varchar(10) DEFAULT NULL,
+  `adresse` varchar(255) DEFAULT NULL,
+  `createdAt` datetime NOT NULL,
+  `updatedAt` datetime NOT NULL,
+  `userId` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `userId` (`userId`),
+  CONSTRAINT `1` FOREIGN KEY (`userId`) REFERENCES `utilisateurs` (`id`) ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `clients`
+--
+
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
+LOCK TABLES `clients` WRITE;
+/*!40000 ALTER TABLE `clients` DISABLE KEYS */;
+INSERT INTO `clients` VALUES
+(1,'Alice','Tremblay','4185550201','1050, avenue Cartier, Québec (Québec) G1R 2S6','2026-12-02 20:20:07','2026-12-02 20:20:07',1),
+(2,'Benoît','Gagnon','4185550202','2600, boulevard Laurier, Québec (Québec) G1V 4T3','2026-12-02 20:20:07','2026-12-02 20:20:07',2),
+(3,'Inès','Dufour',NULL,NULL,'2026-12-02 20:20:07','2026-12-02 20:20:07',7);
+/*!40000 ALTER TABLE `clients` ENABLE KEYS */;
+UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
+
+--
 -- Table structure for table `entreprises`
 --
 
@@ -45,9 +83,9 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `entreprises` WRITE;
 /*!40000 ALTER TABLE `entreprises` DISABLE KEYS */;
 INSERT INTO `entreprises` VALUES
-(1,'Garage Saint-Roch','425, rue Saint-Joseph Est, Québec (Québec) G1K 3B6','4185550101','Entretien et réparation automobile au centre-ville de Québec.','2026-11-27 23:12:37','2026-11-27 23:12:37',3),
-(2,'Salon Limoilou','800, 3e Avenue, Québec (Québec) G1L 2W7','4185550102','Coiffure et soins pour toute la famille.','2026-11-27 23:12:37','2026-11-27 23:12:37',4),
-(3,'Garage Plateau','4200, rue Saint-Denis, Montréal (Québec) H2J 2K8','5145550103','Mécanique générale et pneus sur le Plateau-Mont-Royal.','2026-11-27 23:12:37','2026-11-27 23:12:37',5);
+(1,'Garage Saint-Roch','425, rue Saint-Joseph Est, Québec (Québec) G1K 3B6','4185550101','Entretien et réparation automobile au centre-ville de Québec.','2026-12-02 20:20:07','2026-12-02 20:20:07',3),
+(2,'Salon Limoilou','800, 3e Avenue, Québec (Québec) G1L 2W7','4185550102','Coiffure et soins pour toute la famille.','2026-12-02 20:20:07','2026-12-02 20:20:07',4),
+(3,'Garage Plateau','4200, rue Saint-Denis, Montréal (Québec) H2J 2K8','5145550103','Mécanique générale et pneus sur le Plateau-Mont-Royal.','2026-12-02 20:20:07','2026-12-02 20:20:07',5);
 /*!40000 ALTER TABLE `entreprises` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -62,8 +100,6 @@ DROP TABLE IF EXISTS `utilisateurs`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `utilisateurs` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `prenom` varchar(100) NOT NULL,
-  `nom` varchar(100) NOT NULL,
   `courriel` varchar(255) NOT NULL,
   `motDePasse` varchar(255) NOT NULL,
   `role` enum('client','entreprise','admin') NOT NULL DEFAULT 'client',
@@ -83,13 +119,13 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `utilisateurs` WRITE;
 /*!40000 ALTER TABLE `utilisateurs` DISABLE KEYS */;
 INSERT INTO `utilisateurs` VALUES
-(1,'Alice','Tremblay','a@example.com','$2b$10$QUQPHMv4qQZFp53xu0DFZudvzb1d8itrGNgIRXrEj4AEB6VXvrZc2','client',1,'2026-11-27 23:12:37','2026-11-27 23:12:37'),
-(2,'Benoît','Gagnon','b@example.com','$2b$10$MvpdUL3iFzs5ku8Cf3ryE.59MfZrzDFQtb53K3/lUkRgZZuOoQbTu','client',1,'2026-11-27 23:12:37','2026-11-27 23:12:37'),
-(3,'Julie','Côté','ent1@example.com','$2b$10$t22X4dpz9ISBFX.nDvvedu8Dfgy3ZiW5Cizt0xt3/JR5dxmzu8caq','entreprise',1,'2026-11-27 23:12:37','2026-11-27 23:12:37'),
-(4,'Marc','Bouchard','ent2@example.com','$2b$10$kE1EcumwOiqj3PuB3berSe50Hfdl4TLNd4ayEQ9fsoCB6eQmYCpp2','entreprise',1,'2026-11-27 23:12:37','2026-11-27 23:12:37'),
-(5,'Sophie','Lavoie','ent3@example.com','$2b$10$GPNgc3itMqWtZrJZDyh1/eRjjvr9XrWyvUfhPX2df6QA7vPKVRVVS','entreprise',1,'2026-11-27 23:12:37','2026-11-27 23:12:37'),
-(6,'Admin','Plateforme','admin@example.com','$2b$10$6yYx/qqBTQlCGfp.HFDGeu2F92X0g0KqbDZ.ts3f5WvfgL2cboUO6','admin',1,'2026-11-27 23:12:37','2026-11-27 23:12:37'),
-(7,'Inès','Dufour','inactif@example.com','$2b$10$HzAdZJ6dXdR8Xk95VG9TYOFSD2k7Wjtxhf0X7LHORjNTJVVaSDgKW','client',0,'2026-11-27 23:12:37','2026-11-27 23:12:37');
+(1,'a@example.com','$2b$10$aEqPDZ38GYSS1vTUeNi0fufq4qqqdmAbB21MFfzBU1.mnCNuc8m5O','client',1,'2026-12-02 20:20:07','2026-12-02 20:20:07'),
+(2,'b@example.com','$2b$10$rhfqksmEx8uCQWEkQd8ctOLDvw9uVgKK/2vfp21YNDxN9CYq8KvnK','client',1,'2026-12-02 20:20:07','2026-12-02 20:20:07'),
+(3,'ent1@example.com','$2b$10$G0L63MsZsTSFquRnMcZUROPapyGhhs5vTK5Iec8AkwhYFsUxscLvC','entreprise',1,'2026-12-02 20:20:07','2026-12-02 20:20:07'),
+(4,'ent2@example.com','$2b$10$nZ0OgrhjwXYGclxS/InJxOtTkQ9CWSrcP9fdBa704UM.ya/n/b3Fe','entreprise',1,'2026-12-02 20:20:07','2026-12-02 20:20:07'),
+(5,'ent3@example.com','$2b$10$CTGAiMApeG9gla0zUDqhHeNbRGZcLZwXWoMgSx//PJn9Hi5o/rtkG','entreprise',1,'2026-12-02 20:20:07','2026-12-02 20:20:07'),
+(6,'admin@example.com','$2b$10$QTnT4lRZa1LEDT6yGLV5aOHaQ9PsFqD0RMq0HXo8S8QiwwV9Rr31u','admin',1,'2026-12-02 20:20:07','2026-12-02 20:20:07'),
+(7,'inactif@example.com','$2b$10$oCAMrkkNAfEm8t2W2YOCJuublCT.NMnrmSH76hzjIwtFmdrTTt3cW','client',0,'2026-12-02 20:20:07','2026-12-02 20:20:07');
 /*!40000 ALTER TABLE `utilisateurs` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;

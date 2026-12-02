@@ -1,30 +1,36 @@
-import { sequelize, User, Entreprise } from '../models/index.js'
+import { sequelize, User, Client, Entreprise } from '../models/index.js'
 import HttpError from './HttpError.js'
 import {
   estVide, champsManquants, exigerChamps, rejeterInvalides,
   erreurTexte, erreurCourriel, erreurMotDePasse, erreurTelephone, normaliserCourriel,
 } from './validation.js'
 
+const CHAMPS_CLIENT = ['prenom', 'nom']
 const CHAMPS_ENTREPRISE = ['nom', 'adresse', 'telephone']
 
-// Valide les champs modifiables d’un compte. Les champs manquants (400) passent avant les valeurs invalides (422).
-export function validerCompte(corps, { avecEntreprise = false, avecMotDePasse = false } = {}) {
+// Valide les champs modifiables d’un compte selon son rôle : la fiche client ou entreprise, l’admin n’en a pas.
+// Les champs manquants (400) passent avant les valeurs invalides (422).
+export function validerCompte(corps, { role, avecMotDePasse = false }) {
   const source = corps ?? {}
+  const client = source.client ?? {}
   const entreprise = source.entreprise ?? {}
 
-  const obligatoires = ['prenom', 'nom', 'courriel']
+  const obligatoires = ['courriel']
   if (avecMotDePasse) obligatoires.push('motDePasse')
   let manquants = champsManquants(source, obligatoires)
-  if (avecEntreprise) manquants = { ...manquants, ...champsManquants(entreprise, CHAMPS_ENTREPRISE, 'entreprise.') }
+  if (role === 'client') manquants = { ...manquants, ...champsManquants(client, CHAMPS_CLIENT, 'client.') }
+  if (role === 'entreprise') manquants = { ...manquants, ...champsManquants(entreprise, CHAMPS_ENTREPRISE, 'entreprise.') }
   exigerChamps(manquants)
 
-  const erreurs = {
-    prenom: erreurTexte(source.prenom, 100),
-    nom: erreurTexte(source.nom, 100),
-    courriel: erreurCourriel(source.courriel),
-  }
+  const erreurs = { courriel: erreurCourriel(source.courriel) }
   if (avecMotDePasse) erreurs.motDePasse = erreurMotDePasse(source.motDePasse)
-  if (avecEntreprise) {
+  if (role === 'client') {
+    erreurs['client.prenom'] = erreurTexte(client.prenom, 100)
+    erreurs['client.nom'] = erreurTexte(client.nom, 100)
+    if (!estVide(client.telephone)) erreurs['client.telephone'] = erreurTelephone(client.telephone)
+    if (!estVide(client.adresse)) erreurs['client.adresse'] = erreurTexte(client.adresse, 255)
+  }
+  if (role === 'entreprise') {
     erreurs['entreprise.nom'] = erreurTexte(entreprise.nom, 150)
     erreurs['entreprise.adresse'] = erreurTexte(entreprise.adresse, 255)
     erreurs['entreprise.telephone'] = erreurTelephone(entreprise.telephone)
@@ -33,11 +39,21 @@ export function validerCompte(corps, { avecEntreprise = false, avecMotDePasse = 
   rejeterInvalides(erreurs)
 
   const donnees = {
-    utilisateur: { prenom: source.prenom.trim(), nom: source.nom.trim(), courriel: normaliserCourriel(source.courriel) },
+    utilisateur: { courriel: normaliserCourriel(source.courriel) },
+    client: null,
     entreprise: null,
     motDePasse: source.motDePasse,
   }
-  if (avecEntreprise) {
+  if (role === 'client') {
+    donnees.client = {
+      prenom: client.prenom.trim(),
+      nom: client.nom.trim(),
+      // Le téléphone et l’adresse du client sont facultatifs : un champ vide est enregistré comme null.
+      telephone: estVide(client.telephone) ? null : client.telephone.replace(/\D/g, ''),
+      adresse: estVide(client.adresse) ? null : client.adresse.trim(),
+    }
+  }
+  if (role === 'entreprise') {
     donnees.entreprise = {
       nom: entreprise.nom.trim(),
       adresse: entreprise.adresse.trim(),
@@ -59,18 +75,21 @@ export async function verifierCourrielLibre(courriel, idExclu) {
 export async function chargerCompte(id) {
   const utilisateur = await User.findByPk(id)
   if (!utilisateur) throw new HttpError(404, 'Utilisateur introuvable.')
+  const client = await Client.findOne({ where: { userId: id } })
   const entreprise = await Entreprise.findOne({ where: { userId: id } })
-  return { utilisateur, entreprise }
+  return { utilisateur, client, entreprise }
 }
 
 // Seuls les champs prévus sont écrits : role, actif et motDePasse sont ignorés s’ils sont envoyés.
 export async function mettreAJourCompte(utilisateur, corps) {
-  const avecEntreprise = utilisateur.role === 'entreprise'
-  const donnees = validerCompte(corps, { avecEntreprise })
+  const donnees = validerCompte(corps, { role: utilisateur.role })
   await verifierCourrielLibre(donnees.utilisateur.courriel, utilisateur.id)
   await sequelize.transaction(async (transaction) => {
     await utilisateur.update(donnees.utilisateur, { transaction })
-    if (avecEntreprise) {
+    if (donnees.client) {
+      await Client.update(donnees.client, { where: { userId: utilisateur.id }, transaction })
+    }
+    if (donnees.entreprise) {
       await Entreprise.update(donnees.entreprise, { where: { userId: utilisateur.id }, transaction })
     }
   })
