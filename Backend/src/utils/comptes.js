@@ -1,5 +1,6 @@
 import { sequelize, User, Client, Entreprise } from '../models/index.js'
 import HttpError from './HttpError.js'
+import { geocoder } from './geocodage.js'
 import {
   estVide, champsManquants, exigerChamps, rejeterInvalides,
   erreurTexte, erreurCourriel, erreurMotDePasse, erreurTelephone, normaliserCourriel,
@@ -84,6 +85,13 @@ export async function chargerCompte(id) {
 export async function mettreAJourCompte(utilisateur, corps) {
   const donnees = validerCompte(corps, { role: utilisateur.role })
   await verifierCourrielLibre(donnees.utilisateur.courriel, utilisateur.id)
+  if (donnees.entreprise) {
+    // Nominatim n’est appelé que si l’adresse a changé.
+    const actuelle = await Entreprise.findOne({ where: { userId: utilisateur.id } })
+    if (donnees.entreprise.adresse !== actuelle.adresse) {
+      Object.assign(donnees.entreprise, await geocoder(donnees.entreprise.adresse))
+    }
+  }
   await sequelize.transaction(async (transaction) => {
     await utilisateur.update(donnees.utilisateur, { transaction })
     if (donnees.client) {
