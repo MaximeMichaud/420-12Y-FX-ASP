@@ -119,8 +119,8 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `entreprises` WRITE;
 /*!40000 ALTER TABLE `entreprises` DISABLE KEYS */;
 INSERT INTO `entreprises` VALUES
-(1,'Garage Saint-Roch','425, rue Saint-Joseph Est, Québec (Québec) G1K 3B6','4185550101','Entretien et réparation automobile au centre-ville de Québec.',NULL,NULL,46.814240,-71.224197,'2026-12-02 20:20:07','2026-12-02 20:20:07',3),
-(2,'Salon Limoilou','800, 3e Avenue, Québec (Québec) G1L 2W7','4185550102','Coiffure et soins pour toute la famille.',NULL,NULL,46.825728,-71.228868,'2026-12-02 20:20:07','2026-12-02 20:20:07',4),
+(1,'Garage Saint-Roch','425, rue Saint-Joseph Est, Québec (Québec) G1K 3B6','4185550101','Entretien et réparation automobile au centre-ville de Québec.',NULL,'garage-saint-roch.png',46.814240,-71.224197,'2026-12-02 20:20:07','2026-12-02 20:20:07',3),
+(2,'Salon Limoilou','800, 3e Avenue, Québec (Québec) G1L 2W7','4185550102','Coiffure et soins pour toute la famille.',NULL,'salon-limoilou.png',46.825728,-71.228868,'2026-12-02 20:20:07','2026-12-02 20:20:07',4),
 (3,'Garage Plateau','4200, rue Saint-Denis, Montréal (Québec) H2J 2K8','5145550103','Mécanique générale et pneus sur le Plateau-Mont-Royal.',NULL,NULL,45.521656,-73.578559,'2026-12-02 20:20:07','2026-12-02 20:20:07',5);
 /*!40000 ALTER TABLE `entreprises` ENABLE KEYS */;
 UNLOCK TABLES;

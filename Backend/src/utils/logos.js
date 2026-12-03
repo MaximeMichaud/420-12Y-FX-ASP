@@ -6,6 +6,8 @@ import multer from 'multer'
 import HttpError from './HttpError.js'
 
 export const DOSSIER_LOGOS = fileURLToPath(new URL('../../uploads/logos', import.meta.url))
+// Logos des entreprises de démonstration, que l’export SQL référence.
+export const LOGOS_DEMO = fileURLToPath(new URL('../../seeders/logos', import.meta.url))
 
 const EXTENSIONS = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp' }
 const FORMAT_REFUSE = 'Format refusé : PNG, JPEG ou WebP seulement.'
