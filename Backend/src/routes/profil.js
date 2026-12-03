@@ -1,9 +1,10 @@
 import { Router } from 'express'
 import bcrypt from 'bcrypt'
-import { User } from '../models/index.js'
-import { authentifier } from '../middlewares/auth.js'
+import { User, Entreprise } from '../models/index.js'
+import { authentifier, autoriser } from '../middlewares/auth.js'
 import { chargerCompte, mettreAJourCompte, verifierPasDernierAdmin } from '../utils/comptes.js'
 import HttpError from '../utils/HttpError.js'
+import { televerserLogo, supprimerLogo } from '../utils/logos.js'
 import { champsManquants, exigerChamps, rejeterInvalides, erreurMotDePasse } from '../utils/validation.js'
 
 const router = Router()
@@ -36,6 +37,24 @@ router.put('/mot-de-passe', async (req, res) => {
   rejeterInvalides({ nouveauMotDePasse: erreur })
 
   await utilisateur.update({ motDePasse: await bcrypt.hash(corps.nouveauMotDePasse, 10) })
+  res.status(204).end()
+})
+
+// autoriser passe avant multer : un compte qui n’est pas une entreprise n’écrit aucun fichier sur le disque.
+router.put('/logo', autoriser('entreprise'), televerserLogo, async (req, res) => {
+  if (!req.file) throw new HttpError(400, 'Aucune image reçue.', { logo: 'Choisissez une image.' })
+  const entreprise = await Entreprise.findOne({ where: { userId: req.utilisateur.id } })
+  const ancien = entreprise.logo
+  await entreprise.update({ logo: req.file.filename })
+  await supprimerLogo(ancien)
+  res.json({ logo: entreprise.logo })
+})
+
+router.delete('/logo', autoriser('entreprise'), async (req, res) => {
+  const entreprise = await Entreprise.findOne({ where: { userId: req.utilisateur.id } })
+  const ancien = entreprise.logo
+  await entreprise.update({ logo: null })
+  await supprimerLogo(ancien)
   res.status(204).end()
 })
 

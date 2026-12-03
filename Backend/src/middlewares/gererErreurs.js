@@ -12,6 +12,10 @@ export function gererErreurs(err, _req, res, _next) {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ message: 'Le corps de la requête n’est pas un JSON valide.' })
   }
+  // multer refuse un fichier de plus de 2 Mo.
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ message: 'L’image dépasse 2 Mo.', erreurs: { logo: '2 Mo au maximum.' } })
+  }
   console.error(err)
   res.status(500).json({ message: 'Erreur interne du serveur.' })
 }
