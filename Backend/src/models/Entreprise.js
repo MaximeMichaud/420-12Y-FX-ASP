@@ -8,6 +8,7 @@ const Entreprise = sequelize.define(
     adresse: { type: DataTypes.STRING(255), allowNull: false },
     telephone: { type: DataTypes.STRING(10), allowNull: false },
     description: { type: DataTypes.TEXT, allowNull: true },
+    siteWeb: { type: DataTypes.STRING(255), allowNull: true },
     // Trouvées par Nominatim à partir de l’adresse, jamais saisies par l’utilisateur.
     latitude: { type: DataTypes.DECIMAL(9, 6), allowNull: false },
     longitude: { type: DataTypes.DECIMAL(9, 6), allowNull: false },

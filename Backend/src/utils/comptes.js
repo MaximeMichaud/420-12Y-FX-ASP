@@ -3,7 +3,7 @@ import HttpError from './HttpError.js'
 import { geocoder } from './geocodage.js'
 import {
   estVide, champsManquants, exigerChamps, rejeterInvalides,
-  erreurTexte, erreurCourriel, erreurMotDePasse, erreurTelephone, normaliserCourriel,
+  erreurTexte, erreurCourriel, erreurMotDePasse, erreurTelephone, erreurSiteWeb, normaliserCourriel,
 } from './validation.js'
 
 const CHAMPS_CLIENT = ['prenom', 'nom']
@@ -36,6 +36,7 @@ export function validerCompte(corps, { role, avecMotDePasse = false }) {
     erreurs['entreprise.adresse'] = erreurTexte(entreprise.adresse, 255)
     erreurs['entreprise.telephone'] = erreurTelephone(entreprise.telephone)
     if (!estVide(entreprise.description)) erreurs['entreprise.description'] = erreurTexte(entreprise.description, 1000)
+    if (!estVide(entreprise.siteWeb)) erreurs['entreprise.siteWeb'] = erreurSiteWeb(entreprise.siteWeb)
   }
   rejeterInvalides(erreurs)
 
@@ -61,6 +62,7 @@ export function validerCompte(corps, { role, avecMotDePasse = false }) {
       // Le téléphone est enregistré en 10 chiffres, sans espaces ni tirets.
       telephone: entreprise.telephone.replace(/\D/g, ''),
       description: estVide(entreprise.description) ? null : entreprise.description.trim(),
+      siteWeb: estVide(entreprise.siteWeb) ? null : entreprise.siteWeb.trim(),
     }
   }
   return donnees

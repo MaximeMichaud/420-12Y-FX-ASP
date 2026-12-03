@@ -98,6 +98,7 @@ CREATE TABLE `entreprises` (
   `adresse` varchar(255) NOT NULL,
   `telephone` varchar(10) NOT NULL,
   `description` text DEFAULT NULL,
+  `siteWeb` varchar(255) DEFAULT NULL,
   `latitude` decimal(9,6) NOT NULL,
   `longitude` decimal(9,6) NOT NULL,
   `createdAt` datetime NOT NULL,
@@ -117,9 +118,9 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `entreprises` WRITE;
 /*!40000 ALTER TABLE `entreprises` DISABLE KEYS */;
 INSERT INTO `entreprises` VALUES
-(1,'Garage Saint-Roch','425, rue Saint-Joseph Est, Québec (Québec) G1K 3B6','4185550101','Entretien et réparation automobile au centre-ville de Québec.',46.814240,-71.224197,'2026-12-02 20:20:07','2026-12-02 20:20:07',3),
-(2,'Salon Limoilou','800, 3e Avenue, Québec (Québec) G1L 2W7','4185550102','Coiffure et soins pour toute la famille.',46.825728,-71.228868,'2026-12-02 20:20:07','2026-12-02 20:20:07',4),
-(3,'Garage Plateau','4200, rue Saint-Denis, Montréal (Québec) H2J 2K8','5145550103','Mécanique générale et pneus sur le Plateau-Mont-Royal.',45.521656,-73.578559,'2026-12-02 20:20:07','2026-12-02 20:20:07',5);
+(1,'Garage Saint-Roch','425, rue Saint-Joseph Est, Québec (Québec) G1K 3B6','4185550101','Entretien et réparation automobile au centre-ville de Québec.',NULL,46.814240,-71.224197,'2026-12-02 20:20:07','2026-12-02 20:20:07',3),
+(2,'Salon Limoilou','800, 3e Avenue, Québec (Québec) G1L 2W7','4185550102','Coiffure et soins pour toute la famille.',NULL,46.825728,-71.228868,'2026-12-02 20:20:07','2026-12-02 20:20:07',4),
+(3,'Garage Plateau','4200, rue Saint-Denis, Montréal (Québec) H2J 2K8','5145550103','Mécanique générale et pneus sur le Plateau-Mont-Royal.',NULL,45.521656,-73.578559,'2026-12-02 20:20:07','2026-12-02 20:20:07',5);
 /*!40000 ALTER TABLE `entreprises` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;

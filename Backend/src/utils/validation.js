@@ -50,6 +50,14 @@ export function erreurTelephone(valeur) {
   return valeur.replace(/\D/g, '').length === 10 ? null : 'Le téléphone doit contenir 10 chiffres.'
 }
 
+// Seules les adresses http et https deviennent des liens : « javascript:alert(1) » est refusé.
+export function erreurSiteWeb(valeur) {
+  if (typeof valeur !== 'string') return 'Format invalide.'
+  if (valeur.trim().length > 255) return '255 caractères au maximum.'
+  const url = URL.parse(valeur.trim())
+  return url && ['http:', 'https:'].includes(url.protocol) ? null : 'Adresse web invalide, par exemple https://www.example.com.'
+}
+
 export const normaliserCourriel = (valeur) => valeur.trim().toLowerCase()
 
 export function lireIdentifiant(valeur, message = 'Utilisateur introuvable.') {
