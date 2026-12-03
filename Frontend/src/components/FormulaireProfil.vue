@@ -83,7 +83,14 @@ function enregistrer() {
         </div>
       </div>
       <ChampFormulaire id="profil-client-telephone" v-model="ficheClient.telephone" label="Téléphone" type="tel" autocomplete="tel" :erreur="erreurs['client.telephone']" />
-      <ChampFormulaire id="profil-client-adresse" v-model="ficheClient.adresse" label="Adresse" autocomplete="street-address" :erreur="erreurs['client.adresse']" />
+      <ChampFormulaire
+        id="profil-client-adresse"
+        v-model="ficheClient.adresse"
+        label="Adresse"
+        autocomplete="street-address"
+        aide="Localisée par Nominatim · © les contributeurs d’OpenStreetMap"
+        :erreur="erreurs['client.adresse']"
+      />
     </fieldset>
 
     <fieldset v-if="entreprise" class="mb-2">

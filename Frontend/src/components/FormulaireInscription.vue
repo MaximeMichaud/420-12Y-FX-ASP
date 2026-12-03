@@ -103,7 +103,14 @@ function soumettre() {
         aide="10 chiffres, par exemple 418 555-0101."
         :erreur="erreurs['client.telephone']"
       />
-      <ChampFormulaire id="client-adresse" v-model="client.adresse" label="Adresse" autocomplete="street-address" :erreur="erreurs['client.adresse']" />
+      <ChampFormulaire
+        id="client-adresse"
+        v-model="client.adresse"
+        label="Adresse"
+        autocomplete="street-address"
+        aide="Localisée par Nominatim · © les contributeurs d’OpenStreetMap"
+        :erreur="erreurs['client.adresse']"
+      />
     </fieldset>
 
     <fieldset class="mb-2">
