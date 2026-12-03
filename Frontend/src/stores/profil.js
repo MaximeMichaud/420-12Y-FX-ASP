@@ -28,8 +28,21 @@ export const useProfilStore = defineStore('profil', () => {
     appliquer(data)
   }
 
+  // FormData : axios envoie le fichier en multipart/form-data, le format que lit multer.
+  async function changerLogo(fichier) {
+    const donnees = new FormData()
+    donnees.append('logo', fichier)
+    const { data } = await api.put('/profil/logo', donnees)
+    entreprise.value.logo = data.logo
+  }
+
+  async function retirerLogo() {
+    await api.delete('/profil/logo')
+    entreprise.value.logo = null
+  }
+
   const changerMotDePasse = (motDePasseActuel, nouveauMotDePasse) =>
     api.put('/profil/mot-de-passe', { motDePasseActuel, nouveauMotDePasse })
 
-  return { utilisateur, client, entreprise, charger, enregistrer, changerMotDePasse }
+  return { utilisateur, client, entreprise, charger, enregistrer, changerLogo, retirerLogo, changerMotDePasse }
 })

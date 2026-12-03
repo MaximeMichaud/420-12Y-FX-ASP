@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import FormulaireLogo from '@/components/FormulaireLogo.vue'
 import FormulaireProfil from '@/components/FormulaireProfil.vue'
 import ModaleConfirmation from '@/components/ModaleConfirmation.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -78,6 +79,11 @@ async function desactiver() {
           :en-cours="enCours"
           @enregistrer="enregistrer"
         />
+        <template v-if="profil.entreprise">
+          <hr class="my-4">
+          <h2 class="h5">Logo</h2>
+          <FormulaireLogo />
+        </template>
         <hr class="my-4">
         <h2 class="h5">Sécurité</h2>
         <RouterLink :to="{ name: 'mot-de-passe' }" class="btn btn-outline-primary">Changer mon mot de passe</RouterLink>
