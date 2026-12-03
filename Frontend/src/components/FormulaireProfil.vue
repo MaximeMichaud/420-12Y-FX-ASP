@@ -89,7 +89,15 @@ function enregistrer() {
     <fieldset v-if="entreprise" class="mb-2">
       <legend class="h5 mb-3">Entreprise</legend>
       <ChampFormulaire id="profil-entreprise-nom" v-model="ficheEntreprise.nom" label="Nom de l’entreprise" autocomplete="organization" requis :erreur="erreurs['entreprise.nom']" />
-      <ChampFormulaire id="profil-entreprise-adresse" v-model="ficheEntreprise.adresse" label="Adresse" autocomplete="on" requis :erreur="erreurs['entreprise.adresse']" />
+      <ChampFormulaire
+        id="profil-entreprise-adresse"
+        v-model="ficheEntreprise.adresse"
+        label="Adresse"
+        autocomplete="on"
+        requis
+        aide="Localisée par Nominatim · © les contributeurs d’OpenStreetMap"
+        :erreur="erreurs['entreprise.adresse']"
+      />
       <ChampFormulaire id="profil-entreprise-telephone" v-model="ficheEntreprise.telephone" label="Téléphone" type="tel" autocomplete="tel" requis :erreur="erreurs['entreprise.telephone']" />
       <ChampFormulaire id="profil-entreprise-description" v-model="ficheEntreprise.description" label="Description" multiligne :erreur="erreurs['entreprise.description']" />
     </fieldset>
