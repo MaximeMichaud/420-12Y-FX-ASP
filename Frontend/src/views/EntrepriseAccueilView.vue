@@ -29,6 +29,11 @@ onMounted(async () => {
           <dd class="col-sm-9">{{ profil.entreprise.adresse }}</dd>
           <dt class="col-sm-3">Téléphone</dt>
           <dd class="col-sm-9">{{ formaterTelephone(profil.entreprise.telephone) }}</dd>
+          <template v-if="profil.entreprise.siteWeb">
+            <dt class="col-sm-3">Site web</dt>
+            <!-- L’API n’accepte que http et https : le lien ne peut pas exécuter de JavaScript. -->
+            <dd class="col-sm-9"><a :href="profil.entreprise.siteWeb" target="_blank" rel="noopener">{{ profil.entreprise.siteWeb }}</a></dd>
+          </template>
           <template v-if="profil.entreprise.description">
             <dt class="col-sm-3">Description</dt>
             <dd class="col-sm-9 mb-0">{{ profil.entreprise.description }}</dd>

@@ -15,7 +15,7 @@ const emit = defineEmits(['enregistrer'])
 
 const courriel = ref('')
 const ficheClient = reactive({ prenom: '', nom: '', telephone: '', adresse: '' })
-const ficheEntreprise = reactive({ nom: '', adresse: '', telephone: '', description: '' })
+const ficheEntreprise = reactive({ nom: '', adresse: '', telephone: '', siteWeb: '', description: '' })
 const erreurs = ref({})
 
 watch(
@@ -35,6 +35,7 @@ watch(
         nom: props.entreprise.nom,
         adresse: props.entreprise.adresse,
         telephone: formaterTelephone(props.entreprise.telephone),
+        siteWeb: props.entreprise.siteWeb ?? '',
         description: props.entreprise.description ?? '',
       })
     }
@@ -106,6 +107,7 @@ function enregistrer() {
         :erreur="erreurs['entreprise.adresse']"
       />
       <ChampFormulaire id="profil-entreprise-telephone" v-model="ficheEntreprise.telephone" label="Téléphone" type="tel" autocomplete="tel" requis :erreur="erreurs['entreprise.telephone']" />
+      <ChampFormulaire id="profil-entreprise-site-web" v-model="ficheEntreprise.siteWeb" label="Site web" type="url" autocomplete="url" :erreur="erreurs['entreprise.siteWeb']" />
       <ChampFormulaire id="profil-entreprise-description" v-model="ficheEntreprise.description" label="Description" multiligne :erreur="erreurs['entreprise.description']" />
     </fieldset>
 
