@@ -72,6 +72,8 @@ erDiagram
         varchar(100) nom
         varchar(10) telephone "facultatif"
         varchar(255) adresse "facultatif"
+        decimal(9,6) latitude "facultatif"
+        decimal(9,6) longitude "facultatif"
         datetime createdAt
         datetime updatedAt
     }
