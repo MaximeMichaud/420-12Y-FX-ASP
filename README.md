@@ -83,6 +83,8 @@ erDiagram
         varchar(255) adresse
         varchar(10) telephone
         text description "facultatif"
+        decimal(9,6) latitude
+        decimal(9,6) longitude
         datetime createdAt
         datetime updatedAt
     }
