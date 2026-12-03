@@ -3,17 +3,31 @@ import { sequelize, User, Client, Entreprise } from '../src/models/index.js'
 
 const MOT_DE_PASSE = 'Password123!'
 
-// Les coordonnées des entreprises sont écrites ici : le script n’appelle pas Nominatim.
+// Les coordonnées des adresses sont écrites ici : le script n’appelle pas Nominatim.
 const comptes = [
   {
     courriel: 'a@example.com',
     role: 'client',
-    client: { prenom: 'Alice', nom: 'Tremblay', telephone: '4185550201', adresse: '1050, avenue Cartier, Québec (Québec) G1R 2S6' },
+    client: {
+      prenom: 'Alice',
+      nom: 'Tremblay',
+      telephone: '4185550201',
+      adresse: '1050, avenue Cartier, Québec (Québec) G1R 2S6',
+      latitude: 46.803497,
+      longitude: -71.226036,
+    },
   },
   {
     courriel: 'b@example.com',
     role: 'client',
-    client: { prenom: 'Benoît', nom: 'Gagnon', telephone: '4185550202', adresse: '2600, boulevard Laurier, Québec (Québec) G1V 4T3' },
+    client: {
+      prenom: 'Benoît',
+      nom: 'Gagnon',
+      telephone: '4185550202',
+      adresse: '2600, boulevard Laurier, Québec (Québec) G1V 4T3',
+      latitude: 46.771824,
+      longitude: -71.282172,
+    },
   },
   {
     courriel: 'ent1@example.com',

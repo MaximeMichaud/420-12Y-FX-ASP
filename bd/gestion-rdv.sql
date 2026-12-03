@@ -58,6 +58,8 @@ CREATE TABLE `clients` (
   `nom` varchar(100) NOT NULL,
   `telephone` varchar(10) DEFAULT NULL,
   `adresse` varchar(255) DEFAULT NULL,
+  `latitude` decimal(9,6) DEFAULT NULL,
+  `longitude` decimal(9,6) DEFAULT NULL,
   `createdAt` datetime NOT NULL,
   `updatedAt` datetime NOT NULL,
   `userId` int(11) NOT NULL,
@@ -75,9 +77,9 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `clients` WRITE;
 /*!40000 ALTER TABLE `clients` DISABLE KEYS */;
 INSERT INTO `clients` VALUES
-(1,'Alice','Tremblay','4185550201','1050, avenue Cartier, Québec (Québec) G1R 2S6','2026-12-02 20:20:07','2026-12-02 20:20:07',1),
-(2,'Benoît','Gagnon','4185550202','2600, boulevard Laurier, Québec (Québec) G1V 4T3','2026-12-02 20:20:07','2026-12-02 20:20:07',2),
-(3,'Inès','Dufour',NULL,NULL,'2026-12-02 20:20:07','2026-12-02 20:20:07',7);
+(1,'Alice','Tremblay','4185550201','1050, avenue Cartier, Québec (Québec) G1R 2S6',46.803497,-71.226036,'2026-12-02 20:20:07','2026-12-02 20:20:07',1),
+(2,'Benoît','Gagnon','4185550202','2600, boulevard Laurier, Québec (Québec) G1V 4T3',46.771824,-71.282172,'2026-12-02 20:20:07','2026-12-02 20:20:07',2),
+(3,'Inès','Dufour',NULL,NULL,NULL,NULL,'2026-12-02 20:20:07','2026-12-02 20:20:07',7);
 /*!40000 ALTER TABLE `clients` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;

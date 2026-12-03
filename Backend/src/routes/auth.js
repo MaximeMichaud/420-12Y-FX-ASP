@@ -13,12 +13,14 @@ const router = Router()
 router.post('/inscription', async (req, res) => {
   const { utilisateur, client, motDePasse } = validerCompte(req.body, { role: 'client', avecMotDePasse: true })
   await verifierCourrielLibre(utilisateur.courriel)
+  // Localisée avant la transaction : une adresse introuvable ne crée aucun compte.
+  const coordonnees = await geocoder(client.adresse, 'client.adresse')
   const hash = await bcrypt.hash(motDePasse, 10)
   // Le User et sa fiche Client sont créés ensemble ou pas du tout.
   const cree = await sequelize.transaction(async (transaction) => {
     // Le rôle est toujours fixé par le serveur : impossible de s’inscrire comme admin.
     const user = await User.create({ ...utilisateur, role: 'client', motDePasse: hash }, { transaction })
-    const fiche = await Client.create({ ...client, userId: user.id }, { transaction })
+    const fiche = await Client.create({ ...client, ...coordonnees, userId: user.id }, { transaction })
     return { user, fiche }
   })
   res.status(201).json({ id: cree.user.id, courriel: cree.user.courriel, role: cree.user.role, client: cree.fiche })

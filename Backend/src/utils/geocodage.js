@@ -5,6 +5,8 @@ const URL_NOMINATIM = 'https://nominatim.openstreetmap.org/search'
 
 // champ : le nom du champ signalé si l’adresse est introuvable, par exemple « entreprise.adresse ».
 export async function geocoder(adresse, champ) {
+  // L’adresse du client est facultative : sans adresse, pas de position.
+  if (!adresse) return { latitude: null, longitude: null }
   const parametres = new URLSearchParams({ q: adresse, format: 'jsonv2', countrycodes: 'ca', limit: '1' })
   let lieux
   try {
