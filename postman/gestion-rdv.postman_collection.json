@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "4631aae7-e2cb-5c5a-902d-1b31b7accea2",
     "name": "Gestion de rendez-vous – Authentification et création de compte",
-    "description": "Tests d’API des comptes et des catégories. Exécuter dans l’ordre avec le Collection Runner, sur une base chargée par npm run seed (dossier Backend). Les courriels créés sont uniques à chaque exécution.",
+    "description": "Tests d’API des comptes, des catégories, du logo et du site web de l’entreprise. Exécuter dans l’ordre avec le Collection Runner, sur une base chargée par npm run seed (dossier Backend). Les courriels créés sont uniques à chaque exécution. Les fichiers envoyés comme logo sont lus à partir de la racine du dépôt.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -582,6 +582,49 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"courriel\": \"{{courrielClient}}\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Connexion de la nouvelle entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenNouvelleEntreprise', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/connexion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "connexion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1865,6 +1908,376 @@
           }
         }
       ]
+    },
+    {
+      "name": "6. Logo et site web",
+      "item": [
+        {
+          "name": "200 Ajouter un logo PNG",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const corps = pm.response.json();",
+                  "pm.test('Le nom du fichier est choisi par le serveur', () => pm.expect(corps.logo).to.match(/^[0-9a-f-]{36}\\.png$/));",
+                  "pm.collectionVariables.set('logo', corps.logo);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil/logo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil",
+                "logo"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": "Backend/seeders/logos/salon-limoilou.png"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Logo au format PDF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur est signalée sous le champ logo', () => pm.expect(pm.response.json().erreurs.logo).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil/logo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil",
+                "logo"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": "docs/diagramme-ea.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "400 Logo sans fichier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 400', () => pm.response.to.have.status(400));",
+                  "pm.test('L’erreur est signalée sous le champ logo', () => pm.expect(pm.response.json().erreurs.logo).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil/logo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil",
+                "logo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Client qui ajoute un logo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil/logo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil",
+                "logo"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": "Backend/seeders/logos/salon-limoilou.png"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "401 Logo sans jeton",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/profil/logo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil",
+                "logo"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": "Backend/seeders/logos/salon-limoilou.png"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Le logo refusé n’a pas remplacé l’ancien",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le premier logo est toujours en place', () => pm.expect(pm.response.json().entreprise.logo).to.eql(pm.collectionVariables.get('logo')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            }
+          }
+        },
+        {
+          "name": "204 Retirer le logo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil/logo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil",
+                "logo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Site web enregistré",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const entreprise = pm.response.json().entreprise;",
+                  "pm.test('Le site web est enregistré', () => pm.expect(entreprise.siteWeb).to.eql('https://www.example.com'));",
+                  "pm.test('Le logo est retiré', () => pm.expect(entreprise.logo).to.be.null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"2, rue des Jardins, Québec (Québec) G1R 4S9\",\n    \"telephone\": \"418 555-0199\",\n    \"siteWeb\": \"https://www.example.com\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Site web javascript:",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur est signalée sous le champ Site web', () => pm.expect(pm.response.json().erreurs['entreprise.siteWeb']).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"2, rue des Jardins, Québec (Québec) G1R 4S9\",\n    \"telephone\": \"418 555-0199\",\n    \"siteWeb\": \"javascript:alert(1)\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -1925,6 +2338,16 @@
     },
     {
       "key": "categorieId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenNouvelleEntreprise",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "logo",
       "value": "",
       "type": "string"
     }
