@@ -20,3 +20,19 @@
     padding: 2rem;
   }
 }
+
+.logo-entreprise {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+  font-size: 1.25rem;
+  font-weight: bs.$font-weight-bold;
+  color: bs.$primary;
+  background: bs.$white;
+  border: bs.$border-width solid bs.$border-color;
+  border-radius: bs.$border-radius;
+}

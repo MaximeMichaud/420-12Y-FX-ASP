@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue'
+import LogoEntreprise from '@/components/LogoEntreprise.vue'
 import { useProfilStore } from '@/stores/profil'
 import { lireErreur } from '@/utils/erreurs'
 import { formaterTelephone } from '@/utils/validation'
@@ -23,7 +24,10 @@ onMounted(async () => {
     <p v-else-if="!profil.entreprise" class="text-body-secondary" role="status">Chargement…</p>
     <section v-else class="card mt-3" aria-labelledby="titre-fiche">
       <div class="card-body">
-        <h2 id="titre-fiche" class="h4 card-title">{{ profil.entreprise.nom }}</h2>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <LogoEntreprise :nom="profil.entreprise.nom" :logo="profil.entreprise.logo" />
+          <h2 id="titre-fiche" class="h4 card-title mb-0">{{ profil.entreprise.nom }}</h2>
+        </div>
         <dl class="row mb-0">
           <dt class="col-sm-3">Adresse</dt>
           <dd class="col-sm-9">{{ profil.entreprise.adresse }}</dd>
