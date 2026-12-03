@@ -282,7 +282,8 @@
                   "const corps = pm.response.json();",
                   "pm.test('Le compte créé a le rôle entreprise', () => pm.expect(corps.role).to.eql('entreprise'));",
                   "pm.test('L’entreprise est liée au compte', () => pm.expect(corps.entreprise.userId).to.eql(corps.id));",
-                  "pm.test('Le téléphone est enregistré en 10 chiffres', () => pm.expect(corps.entreprise.telephone).to.eql('4185550199'));"
+                  "pm.test('Le téléphone est enregistré en 10 chiffres', () => pm.expect(corps.entreprise.telephone).to.eql('4185550199'));",
+                  "pm.test('L’adresse est localisée', () => pm.expect(corps.entreprise.latitude).to.be.within(46.7, 46.9));"
                 ]
               }
             }
@@ -307,7 +308,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"100, rue Test, Québec (Québec) G1K 1A1\",\n    \"telephone\": \"418 555-0199\",\n    \"description\": \"Entreprise créée par Postman.\"\n  }\n}",
+              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"2, rue des Jardins, Québec (Québec) G1R 4S9\",\n    \"telephone\": \"418 555-0199\",\n    \"description\": \"Entreprise créée par Postman.\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -443,6 +444,49 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"courriel\": \"telephone@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"100, rue Test, Québec (Québec) G1K 1A1\",\n    \"telephone\": \"418555019\",\n    \"description\": \"Entreprise créée par Postman.\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Adresse introuvable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur l’adresse', () => pm.expect(pm.response.json().erreurs['entreprise.adresse']).to.eql('Adresse introuvable.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/inscription-entreprise",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "inscription-entreprise"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courriel\": \"adresse.{{$timestamp}}@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"entreprise\": {\n    \"nom\": \"Adresse inconnue\",\n    \"adresse\": \"zzzz\",\n    \"telephone\": \"418 555-0199\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
