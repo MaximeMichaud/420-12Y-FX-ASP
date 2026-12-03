@@ -32,6 +32,7 @@
                   "pm.test('Le courriel est celui envoyé', () => pm.expect(corps.courriel).to.eql(pm.collectionVariables.get('courrielClient')));",
                   "pm.test('La fiche client est liée au compte', () => pm.expect(corps.client.userId).to.eql(corps.id));",
                   "pm.test('Le téléphone est enregistré en 10 chiffres', () => pm.expect(corps.client.telephone).to.eql('4185550123'));",
+                  "pm.test('L’adresse est localisée', () => pm.expect(corps.client.latitude).to.be.within(46.7, 46.9));",
                   "pm.test('Le mot de passe n’est jamais renvoyé', () => pm.expect(corps).to.not.have.property('motDePasse'));"
                 ]
               }
@@ -57,7 +58,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"courriel\": \"{{courrielClient}}\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"role\": \"admin\",\n  \"client\": {\n    \"prenom\": \"Camille\",\n    \"nom\": \"Test\",\n    \"telephone\": \"418 555-0123\",\n    \"adresse\": \"100, rue Test, Québec (Québec) G1K 1A1\"\n  }\n}",
+              "raw": "{\n  \"courriel\": \"{{courrielClient}}\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"role\": \"admin\",\n  \"client\": {\n    \"prenom\": \"Camille\",\n    \"nom\": \"Test\",\n    \"telephone\": \"418 555-0123\",\n    \"adresse\": \"600, Grande Allée Est, Québec (Québec) G1R 2K5\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -248,6 +249,49 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"courriel\": \"telephone-client@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"client\": {\n    \"prenom\": \"Camille\",\n    \"nom\": \"Test\",\n    \"telephone\": \"418555012\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Adresse introuvable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur l’adresse', () => pm.expect(pm.response.json().erreurs['client.adresse']).to.eql('Adresse introuvable.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/inscription",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "inscription"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courriel\": \"adresse.client.{{$timestamp}}@example.com\",\n  \"motDePasse\": \"{{motDePasse}}\",\n  \"client\": {\n    \"prenom\": \"Camille\",\n    \"nom\": \"Test\",\n    \"adresse\": \"zzzz\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
