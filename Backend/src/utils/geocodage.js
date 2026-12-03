@@ -3,7 +3,8 @@ import HttpError from './HttpError.js'
 // Nominatim (OpenStreetMap) transforme une adresse en latitude et longitude.
 const URL_NOMINATIM = 'https://nominatim.openstreetmap.org/search'
 
-export async function geocoder(adresse) {
+// champ : le nom du champ signalé si l’adresse est introuvable, par exemple « entreprise.adresse ».
+export async function geocoder(adresse, champ) {
   const parametres = new URLSearchParams({ q: adresse, format: 'jsonv2', countrycodes: 'ca', limit: '1' })
   let lieux
   try {
@@ -20,7 +21,7 @@ export async function geocoder(adresse) {
   // place_rank 26 ou plus : une rue ou une adresse civique. En dessous, c’est trop vague (une ville, une région).
   const lieu = lieux[0]
   if (!lieu || lieu.place_rank < 26) {
-    throw new HttpError(422, 'Certaines valeurs sont invalides.', { 'entreprise.adresse': 'Adresse introuvable.' })
+    throw new HttpError(422, 'Certaines valeurs sont invalides.', { [champ]: 'Adresse introuvable.' })
   }
   return { latitude: Number(lieu.lat), longitude: Number(lieu.lon) }
 }

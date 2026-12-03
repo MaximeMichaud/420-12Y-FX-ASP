@@ -89,7 +89,7 @@ export async function mettreAJourCompte(utilisateur, corps) {
     // Nominatim n’est appelé que si l’adresse a changé.
     const actuelle = await Entreprise.findOne({ where: { userId: utilisateur.id } })
     if (donnees.entreprise.adresse !== actuelle.adresse) {
-      Object.assign(donnees.entreprise, await geocoder(donnees.entreprise.adresse))
+      Object.assign(donnees.entreprise, await geocoder(donnees.entreprise.adresse, 'entreprise.adresse'))
     }
   }
   await sequelize.transaction(async (transaction) => {

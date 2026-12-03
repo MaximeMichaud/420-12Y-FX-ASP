@@ -28,7 +28,7 @@ router.post('/inscription-entreprise', async (req, res) => {
   const { utilisateur, entreprise, motDePasse } = validerCompte(req.body, { role: 'entreprise', avecMotDePasse: true })
   await verifierCourrielLibre(utilisateur.courriel)
   // Localisée avant la transaction : une adresse introuvable ne crée aucun compte.
-  const coordonnees = await geocoder(entreprise.adresse)
+  const coordonnees = await geocoder(entreprise.adresse, 'entreprise.adresse')
   const hash = await bcrypt.hash(motDePasse, 10)
   // Le User et son Entreprise sont créés ensemble ou pas du tout.
   const cree = await sequelize.transaction(async (transaction) => {
