@@ -37,4 +37,15 @@ router.post('/', authentifier, autoriser('entreprise'), async (req, res) => {
   res.status(201).json(await Service.create({ ...donnees, entrepriseId: entreprise.id }))
 })
 
+// Triés par catégorie, pour les afficher regroupés dans l’espace entreprise.
+router.get('/miens', authentifier, autoriser('entreprise'), async (req, res) => {
+  const entreprise = await entrepriseConnectee(req)
+  const services = await Service.findAll({
+    where: { entrepriseId: entreprise.id },
+    include: { model: Categorie, as: 'categorie', attributes: ['id', 'nom'] },
+    order: [['categorie', 'nom', 'ASC'], ['nom', 'ASC']],
+  })
+  res.json(services)
+})
+
 export default router
