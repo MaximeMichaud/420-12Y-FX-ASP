@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import bcrypt from 'bcrypt'
 import { Op } from 'sequelize'
-import { User, Client, Entreprise, Categorie } from '../models/index.js'
+import { User, Client, Entreprise, Categorie, Service } from '../models/index.js'
 import { ROLES } from '../models/User.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { chargerCompte, mettreAJourCompte, verifierPasDernierAdmin } from '../utils/comptes.js'
@@ -121,6 +121,10 @@ router.patch('/categories/:id', async (req, res) => {
 
 router.delete('/categories/:id', async (req, res) => {
   const categorie = await trouverCategorie(req.params.id)
+  // Supprimer la catégorie laisserait ses services sans catégorie : l’admin peut la désactiver à la place.
+  if ((await Service.count({ where: { categorieId: categorie.id } })) > 0) {
+    throw new HttpError(409, 'Cette catégorie a des services. Désactivez-la plutôt.')
+  }
   await categorie.destroy()
   res.status(204).end()
 })
