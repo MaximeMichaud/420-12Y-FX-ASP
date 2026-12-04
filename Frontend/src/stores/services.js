@@ -3,12 +3,24 @@ import { defineStore } from 'pinia'
 import api from '@/services/api'
 
 export const useServicesStore = defineStore('services', () => {
+  const categories = ref([])
   const mesServices = ref([])
+
+  // Route publique : seulement les catégories actives, pour la liste déroulante.
+  async function chargerCategories() {
+    const { data } = await api.get('/categories')
+    categories.value = data
+  }
 
   async function chargerMesServices() {
     const { data } = await api.get('/services/miens')
     mesServices.value = data
   }
 
-  return { mesServices, chargerMesServices }
+  async function publier(donnees) {
+    const { data } = await api.post('/services', donnees)
+    return data
+  }
+
+  return { categories, mesServices, chargerCategories, chargerMesServices, publier }
 })

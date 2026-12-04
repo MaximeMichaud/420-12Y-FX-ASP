@@ -56,7 +56,10 @@ onMounted(async () => {
       </section>
 
       <section class="mt-4" aria-labelledby="titre-services">
-        <h2 id="titre-services" class="h4 mb-3">Mes services</h2>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <h2 id="titre-services" class="h4 mb-0">Mes services</h2>
+          <RouterLink class="btn btn-primary" :to="{ name: 'service-nouveau' }">Publier un service</RouterLink>
+        </div>
         <p v-if="!services.mesServices.length" class="text-body-secondary">Aucun service publié pour l’instant.</p>
         <div v-for="[categorie, liste] in servicesParCategorie" :key="categorie" class="mb-3">
           <h3 class="h6 text-body-secondary">{{ categorie }}</h3>
