@@ -54,6 +54,8 @@ erDiagram
 
     utilisateurs ||..o| clients : "possède"
     utilisateurs ||..o| entreprises : "possède"
+    entreprises ||..o{ services : "publie"
+    categories ||..o{ services : "regroupe"
 
     utilisateurs {
         int id PK
@@ -96,6 +98,21 @@ erDiagram
     categories {
         int id PK
         varchar(100) nom UK
+        tinyint(1) actif
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    services {
+        int id PK
+        int entrepriseId FK
+        int categorieId FK
+        varchar(150) nom
+        text description "facultatif"
+        decimal(8,2) prix
+        int duree "minutes"
+        int delaiReservation "minutes"
+        int delaiAnnulation "minutes"
         tinyint(1) actif
         datetime createdAt
         datetime updatedAt
