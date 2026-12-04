@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "4631aae7-e2cb-5c5a-902d-1b31b7accea2",
     "name": "Gestion de rendez-vous – Authentification et création de compte",
-    "description": "Tests d’API des comptes, des catégories, du logo et du site web de l’entreprise. Exécuter dans l’ordre avec le Collection Runner, sur une base chargée par npm run seed (dossier Backend). Les courriels créés sont uniques à chaque exécution. Les fichiers envoyés comme logo sont lus à partir de la racine du dépôt.",
+    "description": "Tests d’API des comptes, des catégories, du logo et du site web de l’entreprise, et des services. Exécuter dans l’ordre avec le Collection Runner, sur une base chargée par npm run seed (dossier Backend). Les courriels créés sont uniques à chaque exécution. Les fichiers envoyés comme logo sont lus à partir de la racine du dépôt.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -2269,6 +2269,503 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"2, rue des Jardins, Québec (Québec) G1R 4S9\",\n    \"telephone\": \"418 555-0199\",\n    \"siteWeb\": \"javascript:alert(1)\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Services",
+      "item": [
+        {
+          "name": "201 Catégorie pour les services",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('nomCategorie', `Coiffure ${Date.now()}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('categorieId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"{{nomCategorie}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "201 Publier un service hors du secteur de l’entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "const corps = pm.response.json();",
+                  "pm.test('Le service est dans la catégorie choisie', () => pm.expect(corps.categorieId).to.eql(Number(pm.collectionVariables.get('categorieId'))));",
+                  "pm.test('Le service est actif', () => pm.expect(corps.actif).to.eql(true));",
+                  "pm.test('Durée et délais par défaut : 45 min, 4 h et 2 h', () => pm.expect([corps.duree, corps.delaiReservation, corps.delaiAnnulation]).to.eql([45, 240, 120]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Coupe homme\",\n  \"description\": \"Coupe aux ciseaux\",\n  \"prix\": 25,\n  \"categorieId\": {{categorieId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Le service apparaît sous sa catégorie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const services = pm.response.json();",
+                  "pm.test('Un seul service, celui publié', () => pm.expect(services.map((s) => s.nom)).to.eql(['Coupe homme']));",
+                  "pm.test('Sa catégorie est indiquée', () => pm.expect(services[0].categorie.nom).to.eql(pm.collectionVariables.get('nomCategorie')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services/miens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "miens"
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Prix absent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur le prix', () => pm.expect(pm.response.json().erreurs.prix).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Coupe homme\",\n  \"description\": \"Coupe aux ciseaux\",\n  \"categorieId\": {{categorieId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Prix négatif",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur le prix', () => pm.expect(pm.response.json().erreurs.prix).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Coupe homme\",\n  \"description\": \"Coupe aux ciseaux\",\n  \"prix\": -5,\n  \"categorieId\": {{categorieId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Catégorie inexistante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur la catégorie', () => pm.expect(pm.response.json().erreurs.categorieId).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Coupe homme\",\n  \"description\": \"Coupe aux ciseaux\",\n  \"prix\": 25,\n  \"categorieId\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "401 Publier sans jeton",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Coupe homme\",\n  \"description\": \"Coupe aux ciseaux\",\n  \"prix\": 25,\n  \"categorieId\": {{categorieId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "403 Client qui publie un service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Coupe homme\",\n  \"description\": \"Coupe aux ciseaux\",\n  \"prix\": 25,\n  \"categorieId\": {{categorieId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "409 Supprimer une catégorie qui a un service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/{{categorieId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "{{categorieId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Désactiver la catégorie du service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/{{categorieId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "{{categorieId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actif\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Catégorie inactive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur la catégorie', () => pm.expect(pm.response.json().erreurs.categorieId).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Coupe homme\",\n  \"description\": \"Coupe aux ciseaux\",\n  \"prix\": 25,\n  \"categorieId\": {{categorieId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
