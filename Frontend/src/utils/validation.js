@@ -23,3 +23,7 @@ export function formaterTelephone(valeur) {
   const chiffres = String(valeur ?? '').replace(/\D/g, '')
   return chiffres.length === 10 ? `${chiffres.slice(0, 3)} ${chiffres.slice(3, 6)}-${chiffres.slice(6)}` : valeur
 }
+
+// 25 devient « 25,00 $ », comme on l’écrit au Québec.
+const PRIX = new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' })
+export const formaterPrix = (valeur) => PRIX.format(valeur)
