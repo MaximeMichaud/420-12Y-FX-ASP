@@ -4,6 +4,7 @@ import Client from './Client.js'
 import Entreprise from './Entreprise.js'
 import Categorie from './Categorie.js'
 import Service from './Service.js'
+import Disponibilite from './Disponibilite.js'
 
 // Un compte a au plus une fiche : client ou entreprise selon son rôle. L’admin n’en a pas.
 User.hasOne(Client, {
@@ -27,4 +28,8 @@ Service.belongsTo(Entreprise, { as: 'entreprise', foreignKey: 'entrepriseId' })
 Categorie.hasMany(Service, { as: 'services', foreignKey: { name: 'categorieId', allowNull: false }, onDelete: 'RESTRICT' })
 Service.belongsTo(Categorie, { as: 'categorie', foreignKey: 'categorieId' })
 
-export { sequelize, User, Client, Entreprise, Categorie, Service }
+// Un seul horaire par entreprise : ses plages d’ouverture de la semaine.
+Entreprise.hasMany(Disponibilite, { as: 'disponibilites', foreignKey: { name: 'entrepriseId', allowNull: false }, onDelete: 'RESTRICT' })
+Disponibilite.belongsTo(Entreprise, { as: 'entreprise', foreignKey: 'entrepriseId' })
+
+export { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite }

@@ -4,6 +4,7 @@ import profilRoutes from './routes/profil.js'
 import adminRoutes from './routes/admin.js'
 import categoriesRoutes from './routes/categories.js'
 import servicesRoutes from './routes/services.js'
+import disponibilitesRoutes from './routes/disponibilites.js'
 import { gererErreurs, routeIntrouvable } from './middlewares/gererErreurs.js'
 import { DOSSIER_LOGOS, LOGOS_DEMO } from './utils/logos.js'
 
@@ -20,6 +21,7 @@ app.use('/api/profil', profilRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/categories', categoriesRoutes)
 app.use('/api/services', servicesRoutes)
+app.use('/api/disponibilites', disponibilitesRoutes)
 
 // Un logo introuvable parmi les logos téléversés est cherché parmi ceux de démonstration.
 app.use('/uploads/logos', express.static(DOSSIER_LOGOS), express.static(LOGOS_DEMO))

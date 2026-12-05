@@ -86,6 +86,39 @@ COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
+-- Table structure for table `disponibilites`
+--
+
+DROP TABLE IF EXISTS `disponibilites`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `disponibilites` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `jourSemaine` tinyint(4) NOT NULL,
+  `heureDebut` time NOT NULL,
+  `heureFin` time NOT NULL,
+  `createdAt` datetime NOT NULL,
+  `updatedAt` datetime NOT NULL,
+  `entrepriseId` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `entrepriseId` (`entrepriseId`),
+  CONSTRAINT `1` FOREIGN KEY (`entrepriseId`) REFERENCES `entreprises` (`id`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `disponibilites`
+--
+
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
+LOCK TABLES `disponibilites` WRITE;
+/*!40000 ALTER TABLE `disponibilites` DISABLE KEYS */;
+/*!40000 ALTER TABLE `disponibilites` ENABLE KEYS */;
+UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
+
+--
 -- Table structure for table `entreprises`
 --
 
