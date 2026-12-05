@@ -26,6 +26,12 @@ const router = createRouter({
       meta: { visiteur: true, titre: 'Inscrire mon entreprise' },
     },
     {
+      path: '/entreprises',
+      name: 'entreprises',
+      component: () => import('@/views/EntreprisesListView.vue'),
+      meta: { titre: 'Entreprises' },
+    },
+    {
       path: '/entreprises/:id(\\d+)',
       name: 'fiche-entreprise',
       component: () => import('@/views/EntrepriseView.vue'),

@@ -1,0 +1,88 @@
+<script setup>
+import { onMounted, reactive, ref } from 'vue'
+import CategoryFilter from '@/components/CategoryFilter.vue'
+import LogoEntreprise from '@/components/LogoEntreprise.vue'
+import SearchBar from '@/components/SearchBar.vue'
+import { useEntreprisesStore } from '@/stores/entreprises'
+import { useServicesStore } from '@/stores/services'
+import { lireErreur } from '@/utils/erreurs'
+import { formaterPrix } from '@/utils/validation'
+
+const entreprises = useEntreprisesStore()
+const services = useServicesStore()
+const filtres = reactive({ q: '', categorieId: '', tri: '' })
+const chargement = ref(true)
+const message = ref('')
+
+async function chercher() {
+  message.value = ''
+  chargement.value = true
+  try {
+    await entreprises.chercher(filtres)
+  } catch (erreur) {
+    message.value = lireErreur(erreur).message
+  } finally {
+    chargement.value = false
+  }
+}
+
+onMounted(async () => {
+  try {
+    await services.chargerCategories()
+  } catch (erreur) {
+    message.value = lireErreur(erreur).message
+  }
+  await chercher()
+})
+</script>
+
+<template>
+  <main class="container py-5">
+    <h1 class="h3 mb-3">Entreprises</h1>
+    <!-- La catégorie et le tri relancent la recherche dès qu’ils changent ; le texte, avec le bouton ou Entrée. -->
+    <form class="row g-2 align-items-end mb-4" role="search" novalidate @submit.prevent="chercher">
+      <SearchBar v-model="filtres.q" class="col-md-5" />
+      <CategoryFilter v-model="filtres.categorieId" :categories="services.categories" class="col-sm-6 col-md-3" @change="chercher" />
+      <div class="col-sm-6 col-md-2">
+        <label for="tri" class="form-label">Trier</label>
+        <select id="tri" v-model="filtres.tri" class="form-select" @change="chercher">
+          <option value="">Par nom</option>
+          <option value="prix_asc">Prix croissant</option>
+          <option value="prix_desc">Prix décroissant</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+      </div>
+    </form>
+
+    <div v-if="message" class="alert alert-danger" role="alert">{{ message }}</div>
+    <p v-else-if="chargement" class="text-body-secondary" role="status">Chargement…</p>
+    <p v-else-if="!entreprises.liste.length" class="text-body-secondary" role="status">Aucune entreprise ne correspond à votre recherche.</p>
+    <ul v-else class="list-unstyled row row-cols-1 row-cols-md-2 g-3">
+      <li v-for="entreprise in entreprises.liste" :key="entreprise.id" class="col">
+        <article class="card h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <LogoEntreprise :nom="entreprise.nom" :logo="entreprise.logo" />
+              <div>
+                <h2 class="h5 mb-0">
+                  <RouterLink :to="{ name: 'fiche-entreprise', params: { id: entreprise.id } }">{{ entreprise.nom }}</RouterLink>
+                </h2>
+                <div class="small text-body-secondary">{{ entreprise.adresse }}</div>
+              </div>
+            </div>
+            <p v-if="!entreprise.services.length" class="small text-body-secondary mb-0">Aucun service offert pour l’instant.</p>
+            <template v-else>
+              <!-- Seulement les services qui correspondent à la recherche et à la catégorie. -->
+              <ul class="small mb-2 ps-3">
+                <li v-for="service in entreprise.services" :key="service.id">{{ service.nom }} · {{ formaterPrix(service.prix) }}</li>
+              </ul>
+              <div class="fw-semibold">À partir de {{ formaterPrix(entreprise.prixMin) }}</div>
+            </template>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </main>
+</template>

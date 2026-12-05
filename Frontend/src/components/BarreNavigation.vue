@@ -5,7 +5,10 @@ import { useAuthStore } from '@/stores/auth'
 import { ROLES } from '@/utils/libelles'
 
 const LIENS_PAR_ROLE = {
-  client: [{ nom: 'client-accueil', libelle: 'Mon espace' }],
+  client: [
+    { nom: 'client-accueil', libelle: 'Mon espace' },
+    { nom: 'entreprises', libelle: 'Entreprises' },
+  ],
   entreprise: [{ nom: 'entreprise-accueil', libelle: 'Mon entreprise' }],
   admin: [
     { nom: 'admin-accueil', libelle: 'Administration' },
@@ -14,6 +17,7 @@ const LIENS_PAR_ROLE = {
   ],
 }
 const LIENS_VISITEUR = [
+  { nom: 'entreprises', libelle: 'Entreprises' },
   { nom: 'connexion', libelle: 'Connexion' },
   { nom: 'inscription', libelle: 'Créer un compte' },
   { nom: 'inscription-entreprise', libelle: 'Inscrire mon entreprise' },
