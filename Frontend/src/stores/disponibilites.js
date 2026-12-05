@@ -4,6 +4,7 @@ import api from '@/services/api'
 
 export const useDisponibilitesStore = defineStore('disponibilites', () => {
   const plages = ref([])
+  const blocages = ref([])
 
   async function chargerPlages() {
     const { data } = await api.get('/disponibilites')
@@ -21,5 +22,20 @@ export const useDisponibilitesStore = defineStore('disponibilites', () => {
     await chargerPlages()
   }
 
-  return { plages, chargerPlages, ajouterPlage, supprimerPlage }
+  async function chargerBlocages() {
+    const { data } = await api.get('/indisponibilites')
+    blocages.value = data
+  }
+
+  async function ajouterBlocage(donnees) {
+    await api.post('/indisponibilites', donnees)
+    await chargerBlocages()
+  }
+
+  async function supprimerBlocage(id) {
+    await api.delete(`/indisponibilites/${id}`)
+    await chargerBlocages()
+  }
+
+  return { plages, blocages, chargerPlages, ajouterPlage, supprimerPlage, chargerBlocages, ajouterBlocage, supprimerBlocage }
 })

@@ -1,8 +1,9 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
+import IndisponibiliteForm from '@/components/IndisponibiliteForm.vue'
 import { useDisponibilitesStore } from '@/stores/disponibilites'
 import { lireErreur } from '@/utils/erreurs'
-import { JOURS, ORDRE_JOURS, formaterHeure } from '@/utils/horaires'
+import { JOURS, ORDRE_JOURS, formaterDateHeure, formaterHeure } from '@/utils/horaires'
 import { OBLIGATOIRE } from '@/utils/validation'
 
 const disponibilites = useDisponibilitesStore()
@@ -24,7 +25,7 @@ const libellePlage = (plage) => `${formaterHeure(plage.heureDebut)} à ${formate
 
 onMounted(async () => {
   try {
-    await disponibilites.chargerPlages()
+    await Promise.all([disponibilites.chargerPlages(), disponibilites.chargerBlocages()])
   } catch (erreur) {
     message.value = lireErreur(erreur).message
   } finally {
@@ -65,6 +66,25 @@ async function supprimer(plage) {
   try {
     await disponibilites.supprimerPlage(plage.id)
     succes.value = `Plage supprimée : ${JOURS[plage.jourSemaine].toLowerCase()}, ${libellePlage(plage)}.`
+  } catch (erreur) {
+    message.value = lireErreur(erreur).message
+  }
+}
+
+const libelleBlocage = (blocage) => `Du ${formaterDateHeure(blocage.debut)} au ${formaterDateHeure(blocage.fin)}`
+
+// Le formulaire affiche ses propres erreurs ; le succès s’affiche en haut, comme pour les plages.
+function blocageAjoute() {
+  message.value = ''
+  succes.value = 'La période est bloquée : aucun créneau n’y sera offert.'
+}
+
+async function supprimerBlocage(blocage) {
+  message.value = ''
+  succes.value = ''
+  try {
+    await disponibilites.supprimerBlocage(blocage.id)
+    succes.value = 'Le blocage est supprimé.'
   } catch (erreur) {
     message.value = lireErreur(erreur).message
   }
@@ -141,12 +161,35 @@ async function supprimer(plage) {
               </div>
             </div>
             <div class="form-text">Heures au quart d’heure : 00, 15, 30 ou 45 minutes.</div>
-            <div class="d-flex flex-wrap gap-2 mt-3">
-              <button type="submit" class="btn btn-primary" :disabled="enCours">{{ enCours ? 'Envoi…' : 'Ajouter' }}</button>
-              <RouterLink class="btn btn-outline-secondary" :to="{ name: 'profil' }">Retour à mon profil</RouterLink>
-            </div>
+            <button type="submit" class="btn btn-primary mt-3" :disabled="enCours">{{ enCours ? 'Envoi…' : 'Ajouter' }}</button>
           </form>
         </section>
+
+        <hr class="my-4">
+        <section aria-labelledby="titre-blocages">
+          <h2 id="titre-blocages" class="h5">Périodes bloquées</h2>
+          <p class="text-body-secondary small">Aucun créneau n’est offert pendant une période bloquée. Les rendez-vous déjà pris sont gardés.</p>
+          <p v-if="!disponibilites.blocages.length" class="text-body-secondary">Aucune période bloquée.</p>
+          <ul v-else class="list-group mb-4">
+            <li v-for="blocage in disponibilites.blocages" :key="blocage.id" class="list-group-item d-flex align-items-center gap-3">
+              <div class="flex-grow-1">
+                <div>{{ libelleBlocage(blocage) }}</div>
+                <div v-if="blocage.motif" class="small text-body-secondary">{{ blocage.motif }}</div>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                :aria-label="`Supprimer le blocage ${libelleBlocage(blocage).toLowerCase()}`"
+                @click="supprimerBlocage(blocage)"
+              >Supprimer</button>
+            </li>
+          </ul>
+          <h3 class="h6">Bloquer une période</h3>
+          <IndisponibiliteForm @ajoute="blocageAjoute" />
+        </section>
+
+        <hr class="my-4">
+        <RouterLink class="btn btn-outline-secondary" :to="{ name: 'profil' }">Retour à mon profil</RouterLink>
       </template>
     </div>
   </main>

@@ -8,3 +8,7 @@ export function formaterHeure(heure) {
   const [heures, minutes] = heure.split(':')
   return minutes === '00' ? `${Number(heures)} h` : `${Number(heures)} h ${minutes}`
 }
+
+// Une date de l’API (en UTC) affichée à l’heure locale, par exemple « 21 décembre 2026 à 09 h 00 ».
+const DATE_HEURE = new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+export const formaterDateHeure = (valeur) => DATE_HEURE.format(new Date(valeur))
