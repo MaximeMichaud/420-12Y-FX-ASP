@@ -3184,6 +3184,419 @@
           }
         }
       ]
+    },
+    {
+      "name": "8. Disponibilités",
+      "item": [
+        {
+          "name": "201 Ouvrir le mardi de 9 h à 12 h",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "const plage = pm.response.json();",
+                  "pm.test('La plage est enregistrée', () => pm.expect([plage.jourSemaine, plage.heureDebut, plage.heureFin]).to.eql([2, '09:00:00', '12:00:00']));",
+                  "pm.collectionVariables.set('disponibiliteId', plage.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jourSemaine\": 2,\n  \"heureDebut\": \"09:00\",\n  \"heureFin\": \"12:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "201 Plage qui suit la première (12 h à 15 h)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jourSemaine\": 2,\n  \"heureDebut\": \"12:00\",\n  \"heureFin\": \"15:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Plage qui chevauche",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur heureDebut', () => pm.expect(pm.response.json().erreurs).to.have.property('heureDebut'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jourSemaine\": 2,\n  \"heureDebut\": \"11:00\",\n  \"heureFin\": \"13:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Fin avant le début",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur heureFin', () => pm.expect(pm.response.json().erreurs).to.have.property('heureFin'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jourSemaine\": 3,\n  \"heureDebut\": \"17:00\",\n  \"heureFin\": \"09:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Minute qui n’est pas un quart d’heure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur heureDebut', () => pm.expect(pm.response.json().erreurs).to.have.property('heureDebut'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jourSemaine\": 3,\n  \"heureDebut\": \"09:10\",\n  \"heureFin\": \"12:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "403 Client qui ajoute une plage",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jourSemaine\": 2,\n  \"heureDebut\": \"09:00\",\n  \"heureFin\": \"12:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Lister mes plages",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Les deux plages du mardi, dans l’ordre', () => pm.expect(pm.response.json().map((p) => p.heureDebut)).to.eql(['09:00:00', '12:00:00']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disponibilites"
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Supprimer la plage d’une autre entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disponibilites/{{disponibiliteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disponibilites",
+                "{{disponibiliteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "204 Supprimer la plage",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disponibilites/{{disponibiliteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disponibilites",
+                "{{disponibiliteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "404 Plage déjà supprimée",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disponibilites/{{disponibiliteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disponibilites",
+                "{{disponibiliteId}}"
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -3259,6 +3672,11 @@
     },
     {
       "key": "serviceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "disponibiliteId",
       "value": "",
       "type": "string"
     }
