@@ -19,7 +19,7 @@ Application web de prise de rendez-vous pour des entreprises de différents sect
 | --- | --- | --- |
 | [Frontend/](Frontend/) | Interface et espaces client, entreprise et administration | Vue 3 avec l’API de composition, Pinia, Vue Router, Bootstrap 5 et Sass |
 | [Backend/](Backend/) | API REST, authentification JWT et accès à la base de données | Node.js, Express, Sequelize, MariaDB et bcrypt |
-| [bd/](bd/) | Exportation de la base de données avec les comptes de démonstration | MariaDB |
+| [bd/](bd/) | Exportation de la base de données avec les données de démonstration | MariaDB |
 | [docs/](docs/) | Diagramme entité-association | Mermaid |
 
 ## Diagramme entité-association
@@ -189,7 +189,7 @@ Dans `.env`, inscrire le mot de passe de la base dans `DB_PASSWORD` et une longu
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-L’API écoute sur `http://127.0.0.1:3000`. Au démarrage, elle crée les tables manquantes. Sans importer `bd/gestion-rdv.sql`, la commande `npm run seed` ajoute les comptes de démonstration. Elle peut être relancée sans créer de doublons.
+L’API écoute sur `http://127.0.0.1:3000`. Au démarrage, elle crée les tables manquantes. Sans importer `bd/gestion-rdv.sql`, la commande `npm run seed` ajoute les comptes, les catégories, les services et les heures d’ouverture de démonstration. Elle peut être relancée sans créer de doublons.
 
 ### 3. Interface Vue
 
@@ -216,6 +216,8 @@ Tous les comptes utilisent le mot de passe `Password123!`.
 | ent3@example.com | Entreprise | Garage Plateau, Montréal |
 | admin@example.com | Administrateur | Rôle attribué directement dans la base de données |
 | inactif@example.com | Client | Compte désactivé, la connexion est refusée (403) |
+
+Chaque entreprise offre trois services et a des heures d’ouverture chaque semaine. Les deux garages offrent un changement d’huile, à Québec et à Montréal, et le Garage Saint-Roch offre aussi une coupe homme, hors de son secteur habituel.
 
 ## Exportation de la base
 
