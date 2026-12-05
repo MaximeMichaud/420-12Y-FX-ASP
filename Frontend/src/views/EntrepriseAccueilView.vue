@@ -64,8 +64,8 @@ onMounted(async () => {
         <div v-for="[categorie, liste] in servicesParCategorie" :key="categorie" class="mb-3">
           <h3 class="h6 text-body-secondary">{{ categorie }}</h3>
           <ul class="list-group">
-            <li v-for="service in liste" :key="service.id" class="list-group-item d-flex justify-content-between gap-3">
-              <div>
+            <li v-for="service in liste" :key="service.id" class="list-group-item d-flex align-items-center gap-3">
+              <div class="flex-grow-1">
                 <div class="fw-semibold">{{ service.nom }}</div>
                 <div v-if="service.description" class="small text-body-secondary">{{ service.description }}</div>
               </div>
@@ -73,6 +73,11 @@ onMounted(async () => {
                 <div>{{ formaterPrix(service.prix) }}</div>
                 <div class="small text-body-secondary">{{ service.duree }} min</div>
               </div>
+              <RouterLink
+                class="btn btn-sm btn-outline-secondary"
+                :to="{ name: 'service-modifier', params: { id: service.id } }"
+                :aria-label="`Modifier ${service.nom}`"
+              >Modifier</RouterLink>
             </li>
           </ul>
         </div>

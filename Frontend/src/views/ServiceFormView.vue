@@ -6,6 +6,11 @@ import { useServicesStore } from '@/stores/services'
 import { lireErreur } from '@/utils/erreurs'
 import { OBLIGATOIRE, estVide } from '@/utils/validation'
 
+// Sans id, le formulaire publie un nouveau service ; avec l’id d’un service, il le modifie.
+const props = defineProps({ id: { type: String, default: null } })
+const titre = props.id ? 'Modifier un service' : 'Publier un service'
+const libelleBouton = props.id ? 'Enregistrer' : 'Publier'
+
 const services = useServicesStore()
 const router = useRouter()
 // Durée et délais en minutes, comme dans l’API.
@@ -29,6 +34,7 @@ const service = reactive({
 const erreurs = ref({})
 const message = ref('')
 const enCours = ref(false)
+const introuvable = ref(false)
 
 // L’aide d’un champ en minutes est toujours lue ; son erreur s’y ajoute quand il y en a une.
 const descriptions = (cle) => (erreurs.value[cle] ? `service-${cle}-aide service-${cle}-erreur` : `service-${cle}-aide`)
@@ -36,10 +42,25 @@ const descriptions = (cle) => (erreurs.value[cle] ? `service-${cle}-aide service
 onMounted(async () => {
   try {
     await services.chargerCategories()
+    if (props.id) await chargerService()
   } catch (erreur) {
     message.value = lireErreur(erreur).message
   }
 })
+
+// Le service vient de « Mes services » : une entreprise n’y trouve que les siens.
+async function chargerService() {
+  await services.chargerMesServices()
+  const existant = services.mesServices.find((s) => s.id === Number(props.id))
+  if (!existant) {
+    introuvable.value = true
+    message.value = 'Service introuvable.'
+    return
+  }
+  const { nom, categorieId, prix, duree, delaiReservation, delaiAnnulation, description } = existant
+  // Le prix DECIMAL arrive en texte (« 25.00 ») : le champ numérique attend un nombre.
+  Object.assign(service, { nom, categorieId, prix: Number(prix), duree, delaiReservation, delaiAnnulation, description: description ?? '' })
+}
 
 // Mêmes règles que l’API ; seule l’API sait si la catégorie est encore active.
 function valider() {
@@ -57,12 +78,13 @@ function valider() {
   return Object.keys(e).length === 0
 }
 
-async function publier() {
+async function enregistrer() {
   message.value = ''
   if (!valider()) return
   enCours.value = true
   try {
-    await services.publier({ ...service })
+    if (props.id) await services.modifier(props.id, { ...service })
+    else await services.publier({ ...service })
     await router.push({ name: 'entreprise-accueil' })
   } catch (erreur) {
     const resultat = lireErreur(erreur)
@@ -77,9 +99,9 @@ async function publier() {
 <template>
   <main class="container py-5">
     <div class="carte-formulaire mx-auto">
-      <h1 class="h3 mb-4">Publier un service</h1>
+      <h1 class="h3 mb-4">{{ titre }}</h1>
       <div v-if="message" class="alert alert-danger" role="alert">{{ message }}</div>
-      <form novalidate @submit.prevent="publier">
+      <form v-if="!introuvable" novalidate @submit.prevent="enregistrer">
         <ChampFormulaire id="service-nom" v-model="service.nom" label="Nom du service" requis :erreur="erreurs.nom" />
 
         <div class="mb-3">
@@ -144,7 +166,7 @@ async function publier() {
         <ChampFormulaire id="service-description" v-model="service.description" label="Description" multiligne :erreur="erreurs.description" />
 
         <div class="d-flex flex-wrap gap-2">
-          <button type="submit" class="btn btn-primary" :disabled="enCours">{{ enCours ? 'Publication…' : 'Publier' }}</button>
+          <button type="submit" class="btn btn-primary" :disabled="enCours">{{ enCours ? 'Envoi…' : libelleBouton }}</button>
           <RouterLink class="btn btn-outline-secondary" :to="{ name: 'entreprise-accueil' }">Annuler</RouterLink>
         </div>
       </form>

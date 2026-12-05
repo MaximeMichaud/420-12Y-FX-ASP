@@ -44,6 +44,13 @@ const router = createRouter({
       meta: { requiresAuth: true, roles: ['entreprise'], titre: 'Publier un service' },
     },
     {
+      path: '/entreprise/services/:id(\\d+)/modifier',
+      name: 'service-modifier',
+      component: () => import('@/views/ServiceFormView.vue'),
+      props: true,
+      meta: { requiresAuth: true, roles: ['entreprise'], titre: 'Modifier un service' },
+    },
+    {
       path: '/admin',
       name: 'admin-accueil',
       component: () => import('@/views/AdminAccueilView.vue'),

@@ -22,5 +22,10 @@ export const useServicesStore = defineStore('services', () => {
     return data
   }
 
-  return { categories, mesServices, chargerCategories, chargerMesServices, publier }
+  async function modifier(id, donnees) {
+    const { data } = await api.patch(`/services/${id}`, donnees)
+    return data
+  }
+
+  return { categories, mesServices, chargerCategories, chargerMesServices, publier, modifier }
 })
