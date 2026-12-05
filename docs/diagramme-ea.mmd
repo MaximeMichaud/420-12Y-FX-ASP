@@ -23,6 +23,8 @@ erDiagram
     utilisateurs ||..o| entreprises : "possède"
     entreprises ||..o{ services : "publie"
     categories ||..o{ services : "regroupe"
+    entreprises ||..o{ disponibilites : "ouvre"
+    entreprises ||..o{ indisponibilites : "bloque"
 
     utilisateurs {
         int id PK
@@ -81,6 +83,26 @@ erDiagram
         int delaiReservation "minutes"
         int delaiAnnulation "minutes"
         tinyint(1) actif
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    disponibilites {
+        int id PK
+        int entrepriseId FK
+        tinyint(4) jourSemaine "0 = dimanche, 6 = samedi"
+        time heureDebut
+        time heureFin
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    indisponibilites {
+        int id PK
+        int entrepriseId FK
+        datetime debut
+        datetime fin
+        varchar(150) motif "facultatif"
         datetime createdAt
         datetime updatedAt
     }
