@@ -78,7 +78,12 @@ router.patch('/:id', authentifier, autoriser('entreprise'), async (req, res) => 
   if (!service) throw new HttpError(404, 'Service introuvable.')
   const entreprise = await entrepriseConnectee(req)
   if (service.entrepriseId !== entreprise.id) throw new HttpError(403, 'Ce service appartient à une autre entreprise.')
-  await service.update(await validerService(req.body ?? {}, true))
+  const { actif } = req.body ?? {}
+  rejeterInvalides({ actif: actif === undefined || typeof actif === 'boolean' ? null : 'Valeur attendue : true ou false.' })
+  // Retirer un service le désactive sans le supprimer : ses rendez-vous restent. Seul l’admin peut le réactiver.
+  if (actif === true && !service.actif) throw new HttpError(403, 'Seul l’administrateur peut réactiver un service.')
+  const donnees = await validerService(req.body ?? {}, true)
+  await service.update(actif === undefined ? donnees : { ...donnees, actif })
   res.json(service)
 })
 
