@@ -4,6 +4,14 @@ import api from '@/services/api'
 
 export const useEntreprisesStore = defineStore('entreprises', () => {
   const fiche = ref(null)
+  const liste = ref([])
+
+  // Paramètres vides retirés : l’API reçoit seulement les filtres choisis.
+  async function chercher({ q, categorieId, tri }) {
+    const params = Object.fromEntries(Object.entries({ q: q.trim(), categorieId, tri }).filter(([, valeur]) => valeur !== ''))
+    const { data } = await api.get('/entreprises', { params })
+    liste.value = data
+  }
 
   // Route publique : un visiteur peut consulter la fiche sans se connecter.
   async function chargerFiche(id) {
@@ -12,5 +20,5 @@ export const useEntreprisesStore = defineStore('entreprises', () => {
     fiche.value = data
   }
 
-  return { fiche, chargerFiche }
+  return { fiche, liste, chercher, chargerFiche }
 })
