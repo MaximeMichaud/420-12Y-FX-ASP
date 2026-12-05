@@ -161,6 +161,39 @@ COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
+-- Table structure for table `indisponibilites`
+--
+
+DROP TABLE IF EXISTS `indisponibilites`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `indisponibilites` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `debut` datetime NOT NULL,
+  `fin` datetime NOT NULL,
+  `motif` varchar(150) DEFAULT NULL,
+  `createdAt` datetime NOT NULL,
+  `updatedAt` datetime NOT NULL,
+  `entrepriseId` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `entrepriseId` (`entrepriseId`),
+  CONSTRAINT `1` FOREIGN KEY (`entrepriseId`) REFERENCES `entreprises` (`id`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `indisponibilites`
+--
+
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
+LOCK TABLES `indisponibilites` WRITE;
+/*!40000 ALTER TABLE `indisponibilites` DISABLE KEYS */;
+/*!40000 ALTER TABLE `indisponibilites` ENABLE KEYS */;
+UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
+
+--
 -- Table structure for table `services`
 --
 

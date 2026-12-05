@@ -5,6 +5,7 @@ import Entreprise from './Entreprise.js'
 import Categorie from './Categorie.js'
 import Service from './Service.js'
 import Disponibilite from './Disponibilite.js'
+import Indisponibilite from './Indisponibilite.js'
 
 // Un compte a au plus une fiche : client ou entreprise selon son rôle. L’admin n’en a pas.
 User.hasOne(Client, {
@@ -32,4 +33,8 @@ Service.belongsTo(Categorie, { as: 'categorie', foreignKey: 'categorieId' })
 Entreprise.hasMany(Disponibilite, { as: 'disponibilites', foreignKey: { name: 'entrepriseId', allowNull: false }, onDelete: 'RESTRICT' })
 Disponibilite.belongsTo(Entreprise, { as: 'entreprise', foreignKey: 'entrepriseId' })
 
-export { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite }
+// Les périodes bloquées de l’entreprise, comme ses vacances.
+Entreprise.hasMany(Indisponibilite, { as: 'indisponibilites', foreignKey: { name: 'entrepriseId', allowNull: false }, onDelete: 'RESTRICT' })
+Indisponibilite.belongsTo(Entreprise, { as: 'entreprise', foreignKey: 'entrepriseId' })
+
+export { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, Indisponibilite }
