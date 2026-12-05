@@ -16,9 +16,15 @@ function erreurPrix(prix) {
   return prix >= 0 && prix < 1000000 ? null : 'Le prix doit être entre 0 et 999 999,99 $.'
 }
 
+// Absent, le champ garde sa valeur par défaut ; présent, ce doit être un nombre entier de minutes.
+function erreurMinutes(valeur, minimum, maximum) {
+  if (valeur === undefined) return null
+  return Number.isInteger(valeur) && valeur >= minimum && valeur <= maximum ? null : `Nombre entier de minutes entre ${minimum} et ${maximum}.`
+}
+
 // Un champ absent donne aussi 422 : une seule réponse liste toutes les erreurs du formulaire.
 async function validerService(corps) {
-  const { nom, description, prix, categorieId } = corps
+  const { nom, description, prix, categorieId, duree, delaiReservation, delaiAnnulation } = corps
   // Toute catégorie active est permise, quel que soit le secteur de l’entreprise.
   const categorie = Number.isInteger(categorieId) ? await Categorie.findByPk(categorieId) : null
   rejeterInvalides({
@@ -26,11 +32,23 @@ async function validerService(corps) {
     description: estVide(description) ? null : erreurTexte(description, 1000),
     prix: erreurPrix(prix),
     categorieId: estVide(categorieId) ? OBLIGATOIRE : categorie?.actif ? null : 'Catégorie introuvable ou inactive.',
+    // Une durée d’au plus une journée ; des délais d’au plus 30 jours, la plus longue période de créneaux affichée.
+    duree: erreurMinutes(duree, 1, 1440),
+    delaiReservation: erreurMinutes(delaiReservation, 0, 43200),
+    delaiAnnulation: erreurMinutes(delaiAnnulation, 0, 43200),
   })
-  return { nom: nom.trim(), description: estVide(description) ? null : description.trim(), prix, categorieId }
+  return {
+    nom: nom.trim(),
+    description: estVide(description) ? null : description.trim(),
+    prix,
+    categorieId,
+    duree,
+    delaiReservation,
+    delaiAnnulation,
+  }
 }
 
-// Durée, délais et actif prennent leurs valeurs par défaut (modèle Service).
+// Sans durée ni délais, le service prend 45 min, 4 h et 2 h (valeurs par défaut du modèle Service).
 router.post('/', authentifier, autoriser('entreprise'), async (req, res) => {
   const donnees = await validerService(req.body ?? {})
   const entreprise = await entrepriseConnectee(req)
