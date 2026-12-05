@@ -1,7 +1,8 @@
 import { Router } from 'express'
 import { Categorie, Entreprise, Service } from '../models/index.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
-import { estVide, erreurTexte, rejeterInvalides } from '../utils/validation.js'
+import HttpError from '../utils/HttpError.js'
+import { estVide, erreurTexte, lireIdentifiant, rejeterInvalides } from '../utils/validation.js'
 
 const router = Router()
 
@@ -23,11 +24,12 @@ function erreurMinutes(valeur, minimum, maximum) {
 }
 
 // Un champ absent donne aussi 422 : une seule réponse liste toutes les erreurs du formulaire.
-async function validerService(corps) {
+// En modification, un champ absent garde sa valeur : seuls les champs envoyés sont validés.
+async function validerService(corps, modification = false) {
   const { nom, description, prix, categorieId, duree, delaiReservation, delaiAnnulation } = corps
   // Toute catégorie active est permise, quel que soit le secteur de l’entreprise.
   const categorie = Number.isInteger(categorieId) ? await Categorie.findByPk(categorieId) : null
-  rejeterInvalides({
+  const erreurs = {
     nom: estVide(nom) ? OBLIGATOIRE : erreurTexte(nom, 150),
     description: estVide(description) ? null : erreurTexte(description, 1000),
     prix: erreurPrix(prix),
@@ -36,9 +38,11 @@ async function validerService(corps) {
     duree: erreurMinutes(duree, 1, 1440),
     delaiReservation: erreurMinutes(delaiReservation, 0, 43200),
     delaiAnnulation: erreurMinutes(delaiAnnulation, 0, 43200),
-  })
-  return {
-    nom: nom.trim(),
+  }
+  if (modification) for (const champ in erreurs) if (corps[champ] === undefined) erreurs[champ] = null
+  rejeterInvalides(erreurs)
+  const donnees = {
+    nom: nom?.trim(),
     description: estVide(description) ? null : description.trim(),
     prix,
     categorieId,
@@ -46,6 +50,8 @@ async function validerService(corps) {
     delaiReservation,
     delaiAnnulation,
   }
+  for (const champ in donnees) if (corps[champ] === undefined) delete donnees[champ]
+  return donnees
 }
 
 // Sans durée ni délais, le service prend 45 min, 4 h et 2 h (valeurs par défaut du modèle Service).
@@ -64,6 +70,16 @@ router.get('/miens', authentifier, autoriser('entreprise'), async (req, res) => 
     order: [['categorie', 'nom', 'ASC'], ['nom', 'ASC']],
   })
   res.json(services)
+})
+
+// Une entreprise ne modifie que ses propres services : 403 pour celui d’une autre entreprise.
+router.patch('/:id', authentifier, autoriser('entreprise'), async (req, res) => {
+  const service = await Service.findByPk(lireIdentifiant(req.params.id, 'Service introuvable.'))
+  if (!service) throw new HttpError(404, 'Service introuvable.')
+  const entreprise = await entrepriseConnectee(req)
+  if (service.entrepriseId !== entreprise.id) throw new HttpError(403, 'Ce service appartient à une autre entreprise.')
+  await service.update(await validerService(req.body ?? {}, true))
+  res.json(service)
 })
 
 export default router
