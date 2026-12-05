@@ -1,8 +1,10 @@
 import bcrypt from 'bcrypt'
-import { sequelize, User, Client, Entreprise, Categorie, Service } from '../src/models/index.js'
+import { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite } from '../src/models/index.js'
 
 const MOT_DE_PASSE = 'Password123!'
 const CATEGORIES = ['Coiffure', 'Mécanique', 'Pneus', 'Soins esthétiques']
+// Jours numérotés comme dans l’API : 1 = lundi, …, 6 = samedi.
+const LUNDI_AU_VENDREDI = [1, 2, 3, 4, 5]
 
 // Les coordonnées des adresses sont écrites ici : le script n’appelle pas Nominatim.
 const comptes = [
@@ -49,6 +51,11 @@ const comptes = [
       { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 89.95, duree: 60, delaiReservation: 1440, delaiAnnulation: 1440 },
       { nom: 'Coupe homme', categorie: 'Coiffure', prix: 25, duree: 30, delaiReservation: 60, delaiAnnulation: 60, description: 'Notre barbier vous coiffe pendant l’entretien de votre auto.' },
     ],
+    // Fermé le midi : deux plages par jour.
+    horaires: [
+      { jours: LUNDI_AU_VENDREDI, heureDebut: '08:00', heureFin: '12:00' },
+      { jours: LUNDI_AU_VENDREDI, heureDebut: '13:00', heureFin: '17:00' },
+    ],
   },
   {
     courriel: 'ent2@example.com',
@@ -66,6 +73,10 @@ const comptes = [
       { nom: 'Coupe femme', categorie: 'Coiffure', prix: 55, duree: 60 },
       { nom: 'Coloration', categorie: 'Coiffure', prix: 95, duree: 120, delaiReservation: 2880, delaiAnnulation: 1440, description: 'Consultation, coloration et mise en plis.' },
       { nom: 'Manucure', categorie: 'Soins esthétiques', prix: 35 },
+    ],
+    horaires: [
+      { jours: [2, 3, 4, 5], heureDebut: '09:00', heureFin: '18:00' },
+      { jours: [6], heureDebut: '09:00', heureFin: '15:00' },
     ],
   },
   {
@@ -85,6 +96,10 @@ const comptes = [
       { nom: 'Permutation des pneus', categorie: 'Pneus', prix: 39.99, duree: 30 },
       { nom: 'Inspection avant achat', categorie: 'Mécanique', prix: 129, duree: 90, delaiReservation: 1440, delaiAnnulation: 1440, description: 'Rapport complet sur l’état d’un véhicule d’occasion.' },
     ],
+    horaires: [
+      { jours: LUNDI_AU_VENDREDI, heureDebut: '07:30', heureFin: '16:30' },
+      { jours: [6], heureDebut: '08:00', heureFin: '12:00' },
+    ],
   },
   // Le rôle admin est donné directement par ce script, jamais par l’API.
   { courriel: 'admin@example.com', role: 'admin' },
@@ -100,7 +115,7 @@ for (const nom of CATEGORIES) {
   categories[nom] = categorie.id
 }
 
-for (const { client, entreprise, services = [], ...compte } of comptes) {
+for (const { client, entreprise, services = [], horaires = [], ...compte } of comptes) {
   // findOrCreate : relancer le script ne crée pas de doublon.
   const [utilisateur] = await User.findOrCreate({
     where: { courriel: compte.courriel },
@@ -113,6 +128,11 @@ for (const { client, entreprise, services = [], ...compte } of comptes) {
     const [fiche] = await Entreprise.findOrCreate({ where: { userId: utilisateur.id }, defaults: entreprise })
     for (const { categorie, ...service } of services) {
       await Service.findOrCreate({ where: { entrepriseId: fiche.id, nom: service.nom }, defaults: { ...service, categorieId: categories[categorie] } })
+    }
+    for (const { jours, heureDebut, heureFin } of horaires) {
+      for (const jourSemaine of jours) {
+        await Disponibilite.findOrCreate({ where: { entrepriseId: fiche.id, jourSemaine, heureDebut, heureFin } })
+      }
     }
   }
 }
