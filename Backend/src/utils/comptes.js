@@ -75,6 +75,9 @@ export async function verifierCourrielLibre(courriel, idExclu) {
   }
 }
 
+// L’entreprise vient toujours du jeton, jamais du corps de la requête.
+export const entrepriseConnectee = (req) => Entreprise.findOne({ where: { userId: req.utilisateur.id } })
+
 export async function chargerCompte(id) {
   const utilisateur = await User.findByPk(id)
   if (!utilisateur) throw new HttpError(404, 'Utilisateur introuvable.')

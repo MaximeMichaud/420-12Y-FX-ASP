@@ -1,15 +1,13 @@
 import { Router } from 'express'
-import { Categorie, Entreprise, Service } from '../models/index.js'
+import { Categorie, Service } from '../models/index.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
+import { entrepriseConnectee } from '../utils/comptes.js'
 import HttpError from '../utils/HttpError.js'
 import { estVide, erreurTexte, lireIdentifiant, rejeterInvalides } from '../utils/validation.js'
 
 const router = Router()
 
 const OBLIGATOIRE = 'Ce champ est obligatoire.'
-
-// L’entreprise vient toujours du jeton, jamais du corps de la requête.
-const entrepriseConnectee = (req) => Entreprise.findOne({ where: { userId: req.utilisateur.id } })
 
 function erreurPrix(prix) {
   if (estVide(prix)) return OBLIGATOIRE
