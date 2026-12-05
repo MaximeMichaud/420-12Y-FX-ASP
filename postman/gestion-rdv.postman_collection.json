@@ -3881,6 +3881,266 @@
           }
         }
       ]
+    },
+    {
+      "name": "9. Fiche publique",
+      "item": [
+        {
+          "name": "200 Profil de la nouvelle entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const profil = pm.response.json();",
+                  "pm.collectionVariables.set('entrepriseId', profil.entreprise.id);",
+                  "pm.collectionVariables.set('compteEntrepriseId', profil.utilisateur.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Fiche publique sans connexion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const fiche = pm.response.json();",
+                  "pm.test('La fiche présente l’entreprise', () => pm.expect(fiche.nom).to.eql('Clinique Test'));",
+                  "pm.test('Le compte de l’entreprise n’est pas exposé', () => pm.expect(fiche).to.not.have.property('utilisateur'));",
+                  "pm.test('Le service retiré n’apparaît pas', () => pm.expect(fiche.services).to.eql([]));",
+                  "pm.test('La plage restante est affichée', () => pm.expect(fiche.disponibilites).to.eql([{ jourSemaine: 2, heureDebut: '12:00:00', heureFin: '15:00:00' }]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises/{{entrepriseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises",
+                "{{entrepriseId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Fiche d’une entreprise de démonstration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const fiche = pm.response.json();",
+                  "pm.test('Ses services actifs sont listés', () => pm.expect(fiche.services.map((s) => s.nom)).to.include('Changement d’huile'));",
+                  "pm.test('Chaque service a sa propre note, aucune note d’entreprise', () => {",
+                  "  pm.expect(fiche).to.not.have.property('noteMoyenne');",
+                  "  fiche.services.forEach((s) => pm.expect(s).to.have.property('noteMoyenne'));",
+                  "});",
+                  "pm.test('Les heures d’ouverture sont incluses', () => pm.expect(fiche.disponibilites.length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "404 Entreprise inconnue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Désactiver le compte de la nouvelle entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/utilisateurs/{{compteEntrepriseId}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "utilisateurs",
+                "{{compteEntrepriseId}}",
+                "statut"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actif\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "404 Fiche d’une entreprise au compte inactif",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises/{{entrepriseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises",
+                "{{entrepriseId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Réactiver le compte de l’entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/utilisateurs/{{compteEntrepriseId}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "utilisateurs",
+                "{{compteEntrepriseId}}",
+                "statut"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actif\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -3966,6 +4226,16 @@
     },
     {
       "key": "blocageId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "entrepriseId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "compteEntrepriseId",
       "value": "",
       "type": "string"
     }
