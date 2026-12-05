@@ -1,0 +1,16 @@
+import { ref } from 'vue'
+import { defineStore } from 'pinia'
+import api from '@/services/api'
+
+export const useEntreprisesStore = defineStore('entreprises', () => {
+  const fiche = ref(null)
+
+  // Route publique : un visiteur peut consulter la fiche sans se connecter.
+  async function chargerFiche(id) {
+    fiche.value = null
+    const { data } = await api.get(`/entreprises/${id}`)
+    fiche.value = data
+  }
+
+  return { fiche, chargerFiche }
+})

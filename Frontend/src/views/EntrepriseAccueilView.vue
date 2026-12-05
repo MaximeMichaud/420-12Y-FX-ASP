@@ -81,6 +81,9 @@ async function retirer() {
               <dd class="col-sm-9 mb-0">{{ profil.entreprise.description }}</dd>
             </template>
           </dl>
+          <RouterLink class="btn btn-sm btn-outline-primary mt-3" :to="{ name: 'fiche-entreprise', params: { id: profil.entreprise.id } }">
+            Voir ma fiche publique
+          </RouterLink>
         </div>
       </section>
 
