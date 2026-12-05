@@ -8,11 +8,30 @@ import { OBLIGATOIRE, estVide } from '@/utils/validation'
 
 const services = useServicesStore()
 const router = useRouter()
+// Durée et délais en minutes, comme dans l’API.
+const CHAMPS_MINUTES = [
+  { cle: 'duree', label: 'Durée', aide: 'Temps réservé pour un rendez-vous.', minimum: 1, maximum: 1440 },
+  { cle: 'delaiReservation', label: 'Délai de réservation', aide: 'Préavis minimal pour réserver (240 min = 4 h).', minimum: 0, maximum: 43200 },
+  { cle: 'delaiAnnulation', label: 'Délai d’annulation', aide: 'Préavis minimal pour annuler (120 min = 2 h).', minimum: 0, maximum: 43200 },
+]
+
 // Avec type="number", v-model donne un nombre, ou '' si le champ est vide.
-const service = reactive({ nom: '', categorieId: null, prix: '', description: '' })
+// Durée et délais commencent aux valeurs par défaut de l’API : 45 min, 4 h et 2 h.
+const service = reactive({
+  nom: '',
+  categorieId: null,
+  prix: '',
+  duree: 45,
+  delaiReservation: 240,
+  delaiAnnulation: 120,
+  description: '',
+})
 const erreurs = ref({})
 const message = ref('')
 const enCours = ref(false)
+
+// L’aide d’un champ en minutes est toujours lue ; son erreur s’y ajoute quand il y en a une.
+const descriptions = (cle) => (erreurs.value[cle] ? `service-${cle}-aide service-${cle}-erreur` : `service-${cle}-aide`)
 
 onMounted(async () => {
   try {
@@ -29,6 +48,11 @@ function valider() {
   if (!service.categorieId) e.categorieId = OBLIGATOIRE
   if (service.prix === '') e.prix = OBLIGATOIRE
   else if (service.prix < 0) e.prix = 'Le prix doit être entre 0 et 999 999,99 $.'
+  for (const { cle, minimum, maximum } of CHAMPS_MINUTES) {
+    const valeur = service[cle]
+    if (valeur === '') e[cle] = OBLIGATOIRE
+    else if (!Number.isInteger(valeur) || valeur < minimum || valeur > maximum) e[cle] = `Nombre entier de minutes entre ${minimum} et ${maximum}.`
+  }
   erreurs.value = e
   return Object.keys(e).length === 0
 }
@@ -93,6 +117,28 @@ async function publier() {
             <span class="input-group-text">$</span>
             <div v-if="erreurs.prix" id="service-prix-erreur" class="invalid-feedback">{{ erreurs.prix }}</div>
           </div>
+        </div>
+
+        <div v-for="champ in CHAMPS_MINUTES" :key="champ.cle" class="mb-3">
+          <label :for="`service-${champ.cle}`" class="form-label">{{ champ.label }}<span class="text-danger" aria-hidden="true"> *</span></label>
+          <div class="input-group has-validation">
+            <input
+              :id="`service-${champ.cle}`"
+              v-model="service[champ.cle]"
+              type="number"
+              :min="champ.minimum"
+              :max="champ.maximum"
+              step="1"
+              class="form-control"
+              :class="{ 'is-invalid': erreurs[champ.cle] }"
+              required
+              :aria-invalid="erreurs[champ.cle] ? 'true' : undefined"
+              :aria-describedby="descriptions(champ.cle)"
+            >
+            <span class="input-group-text">min</span>
+            <div v-if="erreurs[champ.cle]" :id="`service-${champ.cle}-erreur`" class="invalid-feedback">{{ erreurs[champ.cle] }}</div>
+          </div>
+          <div :id="`service-${champ.cle}-aide`" class="form-text">{{ champ.aide }}</div>
         </div>
 
         <ChampFormulaire id="service-description" v-model="service.description" label="Description" multiligne :erreur="erreurs.description" />
