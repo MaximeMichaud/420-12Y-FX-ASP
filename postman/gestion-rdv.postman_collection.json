@@ -4141,6 +4141,318 @@
           }
         }
       ]
+    },
+    {
+      "name": "10. Recherche",
+      "item": [
+        {
+          "name": "200 Catégories publiques",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('categorieCoiffureId', pm.response.json().find((c) => c.nom === 'Coiffure').id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Liste des entreprises sans connexion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "pm.test('Les entreprises de démonstration sont listées', () => pm.expect(noms).to.include.members(['Garage Plateau', 'Garage Saint-Roch', 'Salon Limoilou']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Recherche par nom d’entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "pm.test('Seul le salon est trouvé', () => pm.expect(noms).to.eql(['Salon Limoilou']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?q=limoilou",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "limoilou"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Recherche par nom de service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "pm.test('Les deux garages sont trouvés', () => pm.expect(noms).to.eql(['Garage Plateau', 'Garage Saint-Roch']));",
+                  "pm.test('Seul le service cherché est gardé', () => pm.response.json().forEach((e) => pm.expect(e.services.map((s) => s.nom)).to.eql(['Changement d’huile'])));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?q=changement d'huile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "changement d'huile"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Filtre par catégorie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "pm.test('Seules les entreprises qui offrent de la coiffure', () => pm.expect(noms).to.eql(['Garage Saint-Roch', 'Salon Limoilou']));",
+                  "pm.test('Aucun service d’une autre catégorie', () => pm.response.json().forEach((e) => e.services.forEach((s) => pm.expect(s.categorie.nom).to.eql('Coiffure'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?categorieId={{categorieCoiffureId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "categorieId",
+                  "value": "{{categorieCoiffureId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Tri par prix croissant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le prix le moins élevé en premier', () => pm.expect(pm.response.json().map((e) => e.prixMin)).to.eql([59.95, 69.95]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?q=huile&tri=prix_asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "huile"
+                },
+                {
+                  "key": "tri",
+                  "value": "prix_asc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Tri par prix décroissant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le prix le plus élevé en premier', () => pm.expect(pm.response.json().map((e) => e.prixMin)).to.eql([69.95, 59.95]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?q=huile&tri=prix_desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "huile"
+                },
+                {
+                  "key": "tri",
+                  "value": "prix_desc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Un service retiré n’apparaît pas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('L’entreprise est trouvée sans son service retiré', () => pm.expect(pm.response.json()[0].services).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?q=Clinique Test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Clinique Test"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Tri inconnu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?tri=nom",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "tri",
+                  "value": "nom"
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -4236,6 +4548,11 @@
     },
     {
       "key": "compteEntrepriseId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categorieCoiffureId",
       "value": "",
       "type": "string"
     }
