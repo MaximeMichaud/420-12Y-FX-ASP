@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import LogoEntreprise from '@/components/LogoEntreprise.vue'
+import ModaleConfirmation from '@/components/ModaleConfirmation.vue'
 import { useProfilStore } from '@/stores/profil'
 import { useServicesStore } from '@/stores/services'
 import { lireErreur } from '@/utils/erreurs'
@@ -10,6 +11,12 @@ const profil = useProfilStore()
 const services = useServicesStore()
 const message = ref('')
 const chargement = ref(true)
+const succes = ref('')
+
+const modale = ref(null)
+const cible = ref(null)
+const erreurRetrait = ref('')
+const retraitEnCours = ref(false)
 
 // L’API trie les services par catégorie : Map.groupBy garde cet ordre.
 const servicesParCategorie = computed(() => Map.groupBy(services.mesServices, (service) => service.categorie.nom))
@@ -23,6 +30,28 @@ onMounted(async () => {
     chargement.value = false
   }
 })
+
+function demanderRetrait(service) {
+  succes.value = ''
+  cible.value = service
+  erreurRetrait.value = ''
+  modale.value.ouvrir()
+}
+
+// Retirer met actif à false : le service reste dans la liste, marqué « Retiré ».
+async function retirer() {
+  retraitEnCours.value = true
+  try {
+    await services.modifier(cible.value.id, { actif: false })
+    await services.chargerMesServices()
+    modale.value.fermer()
+    succes.value = `Le service « ${cible.value.nom} » est retiré.`
+  } catch (erreur) {
+    erreurRetrait.value = lireErreur(erreur).message
+  } finally {
+    retraitEnCours.value = false
+  }
+}
 </script>
 
 <template>
@@ -60,28 +89,49 @@ onMounted(async () => {
           <h2 id="titre-services" class="h4 mb-0">Mes services</h2>
           <RouterLink class="btn btn-primary" :to="{ name: 'service-nouveau' }">Publier un service</RouterLink>
         </div>
+        <div v-if="succes" class="alert alert-success" role="status">{{ succes }}</div>
         <p v-if="!services.mesServices.length" class="text-body-secondary">Aucun service publié pour l’instant.</p>
         <div v-for="[categorie, liste] in servicesParCategorie" :key="categorie" class="mb-3">
           <h3 class="h6 text-body-secondary">{{ categorie }}</h3>
           <ul class="list-group">
             <li v-for="service in liste" :key="service.id" class="list-group-item d-flex align-items-center gap-3">
               <div class="flex-grow-1">
-                <div class="fw-semibold">{{ service.nom }}</div>
+                <div class="fw-semibold">
+                  {{ service.nom }}
+                  <span v-if="!service.actif" class="badge text-bg-secondary ms-1">Retiré</span>
+                </div>
                 <div v-if="service.description" class="small text-body-secondary">{{ service.description }}</div>
               </div>
               <div class="text-end text-nowrap">
                 <div>{{ formaterPrix(service.prix) }}</div>
                 <div class="small text-body-secondary">{{ service.duree }} min</div>
               </div>
-              <RouterLink
-                class="btn btn-sm btn-outline-secondary"
-                :to="{ name: 'service-modifier', params: { id: service.id } }"
-                :aria-label="`Modifier ${service.nom}`"
-              >Modifier</RouterLink>
+              <div v-if="service.actif" class="d-flex flex-wrap justify-content-end gap-1">
+                <RouterLink
+                  class="btn btn-sm btn-outline-secondary"
+                  :to="{ name: 'service-modifier', params: { id: service.id } }"
+                  :aria-label="`Modifier ${service.nom}`"
+                >Modifier</RouterLink>
+                <button type="button" class="btn btn-sm btn-outline-danger" :aria-label="`Retirer ${service.nom}`" @click="demanderRetrait(service)">
+                  Retirer
+                </button>
+              </div>
             </li>
           </ul>
         </div>
       </section>
     </template>
+
+    <ModaleConfirmation
+      ref="modale"
+      titre="Retirer ce service ?"
+      libelle-confirmer="Retirer"
+      :en-cours="retraitEnCours"
+      @confirmer="retirer"
+    >
+      <p v-if="cible">« {{ cible.nom }} » ne sera plus offert aux clients. Les rendez-vous déjà pris sont gardés.</p>
+      <p class="mb-0">Seul l’administrateur peut remettre en ligne un service retiré.</p>
+      <div v-if="erreurRetrait" class="alert alert-danger mt-3 mb-0" role="alert">{{ erreurRetrait }}</div>
+    </ModaleConfirmation>
   </main>
 </template>
