@@ -36,3 +36,22 @@
   border: bs.$border-width solid bs.$border-color;
   border-radius: bs.$border-radius;
 }
+
+// Largeur fixe : les plages de chaque jour commencent à la même hauteur.
+.jour-semaine {
+  width: 6rem;
+}
+
+.plage-horaire {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border: bs.$border-width solid bs.$border-color;
+  border-radius: bs.$border-radius;
+
+  .btn-close {
+    width: 0.625em;
+    height: 0.625em;
+  }
+}

@@ -51,6 +51,12 @@ const router = createRouter({
       meta: { requiresAuth: true, roles: ['entreprise'], titre: 'Modifier un service' },
     },
     {
+      path: '/entreprise/horaires',
+      name: 'horaires',
+      component: () => import('@/views/DisponibilitesView.vue'),
+      meta: { requiresAuth: true, roles: ['entreprise'], titre: 'Mes horaires' },
+    },
+    {
       path: '/admin',
       name: 'admin-accueil',
       component: () => import('@/views/AdminAccueilView.vue'),

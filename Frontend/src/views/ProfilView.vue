@@ -83,6 +83,10 @@ async function desactiver() {
           <hr class="my-4">
           <h2 class="h5">Logo</h2>
           <FormulaireLogo />
+          <hr class="my-4">
+          <h2 class="h5">Horaires</h2>
+          <p class="text-body-secondary small">Vos heures d’ouverture, affichées aux clients, et vos périodes bloquées comme les vacances.</p>
+          <RouterLink :to="{ name: 'horaires' }" class="btn btn-outline-primary">Mes horaires</RouterLink>
         </template>
         <hr class="my-4">
         <h2 class="h5">Sécurité</h2>
