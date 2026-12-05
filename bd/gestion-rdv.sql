@@ -30,7 +30,7 @@ CREATE TABLE `categories` (
   `updatedAt` datetime NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `nom` (`nom`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -40,6 +40,11 @@ CREATE TABLE `categories` (
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `categories` WRITE;
 /*!40000 ALTER TABLE `categories` DISABLE KEYS */;
+INSERT INTO `categories` VALUES
+(1,'Coiffure',1,'2026-12-05 19:02:41','2026-12-05 19:02:41'),
+(2,'Mécanique',1,'2026-12-05 19:02:41','2026-12-05 19:02:41'),
+(3,'Pneus',1,'2026-12-05 19:02:41','2026-12-05 19:02:41'),
+(4,'Soins esthétiques',1,'2026-12-05 19:02:41','2026-12-05 19:02:41');
 /*!40000 ALTER TABLE `categories` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -218,7 +223,7 @@ CREATE TABLE `services` (
   KEY `categorieId` (`categorieId`),
   CONSTRAINT `1` FOREIGN KEY (`entrepriseId`) REFERENCES `entreprises` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `2` FOREIGN KEY (`categorieId`) REFERENCES `categories` (`id`) ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -228,6 +233,16 @@ CREATE TABLE `services` (
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `services` WRITE;
 /*!40000 ALTER TABLE `services` DISABLE KEYS */;
+INSERT INTO `services` VALUES
+(1,'Changement d’huile','Huile synthétique et filtre, avec inspection visuelle.',69.95,30,240,120,1,'2026-12-05 19:02:41','2026-12-05 19:02:41',1,2),
+(2,'Pose de pneus d’hiver',NULL,89.95,60,1440,1440,1,'2026-12-05 19:02:41','2026-12-05 19:02:41',1,3),
+(3,'Coupe homme','Notre barbier vous coiffe pendant l’entretien de votre auto.',25.00,30,60,60,1,'2026-12-05 19:02:41','2026-12-05 19:02:41',1,1),
+(4,'Coupe femme',NULL,55.00,60,240,120,1,'2026-12-05 19:02:41','2026-12-05 19:02:41',2,1),
+(5,'Coloration','Consultation, coloration et mise en plis.',95.00,120,2880,1440,1,'2026-12-05 19:02:41','2026-12-05 19:02:41',2,1),
+(6,'Manucure',NULL,35.00,45,240,120,1,'2026-12-05 19:02:41','2026-12-05 19:02:41',2,4),
+(7,'Changement d’huile',NULL,59.95,45,240,120,1,'2026-12-05 19:02:41','2026-12-05 19:02:41',3,2),
+(8,'Permutation des pneus',NULL,39.99,30,240,120,1,'2026-12-05 19:02:41','2026-12-05 19:02:41',3,3),
+(9,'Inspection avant achat','Rapport complet sur l’état d’un véhicule d’occasion.',129.00,90,1440,1440,1,'2026-12-05 19:02:41','2026-12-05 19:02:41',3,2);
 /*!40000 ALTER TABLE `services` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;

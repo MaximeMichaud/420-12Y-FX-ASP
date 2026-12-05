@@ -1,7 +1,8 @@
 import bcrypt from 'bcrypt'
-import { sequelize, User, Client, Entreprise } from '../src/models/index.js'
+import { sequelize, User, Client, Entreprise, Categorie, Service } from '../src/models/index.js'
 
 const MOT_DE_PASSE = 'Password123!'
+const CATEGORIES = ['Coiffure', 'Mécanique', 'Pneus', 'Soins esthétiques']
 
 // Les coordonnées des adresses sont écrites ici : le script n’appelle pas Nominatim.
 const comptes = [
@@ -41,6 +42,13 @@ const comptes = [
       latitude: 46.81424,
       longitude: -71.224197,
     },
+    // Durée et délais en minutes ; sans eux, le service prend 45 min, 4 h et 2 h.
+    // La coupe est hors du secteur habituel d’un garage : toute catégorie active est permise.
+    services: [
+      { nom: 'Changement d’huile', categorie: 'Mécanique', prix: 69.95, duree: 30, description: 'Huile synthétique et filtre, avec inspection visuelle.' },
+      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 89.95, duree: 60, delaiReservation: 1440, delaiAnnulation: 1440 },
+      { nom: 'Coupe homme', categorie: 'Coiffure', prix: 25, duree: 30, delaiReservation: 60, delaiAnnulation: 60, description: 'Notre barbier vous coiffe pendant l’entretien de votre auto.' },
+    ],
   },
   {
     courriel: 'ent2@example.com',
@@ -54,6 +62,11 @@ const comptes = [
       latitude: 46.825728,
       longitude: -71.228868,
     },
+    services: [
+      { nom: 'Coupe femme', categorie: 'Coiffure', prix: 55, duree: 60 },
+      { nom: 'Coloration', categorie: 'Coiffure', prix: 95, duree: 120, delaiReservation: 2880, delaiAnnulation: 1440, description: 'Consultation, coloration et mise en plis.' },
+      { nom: 'Manucure', categorie: 'Soins esthétiques', prix: 35 },
+    ],
   },
   {
     courriel: 'ent3@example.com',
@@ -66,6 +79,12 @@ const comptes = [
       latitude: 45.521656,
       longitude: -73.578559,
     },
+    // Changement d’huile aussi offert à Québec : il sert à démontrer le tri par prix et par distance.
+    services: [
+      { nom: 'Changement d’huile', categorie: 'Mécanique', prix: 59.95 },
+      { nom: 'Permutation des pneus', categorie: 'Pneus', prix: 39.99, duree: 30 },
+      { nom: 'Inspection avant achat', categorie: 'Mécanique', prix: 129, duree: 90, delaiReservation: 1440, delaiAnnulation: 1440, description: 'Rapport complet sur l’état d’un véhicule d’occasion.' },
+    ],
   },
   // Le rôle admin est donné directement par ce script, jamais par l’API.
   { courriel: 'admin@example.com', role: 'admin' },
@@ -74,7 +93,14 @@ const comptes = [
 
 await sequelize.sync()
 
-for (const { client, entreprise, ...compte } of comptes) {
+// Les catégories passent en premier : chaque service en a besoin.
+const categories = {}
+for (const nom of CATEGORIES) {
+  const [categorie] = await Categorie.findOrCreate({ where: { nom } })
+  categories[nom] = categorie.id
+}
+
+for (const { client, entreprise, services = [], ...compte } of comptes) {
   // findOrCreate : relancer le script ne crée pas de doublon.
   const [utilisateur] = await User.findOrCreate({
     where: { courriel: compte.courriel },
@@ -84,7 +110,10 @@ for (const { client, entreprise, ...compte } of comptes) {
     await Client.findOrCreate({ where: { userId: utilisateur.id }, defaults: client })
   }
   if (entreprise) {
-    await Entreprise.findOrCreate({ where: { userId: utilisateur.id }, defaults: entreprise })
+    const [fiche] = await Entreprise.findOrCreate({ where: { userId: utilisateur.id }, defaults: entreprise })
+    for (const { categorie, ...service } of services) {
+      await Service.findOrCreate({ where: { entrepriseId: fiche.id, nom: service.nom }, defaults: { ...service, categorieId: categories[categorie] } })
+    }
   }
 }
 
