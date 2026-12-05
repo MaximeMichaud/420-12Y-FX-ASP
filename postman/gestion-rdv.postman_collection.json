@@ -3595,6 +3595,290 @@
               ]
             }
           }
+        },
+        {
+          "name": "201 Bloquer une semaine de vacances",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "const blocage = pm.response.json();",
+                  "pm.test('La période et le motif sont enregistrés', () => pm.expect([blocage.debut, blocage.fin, blocage.motif]).to.eql(['2026-12-21T05:00:00.000Z', '2026-12-28T05:00:00.000Z', 'Vacances des Fêtes']));",
+                  "pm.collectionVariables.set('blocageId', blocage.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indisponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indisponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"2026-12-21T05:00:00.000Z\",\n  \"fin\": \"2026-12-28T05:00:00.000Z\",\n  \"motif\": \"Vacances des Fêtes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Blocage qui finit avant de commencer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur fin', () => pm.expect(pm.response.json().erreurs).to.have.property('fin'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indisponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indisponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"2026-12-28T05:00:00.000Z\",\n  \"fin\": \"2026-12-21T05:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Date invalide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur debut', () => pm.expect(pm.response.json().erreurs).to.have.property('debut'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indisponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indisponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"demain\",\n  \"fin\": \"2026-12-28T05:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "403 Client qui bloque une période",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indisponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indisponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"2026-12-21T05:00:00.000Z\",\n  \"fin\": \"2026-12-28T05:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Lister mes blocages",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Un seul blocage', () => pm.expect(pm.response.json().map((b) => b.motif)).to.eql(['Vacances des Fêtes']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indisponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indisponibilites"
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Supprimer le blocage d’une autre entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indisponibilites/{{blocageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indisponibilites",
+                "{{blocageId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "204 Supprimer le blocage",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indisponibilites/{{blocageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indisponibilites",
+                "{{blocageId}}"
+              ]
+            }
+          }
         }
       ]
     }
@@ -3677,6 +3961,11 @@
     },
     {
       "key": "disponibiliteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "blocageId",
       "value": "",
       "type": "string"
     }
