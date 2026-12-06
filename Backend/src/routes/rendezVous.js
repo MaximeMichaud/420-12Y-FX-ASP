@@ -1,0 +1,51 @@
+import { Router } from 'express'
+import { sequelize, Disponibilite, Entreprise, RendezVous } from '../models/index.js'
+import { authentifier, autoriser } from '../middlewares/auth.js'
+import { clientConnecte } from '../utils/comptes.js'
+import { MINUTE, aHeure, periodesOccupees, serviceOffert } from '../utils/creneaux.js'
+import HttpError from '../utils/HttpError.js'
+import { estVide, rejeterInvalides } from '../utils/validation.js'
+
+const router = Router()
+
+const OBLIGATOIRE = 'Ce champ est obligatoire.'
+
+// 1440 minutes s’affichent « 24 h » ; 90 minutes restent « 90 min ».
+const duree = (minutes) => (minutes % 60 === 0 ? `${minutes / 60} h` : `${minutes} min`)
+
+// Seul un client réserve. Un rendez-vous porte sur un seul service : huile et pneus font deux réservations.
+router.post('/', authentifier, autoriser('client'), async (req, res) => {
+  const { serviceId, debut } = req.body ?? {}
+  const date = typeof debut === 'string' ? new Date(debut) : null
+  rejeterInvalides({
+    serviceId: estVide(serviceId) ? OBLIGATOIRE : Number.isInteger(serviceId) ? null : 'Un seul service par rendez-vous.',
+    debut: estVide(debut) ? OBLIGATOIRE : date && !Number.isNaN(date.getTime()) ? null : 'Date invalide.',
+  })
+
+  const service = await serviceOffert(serviceId)
+  // Le client choisit le début ; le serveur calcule la fin avec la durée du service.
+  const fin = new Date(date.getTime() + service.duree * MINUTE)
+  const plages = await Disponibilite.findAll({ where: { entrepriseId: service.entrepriseId, jourSemaine: date.getDay() } })
+  let erreur = null
+  if (date.getMinutes() % 15 !== 0 || date.getSeconds() !== 0 || date.getMilliseconds() !== 0) {
+    erreur = 'L’heure doit tomber au quart d’heure : 00, 15, 30 ou 45 minutes.'
+  } else if (date.getTime() < Date.now() + service.delaiReservation * MINUTE) {
+    erreur = `Ce service se réserve au moins ${duree(service.delaiReservation)} à l’avance.`
+  } else if (!plages.some((plage) => aHeure(date, plage.heureDebut) <= date.getTime() && fin.getTime() <= aHeure(date, plage.heureFin))) {
+    erreur = 'Ce moment est en dehors des heures d’ouverture.'
+  }
+  rejeterInvalides({ debut: erreur })
+
+  const client = await clientConnecte(req)
+  const rendezVous = await sequelize.transaction(async (transaction) => {
+    // Verrou sur l’entreprise : une deuxième réservation au même moment attend la fin de la première,
+    // puis voit son rendez-vous et reçoit 409. L’entreprise n’a jamais deux rendez-vous en même temps.
+    await Entreprise.findByPk(service.entrepriseId, { lock: transaction.LOCK.UPDATE, transaction })
+    const occupees = await periodesOccupees(service.entrepriseId, date, fin, transaction)
+    if (occupees.length > 0) throw new HttpError(409, 'Ce créneau n’est plus libre. Choisissez-en un autre.')
+    return RendezVous.create({ clientId: client.id, serviceId: service.id, debut: date, fin }, { transaction })
+  })
+  res.status(201).json(rendezVous)
+})
+
+export default router
