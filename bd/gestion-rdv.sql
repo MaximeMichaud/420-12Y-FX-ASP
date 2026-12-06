@@ -70,7 +70,7 @@ CREATE TABLE `clients` (
   `userId` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `userId` (`userId`),
-  CONSTRAINT `1` FOREIGN KEY (`userId`) REFERENCES `utilisateurs` (`id`) ON UPDATE CASCADE
+  FOREIGN KEY (`userId`) REFERENCES `utilisateurs` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -107,7 +107,7 @@ CREATE TABLE `disponibilites` (
   `entrepriseId` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `entrepriseId` (`entrepriseId`),
-  CONSTRAINT `1` FOREIGN KEY (`entrepriseId`) REFERENCES `entreprises` (`id`) ON UPDATE CASCADE
+  FOREIGN KEY (`entrepriseId`) REFERENCES `entreprises` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -167,7 +167,7 @@ CREATE TABLE `entreprises` (
   `userId` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `userId` (`userId`),
-  CONSTRAINT `1` FOREIGN KEY (`userId`) REFERENCES `utilisateurs` (`id`) ON UPDATE CASCADE
+  FOREIGN KEY (`userId`) REFERENCES `utilisateurs` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -204,7 +204,7 @@ CREATE TABLE `indisponibilites` (
   `entrepriseId` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `entrepriseId` (`entrepriseId`),
-  CONSTRAINT `1` FOREIGN KEY (`entrepriseId`) REFERENCES `entreprises` (`id`) ON UPDATE CASCADE
+  FOREIGN KEY (`entrepriseId`) REFERENCES `entreprises` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -239,8 +239,8 @@ CREATE TABLE `rendez_vous` (
   PRIMARY KEY (`id`),
   KEY `clientId` (`clientId`),
   KEY `serviceId` (`serviceId`),
-  CONSTRAINT `1` FOREIGN KEY (`clientId`) REFERENCES `clients` (`id`) ON UPDATE CASCADE,
-  CONSTRAINT `2` FOREIGN KEY (`serviceId`) REFERENCES `services` (`id`) ON UPDATE CASCADE
+  FOREIGN KEY (`clientId`) REFERENCES `clients` (`id`) ON UPDATE CASCADE,
+  FOREIGN KEY (`serviceId`) REFERENCES `services` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -279,8 +279,8 @@ CREATE TABLE `services` (
   PRIMARY KEY (`id`),
   KEY `entrepriseId` (`entrepriseId`),
   KEY `categorieId` (`categorieId`),
-  CONSTRAINT `1` FOREIGN KEY (`entrepriseId`) REFERENCES `entreprises` (`id`) ON UPDATE CASCADE,
-  CONSTRAINT `2` FOREIGN KEY (`categorieId`) REFERENCES `categories` (`id`) ON UPDATE CASCADE
+  FOREIGN KEY (`entrepriseId`) REFERENCES `entreprises` (`id`) ON UPDATE CASCADE,
+  FOREIGN KEY (`categorieId`) REFERENCES `categories` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
