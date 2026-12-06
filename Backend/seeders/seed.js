@@ -40,6 +40,7 @@ const comptes = [
       adresse: '425, rue Saint-Joseph Est, Québec (Québec) G1K 3B6',
       telephone: '4185550101',
       description: 'Entretien et réparation automobile au centre-ville de Québec.',
+      siteWeb: 'https://garage-saint-roch.example.com',
       logo: 'garage-saint-roch.png',
       latitude: 46.81424,
       longitude: -71.224197,
