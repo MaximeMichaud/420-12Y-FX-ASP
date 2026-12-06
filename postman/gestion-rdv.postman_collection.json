@@ -4451,6 +4451,196 @@
               ]
             }
           }
+        },
+        {
+          "name": "200 Rayon de 25 km par défaut pour a@example.com (Québec)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "pm.test('Les entreprises de Québec sont listées', () => pm.expect(noms).to.include.members(['Garage Saint-Roch', 'Salon Limoilou']));",
+                  "pm.test('Le Garage Plateau (Montréal) est exclu', () => pm.expect(noms).to.not.include('Garage Plateau'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Rayon de 250 km : le Garage Plateau apparaît",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "pm.test('Le Garage Plateau est listé', () => pm.expect(noms).to.include('Garage Plateau'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?rayonKm=250",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "rayonKm",
+                  "value": "250"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Rayon de 100 km : le Garage Plateau disparaît",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "pm.test('Le Garage Plateau est exclu', () => pm.expect(noms).to.not.include('Garage Plateau'));",
+                  "pm.test('Le Garage Saint-Roch reste listé', () => pm.expect(noms).to.include('Garage Saint-Roch'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?rayonKm=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "rayonKm",
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Un visiteur n’a pas de rayon",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "pm.test('Toutes les entreprises de démonstration sont listées', () => pm.expect(noms).to.include.members(['Garage Plateau', 'Garage Saint-Roch', 'Salon Limoilou']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?rayonKm=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "rayonKm",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Rayon invalide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur rayonKm', () => pm.expect(pm.response.json().erreurs).to.have.property('rayonKm'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?rayonKm=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "rayonKm",
+                  "value": "abc"
+                }
+              ]
+            }
+          }
         }
       ]
     },
