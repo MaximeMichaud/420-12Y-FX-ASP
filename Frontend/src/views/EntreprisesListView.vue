@@ -2,15 +2,21 @@
 import { onMounted, reactive, ref } from 'vue'
 import CategoryFilter from '@/components/CategoryFilter.vue'
 import LogoEntreprise from '@/components/LogoEntreprise.vue'
+import ProximityControl from '@/components/ProximityControl.vue'
 import SearchBar from '@/components/SearchBar.vue'
+import { useAuthStore } from '@/stores/auth'
 import { useEntreprisesStore } from '@/stores/entreprises'
+import { useProfilStore } from '@/stores/profil'
 import { useServicesStore } from '@/stores/services'
 import { lireErreur } from '@/utils/erreurs'
 import { formaterPrix } from '@/utils/validation'
 
+const auth = useAuthStore()
 const entreprises = useEntreprisesStore()
+const profil = useProfilStore()
 const services = useServicesStore()
-const filtres = reactive({ q: '', categorieId: '', tri: '' })
+// rayonKm reste absent pour un visiteur, une entreprise, un admin ou un client sans adresse.
+const filtres = reactive({ q: '', categorieId: '', tri: '', rayonKm: undefined })
 const chargement = ref(true)
 const message = ref('')
 
@@ -29,6 +35,11 @@ async function chercher() {
 onMounted(async () => {
   try {
     await services.chargerCategories()
+    // Le rayon part de l’adresse du profil : seul un client dont l’adresse a été localisée peut le régler.
+    if (auth.role === 'client') {
+      await profil.charger()
+      if (profil.client?.latitude != null) filtres.rayonKm = 25
+    }
   } catch (erreur) {
     message.value = lireErreur(erreur).message
   }
@@ -54,6 +65,8 @@ onMounted(async () => {
       <div class="col-md-2 d-grid">
         <button type="submit" class="btn btn-primary">Rechercher</button>
       </div>
+      <!-- Comme la catégorie, le rayon relance la recherche quand le curseur est relâché. -->
+      <ProximityControl v-if="filtres.rayonKm !== undefined" v-model="filtres.rayonKm" class="col-md-5" @change="chercher" />
     </form>
 
     <div v-if="message" class="alert alert-danger" role="alert">{{ message }}</div>
