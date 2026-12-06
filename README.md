@@ -237,7 +237,7 @@ Chaque entreprise offre trois services et a des heures d’ouverture chaque sema
 Pour mettre à jour l’exportation après une modification des données :
 
 ```sh
-mariadb-dump -u gestion_rdv -p --skip-dump-date --single-transaction gestion_rdv | sed -E 's/CONSTRAINT `[0-9]+` //' > bd/gestion-rdv.sql
+mariadb-dump -u gestion_rdv -p --skip-dump-date --single-transaction gestion_rdv | sed -E -e '/enable the sandbox mode/d' -e 's/CONSTRAINT `[0-9]+` //' > bd/gestion-rdv.sql
 ```
 
-MariaDB 12 nomme les clés étrangères `1`, `2`, etc. dans chaque table. Les versions plus anciennes refusent deux contraintes du même nom dans une base : `sed` retire ces noms pour que l’exportation s’importe partout.
+`sed` garde l’exportation importable par les versions plus anciennes de MariaDB : il retire la première ligne « sandbox mode », que leur client ne comprend pas, et les noms `1`, `2`, etc. que MariaDB 12 donne aux clés étrangères de chaque table, car ces versions refusent deux contraintes du même nom dans une base.
