@@ -3,11 +3,13 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CreneauxPicker from '@/components/CreneauxPicker.vue'
 import LogoEntreprise from '@/components/LogoEntreprise.vue'
+import ReservationConfirm from '@/components/ReservationConfirm.vue'
 import ServiceCard from '@/components/ServiceCard.vue'
 import PageIntrouvableView from '@/views/PageIntrouvableView.vue'
+import { useAuthStore } from '@/stores/auth'
 import { useEntreprisesStore } from '@/stores/entreprises'
 import { lireErreur } from '@/utils/erreurs'
-import { JOURS, ORDRE_JOURS, formaterHeure } from '@/utils/horaires'
+import { JOURS, ORDRE_JOURS, formaterHeure, formaterJour, heureDe } from '@/utils/horaires'
 
 const props = defineProps({ id: { type: String, required: true } })
 const entreprises = useEntreprisesStore()
@@ -16,14 +18,43 @@ const introuvable = ref(false)
 const message = ref('')
 const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
+const creneauChoisi = ref(null)
+const succes = ref('')
+const avis = ref('')
 
 // Le service choisi est dans l’adresse (?service=4) : après la connexion, le client revient sur les mêmes créneaux.
 const serviceChoisi = computed(() => entreprises.fiche?.services.find((service) => service.id === Number(route.query.service)))
 
-async function voirCreneaux(service) {
-  await router.replace({ query: { service: service.id } })
+async function defiler(id) {
   await nextTick()
-  document.getElementById('titre-creneaux')?.scrollIntoView({ behavior: 'smooth' })
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+}
+
+async function voirCreneaux(service) {
+  creneauChoisi.value = null
+  succes.value = ''
+  await router.replace({ query: { service: service.id } })
+  defiler('titre-creneaux')
+}
+
+// Un visiteur se connecte d’abord, puis revient sur les créneaux du même service. Seul un client réserve.
+function choisirCreneau(creneau) {
+  succes.value = ''
+  if (!auth.estConnecte) {
+    router.push({ name: 'connexion', query: { redirection: route.fullPath, message: 'reserver' } })
+  } else if (auth.role !== 'client') {
+    avis.value = 'Seul un compte client peut réserver un rendez-vous.'
+  } else {
+    creneauChoisi.value = creneau
+    defiler('titre-reservation')
+  }
+}
+
+// Le choix des créneaux revient : il recharge la liste, sans le créneau qui vient d’être réservé.
+function reservationFaite(rendezVous) {
+  succes.value = `Rendez-vous demandé : ${serviceChoisi.value.nom}, ${formaterJour(rendezVous.debut)} à ${heureDe(rendezVous.debut)}. Il est en attente de confirmation par l’entreprise.`
+  creneauChoisi.value = null
 }
 
 // Une ligne par jour, du lundi au dimanche : « 8 h à 12 h, 13 h à 17 h », ou « Fermé » sans plage.
@@ -94,7 +125,18 @@ onMounted(async () => {
               </ServiceCard>
             </div>
           </div>
-          <CreneauxPicker v-if="serviceChoisi" :service="serviceChoisi" class="mt-4" />
+          <div v-if="succes" class="alert alert-success mt-4" role="status">{{ succes }}</div>
+          <div v-if="avis" class="alert alert-info mt-4" role="status">{{ avis }}</div>
+          <ReservationConfirm
+            v-if="serviceChoisi && creneauChoisi"
+            class="mt-4"
+            :entreprise="entreprises.fiche.nom"
+            :service="serviceChoisi"
+            :creneau="creneauChoisi"
+            @reserve="reservationFaite"
+            @retour="creneauChoisi = null"
+          />
+          <CreneauxPicker v-else-if="serviceChoisi" :service="serviceChoisi" class="mt-4" @choisir="choisirCreneau" />
         </section>
       </div>
     </template>

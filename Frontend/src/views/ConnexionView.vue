@@ -10,6 +10,7 @@ const INFORMATIONS = {
   inscription: 'Votre compte est créé. Connectez-vous pour continuer.',
   'session-expiree': 'Votre session a pris fin. Veuillez vous reconnecter.',
   'compte-desactive': 'Votre compte est désactivé. Seul un administrateur peut le réactiver.',
+  reserver: 'Connectez-vous avec votre compte client pour réserver ce créneau.',
 }
 
 const route = useRoute()
