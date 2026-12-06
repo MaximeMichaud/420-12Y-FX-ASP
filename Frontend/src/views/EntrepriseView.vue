@@ -1,5 +1,7 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import CreneauxPicker from '@/components/CreneauxPicker.vue'
 import LogoEntreprise from '@/components/LogoEntreprise.vue'
 import ServiceCard from '@/components/ServiceCard.vue'
 import PageIntrouvableView from '@/views/PageIntrouvableView.vue'
@@ -12,6 +14,17 @@ const entreprises = useEntreprisesStore()
 const chargement = ref(true)
 const introuvable = ref(false)
 const message = ref('')
+const route = useRoute()
+const router = useRouter()
+
+// Le service choisi est dans l’adresse (?service=4) : après la connexion, le client revient sur les mêmes créneaux.
+const serviceChoisi = computed(() => entreprises.fiche?.services.find((service) => service.id === Number(route.query.service)))
+
+async function voirCreneaux(service) {
+  await router.replace({ query: { service: service.id } })
+  await nextTick()
+  document.getElementById('titre-creneaux')?.scrollIntoView({ behavior: 'smooth' })
+}
 
 // Une ligne par jour, du lundi au dimanche : « 8 h à 12 h, 13 h à 17 h », ou « Fermé » sans plage.
 const heuresOuverture = computed(() =>
@@ -70,9 +83,18 @@ onMounted(async () => {
           <p v-if="!entreprises.fiche.services.length" class="text-body-secondary">Aucun service offert pour l’instant.</p>
           <div class="row row-cols-1 row-cols-md-2 g-3">
             <div v-for="service in entreprises.fiche.services" :key="service.id" class="col">
-              <ServiceCard :service="service" />
+              <ServiceCard :service="service">
+                <button
+                  type="button"
+                  class="btn btn-sm mt-2"
+                  :class="service.id === serviceChoisi?.id ? 'btn-primary' : 'btn-outline-primary'"
+                  :aria-pressed="service.id === serviceChoisi?.id"
+                  @click="voirCreneaux(service)"
+                >Voir les créneaux</button>
+              </ServiceCard>
             </div>
           </div>
+          <CreneauxPicker v-if="serviceChoisi" :service="serviceChoisi" class="mt-4" />
         </section>
       </div>
     </template>

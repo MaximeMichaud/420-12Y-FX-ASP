@@ -15,6 +15,8 @@ defineProps({ service: { type: Object, required: true } })
         <!-- La note est celle du service, jamais une moyenne de toute l’entreprise. -->
         <span class="small text-body-secondary">{{ service.noteMoyenne === null ? 'Aucun avis' : `Note : ${service.noteMoyenne} / 5` }}</span>
       </div>
+      <!-- Place pour un bouton, par exemple « Voir les créneaux » sur la fiche publique. -->
+      <slot />
     </div>
   </article>
 </template>
