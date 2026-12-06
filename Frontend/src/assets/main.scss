@@ -55,3 +55,8 @@
     height: 0.625em;
   }
 }
+
+// « mardi 8 décembre » devient « Mardi 8 décembre » en titre, sans changer le texte.
+.jour-creneaux::first-letter {
+  text-transform: uppercase;
+}
