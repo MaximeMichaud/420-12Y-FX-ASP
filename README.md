@@ -58,6 +58,8 @@ erDiagram
     categories ||..o{ services : "regroupe"
     entreprises ||..o{ disponibilites : "ouvre"
     entreprises ||..o{ indisponibilites : "bloque"
+    clients ||..o{ rendez_vous : "réserve"
+    services ||..o{ rendez_vous : "porte sur"
 
     utilisateurs {
         int id PK
@@ -136,6 +138,17 @@ erDiagram
         datetime debut
         datetime fin
         varchar(150) motif "facultatif"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    rendez_vous {
+        int id PK
+        int clientId FK
+        int serviceId FK
+        datetime debut
+        datetime fin "début + durée du service"
+        enum statut "en_attente, confirme, annule, termine"
         datetime createdAt
         datetime updatedAt
     }
