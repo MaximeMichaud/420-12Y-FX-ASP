@@ -1,24 +1,47 @@
 import { Router } from 'express'
+import { Op } from 'sequelize'
+import { authentifier } from '../middlewares/auth.js'
 import { Categorie, Disponibilite, Entreprise, Service, User } from '../models/index.js'
+import { clientConnecte } from '../utils/comptes.js'
+import { obtenirZoneCarree } from '../utils/distance.js'
 import HttpError from '../utils/HttpError.js'
 import { estVide, lireIdentifiant, rejeterInvalides } from '../utils/validation.js'
 
 const router = Router()
+const RAYON_PAR_DEFAUT_KM = 25
+
+// La liste reste publique : le jeton, s’il est envoyé, sert seulement à trouver l’adresse du client.
+const lireSession = (req, res, next) => (req.get('Authorization') ? authentifier(req, res, next) : next())
 
 // Recherche sans majuscules, sans accents et avec l’apostrophe droite : « changement d'huile » trouve « Changement d’huile ».
 const normaliser = (texte) => texte.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/’/g, "'").toLowerCase()
 
-// Liste publique : nom de l’entreprise ou du service (q), catégorie (categorieId) et tri par prix (tri).
-router.get('/', async (req, res) => {
-  const { q, categorieId, tri } = req.query
+// Liste publique : nom de l’entreprise ou du service (q), catégorie (categorieId), tri par prix (tri)
+// et rayon en km autour de l’adresse du client connecté (rayonKm).
+router.get('/', lireSession, async (req, res) => {
+  const { q, categorieId, tri, rayonKm } = req.query
   rejeterInvalides({
     q: q === undefined || typeof q === 'string' ? null : 'Format invalide.',
     categorieId: estVide(categorieId) || /^\d{1,10}$/.test(categorieId) ? null : 'Catégorie invalide.',
     tri: estVide(tri) || ['prix_asc', 'prix_desc'].includes(tri) ? null : 'Tri attendu : prix_asc ou prix_desc.',
+    rayonKm: estVide(rayonKm) || (/^\d{1,4}$/.test(rayonKm) && Number(rayonKm) > 0) ? null : 'Rayon invalide.',
   })
+
+  // Seul un client qui a une adresse a un rayon ; pour les autres, rayonKm est ignoré.
+  let zone = {}
+  const client = req.utilisateur?.role === 'client' ? await clientConnecte(req) : null
+  if (client?.latitude != null) {
+    const { latMin, lngMin, latMax, lngMax } = obtenirZoneCarree(
+      Number(client.latitude),
+      Number(client.longitude),
+      estVide(rayonKm) ? RAYON_PAR_DEFAUT_KM : Number(rayonKm),
+    )
+    zone = { latitude: { [Op.between]: [latMin, latMax] }, longitude: { [Op.between]: [lngMin, lngMax] } }
+  }
 
   // Comme la fiche : comptes actifs, services actifs et catégories actives seulement.
   const entreprises = await Entreprise.findAll({
+    where: zone,
     attributes: ['id', 'nom', 'adresse', 'logo'],
     include: [
       { model: User, as: 'utilisateur', attributes: [], where: { actif: true } },
