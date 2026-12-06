@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { Categorie, Service } from '../models/index.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { entrepriseConnectee } from '../utils/comptes.js'
+import { creneauxLibres, serviceOffert } from '../utils/creneaux.js'
 import HttpError from '../utils/HttpError.js'
 import { estVide, erreurTexte, lireIdentifiant, rejeterInvalides } from '../utils/validation.js'
 
@@ -68,6 +69,31 @@ router.get('/miens', authentifier, autoriser('entreprise'), async (req, res) => 
     order: [['categorie', 'nom', 'ASC'], ['nom', 'ASC']],
   })
   res.json(services)
+})
+
+// « 2026-12-08 » devient le 8 décembre à minuit, heure du Québec ; null si la date n’existe pas (2026-02-30).
+function lireJour(valeur) {
+  if (typeof valeur !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valeur)) return null
+  const [annee, mois, jour] = valeur.split('-').map(Number)
+  const date = new Date(annee, mois - 1, jour)
+  return date.getFullYear() === annee && date.getMonth() === mois - 1 && date.getDate() === jour ? date : null
+}
+
+// Public : les créneaux libres d’un service, du jour du au jour au compris, 30 jours au plus.
+router.get('/:id/creneaux', async (req, res) => {
+  const service = await serviceOffert(lireIdentifiant(req.params.id, 'Service introuvable.'))
+  const { du, au } = req.query
+  const [jourDu, jourAu] = [lireJour(du), lireJour(au)]
+  const erreurJour = (valeur, date) => (estVide(valeur) ? OBLIGATOIRE : date ? null : 'Date attendue au format AAAA-MM-JJ.')
+  const erreurs = { du: erreurJour(du, jourDu), au: erreurJour(au, jourAu) }
+  if (jourDu && jourAu) {
+    // Math.round : un jour de changement d’heure dure 23 ou 25 heures.
+    const jours = Math.round((jourAu - jourDu) / (24 * 60 * 60 * 1000)) + 1
+    if (jours < 1) erreurs.au = 'La date de fin doit suivre la date de début.'
+    else if (jours > 30) erreurs.au = '30 jours au plus.'
+  }
+  rejeterInvalides(erreurs)
+  res.json(await creneauxLibres(service, jourDu, jourAu))
 })
 
 // Une entreprise ne modifie que ses propres services : 403 pour celui d’une autre entreprise.
