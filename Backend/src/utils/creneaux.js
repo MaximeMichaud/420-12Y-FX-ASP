@@ -44,7 +44,7 @@ export async function periodesOccupees(entrepriseId, debut, fin, transaction) {
   return [...blocages, ...rendezVous]
 }
 
-export const chevauche = (periodes, debut, fin) => periodes.some((p) => debut < p.fin.getTime() && fin > p.debut.getTime())
+const chevauche = (periodes, debut, fin) => periodes.some((p) => debut < p.fin.getTime() && fin > p.debut.getTime())
 
 // Les créneaux ne sont jamais enregistrés : ils sont recalculés à chaque requête à partir de l’horaire.
 // du et au sont des jours entiers (minuit) ; au est compris.
