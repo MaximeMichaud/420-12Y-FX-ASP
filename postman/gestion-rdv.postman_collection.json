@@ -4453,6 +4453,786 @@
           }
         }
       ]
+    },
+    {
+      "name": "11. Créneaux",
+      "item": [
+        {
+          "name": "201 Publier un service de 30 minutes",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Le prochain mardi, au moins deux jours plus tard : le délai de réservation de 24 h est respecté.",
+                  "const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;",
+                  "const plusJours = (d, n) => { const r = new Date(d); r.setDate(r.getDate() + n); return r; };",
+                  "let mardi = plusJours(new Date(), 2);",
+                  "while (mardi.getDay() !== 2) mardi = plusJours(mardi, 1);",
+                  "pm.collectionVariables.set('jourCreneaux', iso(mardi));",
+                  "pm.collectionVariables.set('jourFerme', iso(plusJours(mardi, 1)));",
+                  "pm.collectionVariables.set('jourTropLoin', iso(plusJours(mardi, 30)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('serviceCreneauxId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Coupe enfant\",\n  \"prix\": 20,\n  \"categorieId\": {{categorieCoiffureId}},\n  \"duree\": 30,\n  \"delaiReservation\": 1440\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Créneaux du mardi sans connexion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const creneaux = pm.response.json();",
+                  "const minutes = (a, b) => (new Date(b) - new Date(a)) / 60000;",
+                  "// La plage du mardi va de 12 h à 15 h : débuts de 12 h à 14 h 30, au quart d’heure.",
+                  "pm.test('Onze créneaux de 12 h à 14 h 30', () => pm.expect(creneaux).to.have.length(11));",
+                  "pm.test('Chaque créneau dure 30 minutes', () => creneaux.forEach((c) => pm.expect(minutes(c.debut, c.fin)).to.eql(30)));",
+                  "pm.test('Un début à chaque quart d’heure', () => creneaux.slice(1).forEach((c, i) => pm.expect(minutes(creneaux[i].debut, c.debut)).to.eql(15)));",
+                  "pm.collectionVariables.set('premierCreneau', creneaux[0].debut);",
+                  "pm.collectionVariables.set('dernierCreneau', creneaux[10].debut);",
+                  "pm.collectionVariables.set('finBlocage', new Date(new Date(creneaux[0].debut).getTime() + 60 * 60000).toISOString());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du={{jourCreneaux}}&au={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Aucun créneau un jour fermé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le mercredi est fermé', () => pm.expect(pm.response.json()).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du={{jourFerme}}&au={{jourFerme}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourFerme}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourFerme}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "201 Bloquer de 12 h à 13 h",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('blocageId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indisponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indisponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{premierCreneau}}\",\n  \"fin\": \"{{finBlocage}}\",\n  \"motif\": \"Dîner d’équipe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Le blocage retire ses créneaux",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const creneaux = pm.response.json();",
+                  "pm.test('Les créneaux de 12 h à 12 h 45 sont masqués', () => pm.expect(creneaux).to.have.length(7));",
+                  "pm.test('Aucun créneau ne chevauche le blocage', () => creneaux.forEach((c) => pm.expect(new Date(c.debut) >= new Date(pm.collectionVariables.get('finBlocage'))).to.be.true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du={{jourCreneaux}}&au={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "204 Supprimer le blocage",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indisponibilites/{{blocageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indisponibilites",
+                "{{blocageId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Les créneaux reviennent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Les onze créneaux sont de retour', () => pm.expect(pm.response.json()).to.have.length(11));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du={{jourCreneaux}}&au={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Délai de réservation de 30 jours",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delaiReservation\": 43200\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Le délai masque les créneaux trop proches",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mardi est à moins de 30 jours : aucun créneau', () => pm.expect(pm.response.json()).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du={{jourCreneaux}}&au={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Délai remis à 24 h",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delaiReservation\": 1440\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Plus de 30 jours",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Erreur sur la date de fin', () => pm.expect(pm.response.json().erreurs.au).to.eql('30 jours au plus.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du={{jourCreneaux}}&au={{jourTropLoin}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourTropLoin}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Fin avant le début",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du={{jourFerme}}&au={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourFerme}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Date mal formée",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Erreur sur la date de début', () => pm.expect(pm.response.json().erreurs).to.have.property('du'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du=demain&au={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "demain"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "404 Service retiré",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceId}}/creneaux?du={{jourCreneaux}}&au={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "404 Service inconnu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/999999/creneaux?du={{jourCreneaux}}&au={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "999999",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Désactiver le compte de l’entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/utilisateurs/{{compteEntrepriseId}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "utilisateurs",
+                "{{compteEntrepriseId}}",
+                "statut"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actif\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "404 Entreprise au compte inactif",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du={{jourCreneaux}}&au={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Réactiver le compte de l’entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/utilisateurs/{{compteEntrepriseId}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "utilisateurs",
+                "{{compteEntrepriseId}}",
+                "statut"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actif\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -4553,6 +5333,41 @@
     },
     {
       "key": "categorieCoiffureId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "serviceCreneauxId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "jourCreneaux",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "jourFerme",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "jourTropLoin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "premierCreneau",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "dernierCreneau",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "finBlocage",
       "value": "",
       "type": "string"
     }
