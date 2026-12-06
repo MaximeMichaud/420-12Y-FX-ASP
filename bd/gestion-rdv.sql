@@ -221,6 +221,42 @@ COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
+-- Table structure for table `rendez_vous`
+--
+
+DROP TABLE IF EXISTS `rendez_vous`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `rendez_vous` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `debut` datetime NOT NULL,
+  `fin` datetime NOT NULL,
+  `statut` enum('en_attente','confirme','annule','termine') NOT NULL DEFAULT 'en_attente',
+  `createdAt` datetime NOT NULL,
+  `updatedAt` datetime NOT NULL,
+  `clientId` int(11) NOT NULL,
+  `serviceId` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `clientId` (`clientId`),
+  KEY `serviceId` (`serviceId`),
+  CONSTRAINT `1` FOREIGN KEY (`clientId`) REFERENCES `clients` (`id`) ON UPDATE CASCADE,
+  CONSTRAINT `2` FOREIGN KEY (`serviceId`) REFERENCES `services` (`id`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `rendez_vous`
+--
+
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
+LOCK TABLES `rendez_vous` WRITE;
+/*!40000 ALTER TABLE `rendez_vous` DISABLE KEYS */;
+/*!40000 ALTER TABLE `rendez_vous` ENABLE KEYS */;
+UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
+
+--
 -- Table structure for table `services`
 --
 

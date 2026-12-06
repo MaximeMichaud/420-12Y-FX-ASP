@@ -6,6 +6,7 @@ import Categorie from './Categorie.js'
 import Service from './Service.js'
 import Disponibilite from './Disponibilite.js'
 import Indisponibilite from './Indisponibilite.js'
+import RendezVous from './RendezVous.js'
 
 // Un compte a au plus une fiche : client ou entreprise selon son rôle. L’admin n’en a pas.
 User.hasOne(Client, {
@@ -37,4 +38,11 @@ Disponibilite.belongsTo(Entreprise, { as: 'entreprise', foreignKey: 'entrepriseI
 Entreprise.hasMany(Indisponibilite, { as: 'indisponibilites', foreignKey: { name: 'entrepriseId', allowNull: false }, onDelete: 'RESTRICT' })
 Indisponibilite.belongsTo(Entreprise, { as: 'entreprise', foreignKey: 'entrepriseId' })
 
-export { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, Indisponibilite }
+// Le client réserve un service ; l’entreprise se retrouve par le service : client → rendez-vous → service → entreprise.
+Client.hasMany(RendezVous, { as: 'rendezVous', foreignKey: { name: 'clientId', allowNull: false }, onDelete: 'RESTRICT' })
+RendezVous.belongsTo(Client, { as: 'client', foreignKey: 'clientId' })
+
+Service.hasMany(RendezVous, { as: 'rendezVous', foreignKey: { name: 'serviceId', allowNull: false }, onDelete: 'RESTRICT' })
+RendezVous.belongsTo(Service, { as: 'service', foreignKey: 'serviceId' })
+
+export { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, Indisponibilite, RendezVous }
