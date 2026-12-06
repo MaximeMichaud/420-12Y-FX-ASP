@@ -179,7 +179,7 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `entreprises` WRITE;
 /*!40000 ALTER TABLE `entreprises` DISABLE KEYS */;
 INSERT INTO `entreprises` VALUES
-(1,'Garage Saint-Roch','425, rue Saint-Joseph Est, Québec (Québec) G1K 3B6','4185550101','Entretien et réparation automobile au centre-ville de Québec.',NULL,'garage-saint-roch.png',46.814240,-71.224197,'2026-12-02 20:20:07','2026-12-02 20:20:07',3),
+(1,'Garage Saint-Roch','425, rue Saint-Joseph Est, Québec (Québec) G1K 3B6','4185550101','Entretien et réparation automobile au centre-ville de Québec.','https://garage-saint-roch.example.com','garage-saint-roch.png',46.814240,-71.224197,'2026-12-02 20:20:07','2026-12-06 20:34:11',3),
 (2,'Salon Limoilou','800, 3e Avenue, Québec (Québec) G1L 2W7','4185550102','Coiffure et soins pour toute la famille.',NULL,'salon-limoilou.png',46.825728,-71.228868,'2026-12-02 20:20:07','2026-12-02 20:20:07',4),
 (3,'Garage Plateau','4200, rue Saint-Denis, Montréal (Québec) H2J 2K8','5145550103','Mécanique générale et pneus sur le Plateau-Mont-Royal.',NULL,NULL,45.521656,-73.578559,'2026-12-02 20:20:07','2026-12-02 20:20:07',5);
 /*!40000 ALTER TABLE `entreprises` ENABLE KEYS */;
@@ -241,7 +241,7 @@ CREATE TABLE `rendez_vous` (
   KEY `serviceId` (`serviceId`),
   FOREIGN KEY (`clientId`) REFERENCES `clients` (`id`) ON UPDATE CASCADE,
   FOREIGN KEY (`serviceId`) REFERENCES `services` (`id`) ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -251,6 +251,18 @@ CREATE TABLE `rendez_vous` (
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `rendez_vous` WRITE;
 /*!40000 ALTER TABLE `rendez_vous` DISABLE KEYS */;
+INSERT INTO `rendez_vous` VALUES
+(1,'2026-11-24 14:00:00','2026-11-24 14:30:00','termine','2026-12-06 20:34:12','2026-12-06 20:34:12',1,1),
+(2,'2026-11-26 15:00:00','2026-11-26 16:00:00','termine','2026-12-06 20:34:12','2026-12-06 20:34:12',2,4),
+(3,'2026-12-01 18:00:00','2026-12-01 18:30:00','termine','2026-12-06 20:34:12','2026-12-06 20:34:12',1,8),
+(4,'2026-12-01 19:00:00','2026-12-01 20:00:00','annule','2026-12-06 20:34:12','2026-12-06 20:34:12',2,2),
+(5,'2026-12-08 16:00:00','2026-12-08 16:45:00','annule','2026-12-06 20:34:12','2026-12-06 20:34:12',1,6),
+(6,'2026-12-09 15:00:00','2026-12-09 15:30:00','confirme','2026-12-06 20:34:12','2026-12-06 20:34:12',2,3),
+(7,'2026-12-10 18:00:00','2026-12-10 20:00:00','confirme','2026-12-06 20:34:12','2026-12-06 20:34:12',1,5),
+(8,'2026-12-15 14:30:00','2026-12-15 15:00:00','en_attente','2026-12-06 20:34:12','2026-12-06 20:34:12',1,1),
+(9,'2026-12-15 15:00:00','2026-12-15 16:30:00','en_attente','2026-12-06 20:34:12','2026-12-06 20:34:12',2,9),
+(10,'2026-12-15 20:00:00','2026-12-15 21:00:00','en_attente','2026-12-06 20:34:12','2026-12-06 20:34:12',1,4),
+(11,'2026-12-17 13:00:00','2026-12-17 13:45:00','en_attente','2026-12-06 20:34:12','2026-12-06 20:34:12',2,7);
 /*!40000 ALTER TABLE `rendez_vous` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
