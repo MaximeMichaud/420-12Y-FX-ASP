@@ -1,5 +1,8 @@
 import bcrypt from 'bcrypt'
-import { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite } from '../src/models/index.js'
+import { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, RendezVous } from '../src/models/index.js'
+
+// Comme dans server.js : les heures des rendez-vous sont celles du Québec, même dans Docker (UTC).
+process.env.TZ = 'America/Toronto'
 
 const MOT_DE_PASSE = 'Password123!'
 const CATEGORIES = ['Coiffure', 'Mécanique', 'Pneus', 'Soins esthétiques']
@@ -107,6 +110,31 @@ const comptes = [
   { courriel: 'inactif@example.com', role: 'client', actif: false, client: { prenom: 'Inès', nom: 'Dufour' } },
 ]
 
+// Jour : nombre de jours à partir d’aujourd’hui (négatif = passé). Les quatre statuts sont représentés.
+const rendezVous = [
+  { client: 'a@example.com', entreprise: 'ent1@example.com', service: 'Changement d’huile', jour: -14, heure: '09:00', statut: 'termine' },
+  { client: 'b@example.com', entreprise: 'ent2@example.com', service: 'Coupe femme', jour: -10, heure: '10:00', statut: 'termine' },
+  { client: 'a@example.com', entreprise: 'ent3@example.com', service: 'Permutation des pneus', jour: -7, heure: '13:00', statut: 'termine' },
+  { client: 'b@example.com', entreprise: 'ent1@example.com', service: 'Pose de pneus d’hiver', jour: -5, heure: '14:00', statut: 'annule' },
+  { client: 'a@example.com', entreprise: 'ent2@example.com', service: 'Manucure', jour: 2, heure: '11:00', statut: 'annule' },
+  { client: 'b@example.com', entreprise: 'ent1@example.com', service: 'Coupe homme', jour: 3, heure: '10:00', statut: 'confirme' },
+  { client: 'a@example.com', entreprise: 'ent2@example.com', service: 'Coloration', jour: 4, heure: '13:00', statut: 'confirme' },
+  { client: 'a@example.com', entreprise: 'ent1@example.com', service: 'Changement d’huile', jour: 6, heure: '09:30', statut: 'en_attente' },
+  { client: 'b@example.com', entreprise: 'ent3@example.com', service: 'Inspection avant achat', jour: 7, heure: '10:00', statut: 'en_attente' },
+  { client: 'a@example.com', entreprise: 'ent2@example.com', service: 'Coupe femme', jour: 9, heure: '15:00', statut: 'en_attente' },
+  { client: 'b@example.com', entreprise: 'ent3@example.com', service: 'Changement d’huile', jour: 11, heure: '08:00', statut: 'en_attente' },
+]
+
+// Avance au besoin jusqu’à un mardi, mercredi, jeudi ou vendredi : les trois entreprises sont alors ouvertes.
+function dateDemo(jour, heure) {
+  const date = new Date()
+  date.setDate(date.getDate() + jour)
+  while (date.getDay() < 2 || date.getDay() > 5) date.setDate(date.getDate() + 1)
+  const [h, m] = heure.split(':')
+  date.setHours(Number(h), Number(m), 0, 0)
+  return date
+}
+
 await sequelize.sync()
 
 // Les catégories passent en premier : chaque service en a besoin.
@@ -116,6 +144,9 @@ for (const nom of CATEGORIES) {
   categories[nom] = categorie.id
 }
 
+// Fiches retrouvées par courriel, puis services par nom : les rendez-vous en ont besoin.
+const clients = {}
+const servicesCrees = {}
 for (const { client, entreprise, services = [], horaires = [], ...compte } of comptes) {
   // findOrCreate : relancer le script ne crée pas de doublon.
   const [utilisateur] = await User.findOrCreate({
@@ -123,12 +154,15 @@ for (const { client, entreprise, services = [], horaires = [], ...compte } of co
     defaults: { ...compte, motDePasse: await bcrypt.hash(MOT_DE_PASSE, 10) },
   })
   if (client) {
-    await Client.findOrCreate({ where: { userId: utilisateur.id }, defaults: client })
+    const [fiche] = await Client.findOrCreate({ where: { userId: utilisateur.id }, defaults: client })
+    clients[compte.courriel] = fiche
   }
   if (entreprise) {
     const [fiche] = await Entreprise.findOrCreate({ where: { userId: utilisateur.id }, defaults: entreprise })
+    servicesCrees[compte.courriel] = {}
     for (const { categorie, ...service } of services) {
-      await Service.findOrCreate({ where: { entrepriseId: fiche.id, nom: service.nom }, defaults: { ...service, categorieId: categories[categorie] } })
+      const [cree] = await Service.findOrCreate({ where: { entrepriseId: fiche.id, nom: service.nom }, defaults: { ...service, categorieId: categories[categorie] } })
+      servicesCrees[compte.courriel][service.nom] = cree
     }
     for (const { jours, heureDebut, heureFin } of horaires) {
       for (const jourSemaine of jours) {
@@ -136,6 +170,19 @@ for (const { client, entreprise, services = [], horaires = [], ...compte } of co
       }
     }
   }
+}
+
+// Les dates dépendent du jour du lancement : les rendez-vous sont créés seulement si la table est vide,
+// sinon chaque relance en ajouterait de nouveaux.
+if ((await RendezVous.count()) === 0) {
+  await RendezVous.bulkCreate(
+    rendezVous.map(({ client, entreprise, service, jour, heure, statut }) => {
+      const choisi = servicesCrees[entreprise][service]
+      const debut = dateDemo(jour, heure)
+      // Comme POST /api/rendez-vous : fin = début + durée du service.
+      return { clientId: clients[client].id, serviceId: choisi.id, debut, fin: new Date(debut.getTime() + choisi.duree * 60000), statut }
+    }),
+  )
 }
 
 console.log('Données de démonstration prêtes.')
