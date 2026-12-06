@@ -6,9 +6,9 @@ export const useEntreprisesStore = defineStore('entreprises', () => {
   const fiche = ref(null)
   const liste = ref([])
 
-  // Paramètres vides retirés : l’API reçoit seulement les filtres choisis.
-  async function chercher({ q, categorieId, tri }) {
-    const params = Object.fromEntries(Object.entries({ q: q.trim(), categorieId, tri }).filter(([, valeur]) => valeur !== ''))
+  // Paramètres vides retirés : l’API reçoit seulement les filtres choisis. Le rayon n’existe que pour un client avec une adresse.
+  async function chercher({ q, categorieId, tri, rayonKm }) {
+    const params = Object.fromEntries(Object.entries({ q: q.trim(), categorieId, tri, rayonKm }).filter(([, valeur]) => valeur !== '' && valeur !== undefined))
     const { data } = await api.get('/entreprises', { params })
     liste.value = data
   }
