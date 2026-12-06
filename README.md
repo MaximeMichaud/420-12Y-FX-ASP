@@ -13,12 +13,20 @@ Application web de prise de rendez-vous pour des entreprises de différents sect
 - **Profil** : consultation et modification des renseignements, changement du mot de passe avec le mot de passe actuel et désactivation de son propre compte.
 - **Administration** : recherche des comptes, correction des renseignements, réinitialisation d’un mot de passe oublié, désactivation et réactivation d’un compte. Aucun compte n’est supprimé.
 
+## Fonctionnalités du sprint 2
+
+- **Profil client** : téléphone et adresse facultatifs. L’adresse est localisée par Nominatim (OpenStreetMap).
+- **Entreprise** : adresse localisée par Nominatim, logo et site web, publication, modification et retrait des services (prix, durée, délais de réservation et d’annulation), heures d’ouverture et périodes bloquées.
+- **Recherche** : liste publique des entreprises par nom, service et catégorie, avec tri par prix. Un client qui a une adresse règle un rayon en kilomètres autour de chez lui (recherche par zone carrée).
+- **Fiche et réservation** : fiche publique avec les heures d’ouverture et les services, créneaux libres mis à jour toutes les 15 secondes, réservation d’un créneau par un client.
+- **Administration** : création, renommage, désactivation et suppression des catégories.
+
 ## Structure et technologies
 
 | Dossier | Contenu | Technologies |
 | --- | --- | --- |
 | [Frontend/](Frontend/) | Interface et espaces client, entreprise et administration | Vue 3 avec l’API de composition, Pinia, Vue Router, Bootstrap 5 et Sass |
-| [Backend/](Backend/) | API REST, authentification JWT et accès à la base de données | Node.js, Express, Sequelize, MariaDB et bcrypt |
+| [Backend/](Backend/) | API REST, authentification JWT et accès à la base de données | Node.js, Express, Sequelize, MariaDB, bcrypt et multer |
 | [bd/](bd/) | Exportation de la base de données avec les données de démonstration | MariaDB |
 | [docs/](docs/) | Diagramme entité-association | Mermaid |
 
@@ -28,6 +36,7 @@ Le diagramme reprend le schéma de la base `gestion_rdv`. Ses versions [PNG](doc
 
 ```sh
 npx -p @mermaid-js/mermaid-cli mmdc -i docs/diagramme-ea.mmd -o docs/diagramme-ea.pdf
+npx -p @mermaid-js/mermaid-cli mmdc -i docs/diagramme-ea.mmd -o docs/diagramme-ea.png
 ```
 
 ```mermaid
@@ -170,6 +179,7 @@ Ouvrir ensuite `http://127.0.0.1:8080` et se connecter avec un des comptes de d�
 
 - Node.js **26.13.1 LTS** avec npm. Avec nvm, exécuter `nvm install` puis `nvm use` à la racine du dépôt pour charger la version indiquée dans `.nvmrc`.
 - Un serveur MariaDB local.
+- Un accès Internet : l’inscription et le changement d’adresse appellent Nominatim (OpenStreetMap).
 
 ### 1. Base de données
 
@@ -202,7 +212,7 @@ Dans `.env`, inscrire le mot de passe de la base dans `DB_PASSWORD` et une longu
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-L’API écoute sur `http://127.0.0.1:3000`. Au démarrage, elle crée les tables manquantes. Sans importer `bd/gestion-rdv.sql`, la commande `npm run seed` ajoute les comptes, les catégories, les services et les heures d’ouverture de démonstration. Elle peut être relancée sans créer de doublons.
+L’API écoute sur `http://127.0.0.1:3000`. Au démarrage, elle crée les tables manquantes. Sans importer `bd/gestion-rdv.sql`, la commande `npm run seed` ajoute les comptes, les catégories, les services, les heures d’ouverture et les rendez-vous de démonstration. Elle peut être relancée sans créer de doublons.
 
 ### 3. Interface Vue
 
@@ -231,6 +241,8 @@ Tous les comptes utilisent le mot de passe `Password123!`.
 | inactif@example.com | Client | Compte désactivé, la connexion est refusée (403) |
 
 Chaque entreprise offre trois services et a des heures d’ouverture chaque semaine. Les deux garages offrent un changement d’huile, à Québec et à Montréal, et le Garage Saint-Roch offre aussi une coupe homme, hors de son secteur habituel.
+
+Onze rendez-vous des deux clients, dans les trois entreprises, couvrent les quatre statuts : en attente, confirmé, annulé et terminé. Les dates sont calculées à partir du jour où `npm run seed` est lancé : les rendez-vous terminés sont passés, et ceux en attente ou confirmés sont à venir.
 
 ## Exportation de la base
 
