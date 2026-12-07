@@ -203,7 +203,7 @@ async function supprimer() {
       :en-cours="suppressionEnCours"
       @confirmer="supprimer"
     >
-      <p v-if="cible" class="mb-0">La catégorie « {{ cible.nom }} » sera supprimée définitivement.</p>
+      <p class="mb-0">La catégorie « {{ cible.nom }} » sera supprimée définitivement.</p>
       <div v-if="erreurSuppression" class="alert alert-danger mt-3 mb-0" role="alert">{{ erreurSuppression }}</div>
     </ModaleConfirmation>
   </main>

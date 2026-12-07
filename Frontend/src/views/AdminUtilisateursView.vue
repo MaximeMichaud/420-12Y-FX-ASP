@@ -137,7 +137,7 @@ onMounted(rechercher)
       :en-cours="statutEnCours"
       @confirmer="changerStatut"
     >
-      <p v-if="cible" class="mb-0">
+      <p class="mb-0">
         <template v-if="cible.actif">
           {{ nom(cible) }} ne pourra plus se connecter. Son compte et ses données sont conservés.
         </template>

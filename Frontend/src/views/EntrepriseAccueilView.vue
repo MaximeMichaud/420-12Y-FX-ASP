@@ -132,7 +132,7 @@ async function retirer() {
       :en-cours="retraitEnCours"
       @confirmer="retirer"
     >
-      <p v-if="cible">« {{ cible.nom }} » ne sera plus offert aux clients. Les rendez-vous déjà pris sont gardés.</p>
+      <p>« {{ cible.nom }} » ne sera plus offert aux clients. Les rendez-vous déjà pris sont gardés.</p>
       <p class="mb-0">Seul l’administrateur peut remettre en ligne un service retiré.</p>
       <div v-if="erreurRetrait" class="alert alert-danger mt-3 mb-0" role="alert">{{ erreurRetrait }}</div>
     </ModaleConfirmation>

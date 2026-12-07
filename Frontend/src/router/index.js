@@ -129,7 +129,7 @@ router.beforeEach(async (to) => {
 })
 
 router.afterEach((to) => {
-  document.title = to.meta.titre ? `${to.meta.titre} · Gestion de rendez-vous` : 'Gestion de rendez-vous'
+  document.title = `${to.meta.titre} · Gestion de rendez-vous`
 })
 
 export default router
