@@ -1,8 +1,8 @@
 import app from './app.js'
 import { sequelize } from './models/index.js'
 
-// Les heures d’ouverture sont celles du Québec. Le conteneur Docker est en UTC : on fixe le fuseau
-// pour que new Date(année, mois, jour, heure) donne l’heure de Québec.
+// Les heures d’ouverture sont celles du Québec et le conteneur Docker est en UTC : on fixe le fuseau pour que
+// new Date(année, mois, jour, heure) et getDay() suivent l’heure du Québec. La base garde les dates en UTC.
 process.env.TZ = 'America/Toronto'
 
 // Docker Compose met HOST=0.0.0.0 pour que le conteneur web puisse joindre l’API.

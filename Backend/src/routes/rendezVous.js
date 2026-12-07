@@ -38,7 +38,7 @@ router.post('/', authentifier, autoriser('client'), async (req, res) => {
 
   const client = await clientConnecte(req)
   const rendezVous = await sequelize.transaction(async (transaction) => {
-    // Verrou sur l’entreprise : deux réservations simultanées chez elle passent l’une après l’autre.
+    // Verrou sur l’entreprise, commune à tous ses services : deux réservations simultanées chez elle passent l’une après l’autre.
     // Si leurs heures se chevauchent, la deuxième voit le rendez-vous de la première et reçoit 409.
     await Entreprise.findByPk(service.entrepriseId, { lock: transaction.LOCK.UPDATE, transaction })
     const occupees = await periodesOccupees(service.entrepriseId, date, fin, transaction)
