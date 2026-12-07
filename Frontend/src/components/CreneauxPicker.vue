@@ -10,7 +10,7 @@ const creneaux = useCreneauxStore()
 const chargement = ref(true)
 const message = ref('')
 
-// Sept jours à la fois, à partir d’aujourd’hui.
+// Sept jours à la fois, à partir d’aujourd’hui. plusJours avance dans le calendrier et non de 24 h : un jour peut durer 23 ou 25 h.
 const aujourdhui = new Date()
 aujourdhui.setHours(0, 0, 0, 0)
 const debut = ref(aujourdhui)
@@ -45,7 +45,7 @@ function deplacer(jours) {
 }
 
 onMounted(charger)
-watch(() => props.service.id, charger)
+watch(() => props.service.id, charger) // Changer de service garde ce composant : onMounted ne se relance pas.
 // Le sondage vit dans le store : on l’arrête quand ce choix disparaît (page quittée ou confirmation ouverte).
 onUnmounted(creneaux.arreter)
 </script>

@@ -53,6 +53,7 @@ onMounted(async () => {
     <!-- La catégorie et le tri relancent la recherche dès qu’ils changent ; le texte, avec le bouton ou Entrée. -->
     <form class="row g-2 align-items-end mb-4" role="search" novalidate @submit.prevent="chercher">
       <SearchBar v-model="filtres.q" class="col-md-5" />
+      <!-- CategoryFilter ne déclare pas d’événement change : Vue met @change sur sa div, où remonte le change du select. -->
       <CategoryFilter v-model="filtres.categorieId" :categories="services.categories" class="col-sm-6 col-md-3" @change="chercher" />
       <div class="col-sm-6 col-md-2">
         <label for="tri" class="form-label">Trier</label>

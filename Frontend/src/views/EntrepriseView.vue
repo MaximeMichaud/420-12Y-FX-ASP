@@ -27,7 +27,7 @@ const avis = ref('')
 const serviceChoisi = computed(() => entreprises.fiche?.services.find((service) => service.id === Number(route.query.service)))
 
 async function defiler(id) {
-  await nextTick()
+  await nextTick() // Attend que Vue affiche la section : avant, getElementById ne la trouve pas encore.
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 }
 
