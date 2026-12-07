@@ -33,7 +33,6 @@ async function enregistrer(donnees) {
   succes.value = ''
   try {
     await profil.enregistrer(donnees)
-    erreursServeur.value = {}
     succes.value = 'Vos renseignements sont enregistrés.'
   } catch (erreur) {
     const resultat = lireErreur(erreur)
@@ -53,7 +52,7 @@ async function desactiver() {
   desactivationEnCours.value = true
   try {
     await auth.desactiverCompte()
-    await modale.value.fermer()
+    modale.value.fermer()
     await router.push({ name: 'connexion', query: { message: 'compte-desactive' } })
   } catch (erreur) {
     erreurDesactivation.value = lireErreur(erreur).message

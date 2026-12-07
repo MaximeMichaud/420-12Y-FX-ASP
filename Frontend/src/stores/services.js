@@ -18,13 +18,11 @@ export const useServicesStore = defineStore('services', () => {
   }
 
   async function publier(donnees) {
-    const { data } = await api.post('/services', donnees)
-    return data
+    await api.post('/services', donnees)
   }
 
   async function modifier(id, donnees) {
-    const { data } = await api.patch(`/services/${id}`, donnees)
-    return data
+    await api.patch(`/services/${id}`, donnees)
   }
 
   return { categories, mesServices, chargerCategories, chargerMesServices, publier, modifier }

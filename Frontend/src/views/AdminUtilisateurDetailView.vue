@@ -30,7 +30,6 @@ async function enregistrer(donnees) {
   profil.value.enCours = true
   try {
     compte.value = await admin.enregistrer(route.params.id, donnees)
-    profil.value.erreurs = {}
     profil.value.succes = 'Les renseignements du compte sont enregistrés.'
   } catch (erreur) {
     const resultat = lireErreur(erreur)
