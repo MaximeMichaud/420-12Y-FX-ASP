@@ -21,9 +21,9 @@ router.post('/', authentifier, autoriser('client'), async (req, res) => {
     serviceId: estVide(serviceId) ? OBLIGATOIRE : Number.isInteger(serviceId) ? null : 'Un seul service par rendez-vous.',
     debut: estVide(debut) ? OBLIGATOIRE : date && !Number.isNaN(date.getTime()) ? null : 'Date invalide.',
   })
-
+  // L’écran n’offre que des créneaux valides, mais n’importe qui peut appeler l’API directement : le serveur revérifie tout.
   const service = await serviceOffert(serviceId)
-  // Le client choisit le début ; le serveur calcule la fin avec la durée du service.
+  // Le client choisit le début ; le serveur calcule la fin avec la durée du service, sans se fier au navigateur.
   const fin = new Date(date.getTime() + service.duree * MINUTE)
   const plages = await Disponibilite.findAll({ where: { entrepriseId: service.entrepriseId, jourSemaine: date.getDay() } })
   let erreur = null
@@ -38,8 +38,8 @@ router.post('/', authentifier, autoriser('client'), async (req, res) => {
 
   const client = await clientConnecte(req)
   const rendezVous = await sequelize.transaction(async (transaction) => {
-    // Verrou sur l’entreprise : une deuxième réservation au même moment attend la fin de la première,
-    // puis voit son rendez-vous et reçoit 409. L’entreprise n’a jamais deux rendez-vous en même temps.
+    // Verrou sur l’entreprise : deux réservations simultanées chez elle passent l’une après l’autre.
+    // Si leurs heures se chevauchent, la deuxième voit le rendez-vous de la première et reçoit 409.
     await Entreprise.findByPk(service.entrepriseId, { lock: transaction.LOCK.UPDATE, transaction })
     const occupees = await periodesOccupees(service.entrepriseId, date, fin, transaction)
     if (occupees.length > 0) throw new HttpError(409, 'Ce créneau n’est plus libre. Choisissez-en un autre.')
