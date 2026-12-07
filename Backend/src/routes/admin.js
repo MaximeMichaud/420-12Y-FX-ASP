@@ -121,7 +121,7 @@ router.patch('/categories/:id', async (req, res) => {
 
 router.delete('/categories/:id', async (req, res) => {
   const categorie = await trouverCategorie(req.params.id)
-  // Supprimer la catégorie laisserait ses services sans catégorie : l’admin peut la désactiver à la place.
+  // La base refuse de supprimer une catégorie qui a des services (clé étrangère RESTRICT) : on répond 409, l’admin peut la désactiver.
   if ((await Service.count({ where: { categorieId: categorie.id } })) > 0) {
     throw new HttpError(409, 'Cette catégorie a des services. Désactivez-la plutôt.')
   }

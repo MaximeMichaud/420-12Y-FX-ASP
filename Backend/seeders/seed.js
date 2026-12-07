@@ -94,7 +94,7 @@ const comptes = [
       latitude: 45.521656,
       longitude: -73.578559,
     },
-    // Changement d’huile aussi offert à Québec : il sert à démontrer le tri par prix et par distance.
+    // Changement d’huile aussi offert à Québec : il sert à démontrer le tri par prix et le filtre par distance.
     services: [
       { nom: 'Changement d’huile', categorie: 'Mécanique', prix: 59.95 },
       { nom: 'Permutation des pneus', categorie: 'Pneus', prix: 39.99, duree: 30 },
