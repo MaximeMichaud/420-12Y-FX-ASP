@@ -242,7 +242,7 @@ Tous les comptes utilisent le mot de passe `Password123!`.
 
 Chaque entreprise offre trois services et a des heures d’ouverture chaque semaine. Les deux garages offrent un changement d’huile, à Québec et à Montréal, et le Garage Saint-Roch offre aussi une coupe homme, hors de son secteur habituel.
 
-Onze rendez-vous des deux clients, dans les trois entreprises, couvrent les quatre statuts : en attente, confirmé, annulé et terminé. Les dates sont calculées à partir du jour où `npm run seed` est lancé : les rendez-vous terminés sont passés, et ceux en attente ou confirmés sont à venir.
+Onze rendez-vous des deux clients, dans les trois entreprises, couvrent les quatre statuts : en attente, confirmé, annulé et terminé. Les dates sont calculées à partir du jour où `npm run seed` est lancé : les rendez-vous terminés sont passés, et ceux en attente ou confirmés sont à venir. Dans l’exportation `bd/gestion-rdv.sql`, ces dates sont fixes (du 24 novembre au 17 décembre 2026) ; pour des dates à jour, créer une base vide et lancer `npm run seed`.
 
 ## Exportation de la base
 
