@@ -147,7 +147,7 @@ for (const nom of CATEGORIES) {
 // Fiches retrouvées par courriel, puis services par nom : les rendez-vous en ont besoin.
 const clients = {}
 const servicesCrees = {}
-for (const { client, entreprise, services = [], horaires = [], ...compte } of comptes) {
+for (const { client, entreprise, services, horaires, ...compte } of comptes) {
   // findOrCreate : relancer le script ne crée pas de doublon.
   const [utilisateur] = await User.findOrCreate({
     where: { courriel: compte.courriel },
