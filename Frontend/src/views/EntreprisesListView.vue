@@ -87,7 +87,7 @@ onMounted(async () => {
             </div>
             <p v-if="!entreprise.services.length" class="small text-body-secondary mb-0">Aucun service offert pour l’instant.</p>
             <template v-else>
-              <!-- Seulement les services qui correspondent à la recherche et à la catégorie. -->
+              <!-- Les services de la catégorie choisie : tous si le nom de l’entreprise correspond, sinon ceux dont le nom correspond. -->
               <ul class="small mb-2 ps-3">
                 <li v-for="service in entreprise.services" :key="service.id">{{ service.nom }} · {{ formaterPrix(service.prix) }}</li>
               </ul>

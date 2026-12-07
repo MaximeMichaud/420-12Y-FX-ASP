@@ -21,7 +21,7 @@ async function confirmer() {
   try {
     emit('reserve', await rendezVous.reserver(props.service.id, props.creneau.debut))
   } catch (erreur) {
-    // 409 : un autre client vient de prendre ce créneau ; 422 : il n’est plus réservable (délai dépassé).
+    // 409 : créneau pris par un autre client ou bloqué par l’entreprise ; 422 : la raison est dans erreurs.debut, par exemple le délai.
     const resultat = lireErreur(erreur)
     message.value = resultat.erreurs.debut ?? resultat.message
   } finally {

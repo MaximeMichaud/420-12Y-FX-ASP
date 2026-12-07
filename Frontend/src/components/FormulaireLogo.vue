@@ -38,7 +38,7 @@ async function executer(action, message) {
   } catch (e) {
     erreur.value = lireErreur(e).message
   } finally {
-    // Après un refus, l’aperçu disparaît : l’ancien logo, toujours en place, est affiché.
+    // Succès ou refus, l’aperçu disparaît : le logo affiché redevient celui enregistré, le nouveau ou l’ancien.
     viderChoix()
     enCours.value = false
   }

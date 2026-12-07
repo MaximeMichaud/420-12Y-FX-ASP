@@ -46,7 +46,7 @@ function deplacer(jours) {
 
 onMounted(charger)
 watch(() => props.service.id, charger)
-// Quitter la page arrête le sondage.
+// Le sondage vit dans le store : on l’arrête quand ce choix disparaît (page quittée ou confirmation ouverte).
 onUnmounted(creneaux.arreter)
 </script>
 
