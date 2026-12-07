@@ -62,7 +62,7 @@ router.get('/', lireSession, async (req, res) => {
   const resultats = []
   for (const entreprise of entreprises) {
     const nomTrouve = normaliser(entreprise.nom).includes(recherche)
-    // Si le nom de l’entreprise correspond, tous ses services comptent ; sinon, seulement ceux dont le nom correspond.
+    // Toujours dans la catégorie choisie ; si le nom de l’entreprise correspond, tous ses services, sinon ceux dont le nom correspond.
     const services = entreprise.services.filter(
       (service) =>
         (estVide(categorieId) || service.categorie.id === Number(categorieId)) &&
