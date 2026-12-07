@@ -11,7 +11,8 @@ const router = Router()
 const RAYON_PAR_DEFAUT_KM = 25
 
 // La liste reste publique : le jeton, s’il est envoyé, sert seulement à trouver l’adresse du client.
-const lireSession = (req, res, next) => (req.get('Authorization') ? authentifier(req, res, next) : next())
+// Un jeton invalide ou expiré est ignoré : la personne voit la liste comme un visiteur.
+const lireSession = (req, res, next) => (req.get('Authorization') ? authentifier(req, res, next).catch(() => next()) : next())
 
 // Recherche sans majuscules, sans accents et avec l’apostrophe droite : « changement d'huile » trouve « Changement d’huile ».
 const normaliser = (texte) => texte.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/’/g, "'").toLowerCase()
