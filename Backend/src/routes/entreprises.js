@@ -49,7 +49,7 @@ router.get('/', lireSession, async (req, res) => {
       {
         model: Service,
         as: 'services',
-        required: false,
+        required: false, // Garde l’entreprise sans service actif : à cause du where, la jointure serait sinon obligatoire.
         where: { actif: true },
         attributes: ['id', 'nom', 'prix'],
         include: { model: Categorie, as: 'categorie', attributes: ['id', 'nom'], where: { actif: true } },

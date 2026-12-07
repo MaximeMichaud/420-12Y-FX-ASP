@@ -71,8 +71,8 @@ router.get('/miens', authentifier, autoriser('entreprise'), async (req, res) => 
   res.json(services)
 })
 
-// « 2026-12-08 » devient le 8 décembre à minuit, heure du Québec.
-// null si le texte n’a pas le format AAAA-MM-JJ.
+// « 2026-12-08 » devient le 8 décembre à minuit, heure du Québec ; null si le format n’est pas AAAA-MM-JJ.
+// Pas new Date('2026-12-08') : une date seule est lue en UTC, ce qui donne le 7 décembre à 19 h au Québec.
 function lireJour(valeur) {
   if (typeof valeur !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valeur)) return null
   const [annee, mois, jour] = valeur.split('-').map(Number)

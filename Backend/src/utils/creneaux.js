@@ -15,7 +15,7 @@ export async function serviceOffert(id) {
         model: Entreprise,
         as: 'entreprise',
         attributes: [],
-        required: true,
+        required: true, // Sans lui, Sequelize ferait une jointure facultative et trouverait le service d’une entreprise au compte inactif.
         include: { model: User, as: 'utilisateur', attributes: [], where: { actif: true } },
       },
     ],
@@ -59,7 +59,7 @@ export async function creneauxLibres(service, du, au) {
   const limite = Date.now() + service.delaiReservation * MINUTE
   const duree = service.duree * MINUTE
   const creneaux = []
-  for (const jour = new Date(du); jour < finFenetre; jour.setDate(jour.getDate() + 1)) {
+  for (const jour = new Date(du); jour < finFenetre; jour.setDate(jour.getDate() + 1)) { // setDate et non + 24 h : le jour où l’heure recule dure 25 h.
     for (const plage of plages.filter((p) => p.jourSemaine === jour.getDay())) {
       const fermeture = aHeure(jour, plage.heureFin)
       // Un début à chaque quart d’heure, tant que le service finit au plus tard à la fermeture.
