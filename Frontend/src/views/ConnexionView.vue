@@ -24,10 +24,7 @@ const enCours = ref(false)
 const information = computed(() => INFORMATIONS[route.query.message] ?? '')
 
 function destination() {
-  const redirection = route.query.redirection
-  return typeof redirection === 'string' && redirection.startsWith('/') && !redirection.startsWith('//')
-    ? redirection
-    : auth.accueil
+  return route.query.redirection || auth.accueil
 }
 
 async function connecter() {
