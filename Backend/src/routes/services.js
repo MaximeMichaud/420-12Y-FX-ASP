@@ -71,12 +71,12 @@ router.get('/miens', authentifier, autoriser('entreprise'), async (req, res) => 
   res.json(services)
 })
 
-// « 2026-12-08 » devient le 8 décembre à minuit, heure du Québec ; null si la date n’existe pas (2026-02-30).
+// « 2026-12-08 » devient le 8 décembre à minuit, heure du Québec.
+// null si le texte n’a pas le format AAAA-MM-JJ.
 function lireJour(valeur) {
   if (typeof valeur !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valeur)) return null
   const [annee, mois, jour] = valeur.split('-').map(Number)
-  const date = new Date(annee, mois - 1, jour)
-  return date.getFullYear() === annee && date.getMonth() === mois - 1 && date.getDate() === jour ? date : null
+  return new Date(annee, mois - 1, jour)
 }
 
 // Public : les créneaux libres d’un service, du jour du au jour au compris, 30 jours au plus.
