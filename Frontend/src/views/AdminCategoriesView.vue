@@ -94,6 +94,7 @@ function demanderSuppression(categorie) {
   modale.value.ouvrir()
 }
 
+// Une catégorie qui a des services n’est pas supprimée : l’API répond 409 et la modale reste ouverte avec le message.
 async function supprimer() {
   suppressionEnCours.value = true
   try {

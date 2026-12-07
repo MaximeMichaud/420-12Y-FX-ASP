@@ -12,7 +12,7 @@ const erreur = ref('')
 const succes = ref('')
 const enCours = ref(false)
 
-// L’image choisie est affichée tout de suite, avant d’être envoyée.
+// L’image choisie s’affiche avant l’envoi grâce à une adresse locale (createObjectURL) ; revokeObjectURL libère la précédente.
 function choisir() {
   URL.revokeObjectURL(apercu.value)
   fichier.value = champ.value.files[0] ?? null
