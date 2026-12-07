@@ -10,8 +10,8 @@ export const useCreneauxStore = defineStore('creneaux', () => {
     const { data } = await api.get(`/services/${serviceId}/creneaux`, { params: { du, au } })
     creneaux.value = data
   }
-
   // Sondage : la liste se recharge seule toutes les 15 s, sans recharger la page.
+  // On arrête d’abord l’ancien sondage : sinon, changer de semaine lancerait une deuxième minuterie.
   // Une erreur pendant le sondage garde la dernière liste ; l’essai suivant a lieu 15 s plus tard.
   function suivre(serviceId, du, au) {
     arreter()
