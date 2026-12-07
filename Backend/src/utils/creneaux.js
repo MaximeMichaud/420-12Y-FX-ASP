@@ -29,8 +29,8 @@ export function aHeure(jour, heure) {
   const [heures, minutes] = heure.split(':')
   return new Date(jour.getFullYear(), jour.getMonth(), jour.getDate(), heures, minutes).getTime()
 }
-
 // Ce qui occupe l’entreprise : ses blocages et ses rendez-vous non annulés, tous services confondus.
+// Deux périodes se chevauchent si chacune commence avant la fin de l’autre : 9 h à 10 h et 10 h à 11 h ne se chevauchent pas.
 export async function periodesOccupees(entrepriseId, debut, fin, transaction) {
   const pendant = { debut: { [Op.lt]: fin }, fin: { [Op.gt]: debut } }
   const [blocages, rendezVous] = await Promise.all([
@@ -43,7 +43,7 @@ export async function periodesOccupees(entrepriseId, debut, fin, transaction) {
   ])
   return [...blocages, ...rendezVous]
 }
-
+// Même règle, mais en mémoire : on teste chaque créneau sans refaire de requête.
 const chevauche = (periodes, debut, fin) => periodes.some((p) => debut < p.fin.getTime() && fin > p.debut.getTime())
 
 // Les créneaux ne sont jamais enregistrés : ils sont recalculés à chaque requête à partir de l’horaire.
@@ -62,7 +62,7 @@ export async function creneauxLibres(service, du, au) {
   for (const jour = new Date(du); jour < finFenetre; jour.setDate(jour.getDate() + 1)) {
     for (const plage of plages.filter((p) => p.jourSemaine === jour.getDay())) {
       const fermeture = aHeure(jour, plage.heureFin)
-      // Un début à chaque quart d’heure, tant que le service finit avant la fermeture.
+      // Un début à chaque quart d’heure, tant que le service finit au plus tard à la fermeture.
       for (let debut = aHeure(jour, plage.heureDebut); debut + duree <= fermeture; debut += QUART_HEURE) {
         if (debut >= limite && !chevauche(occupees, debut, debut + duree)) {
           creneaux.push({ debut: new Date(debut), fin: new Date(debut + duree) })
