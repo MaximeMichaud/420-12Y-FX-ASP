@@ -1,7 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import api from '@/services/api'
-import { useAuthStore } from './auth'
 
 export const useAdminStore = defineStore('admin', () => {
   const utilisateurs = ref([])
@@ -23,9 +22,6 @@ export const useAdminStore = defineStore('admin', () => {
 
   async function enregistrer(id, donnees) {
     const { data } = await api.put(`/admin/utilisateurs/${id}`, donnees)
-    // Un admin qui corrige son propre compte voit le changement tout de suite dans la barre de navigation.
-    const auth = useAuthStore()
-    if (data.utilisateur.id === auth.utilisateur?.id) auth.utilisateur = data.utilisateur
     return data
   }
 
