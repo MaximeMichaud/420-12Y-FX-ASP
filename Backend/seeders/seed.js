@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt'
 import { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, RendezVous } from '../src/models/index.js'
+import autresEntreprises from './entreprises.js'
 
 // Comme dans server.js : les heures des rendez-vous sont celles du Québec, même dans Docker (UTC).
 process.env.TZ = 'America/Toronto'
@@ -108,6 +109,8 @@ const comptes = [
   // Le rôle admin est donné directement par ce script, jamais par l’API.
   { courriel: 'admin@example.com', role: 'admin' },
   { courriel: 'inactif@example.com', role: 'client', actif: false, client: { prenom: 'Inès', nom: 'Dufour' } },
+  // Ajoutées à la fin : les comptes ci-dessus gardent leurs identifiants.
+  ...autresEntreprises,
 ]
 
 // Jour : nombre de jours à partir d’aujourd’hui (négatif = passé). Les quatre statuts sont représentés.
@@ -125,7 +128,7 @@ const rendezVous = [
   { client: 'b@example.com', entreprise: 'ent3@example.com', service: 'Changement d’huile', jour: 11, heure: '08:00', statut: 'en_attente' },
 ]
 
-// Avance au besoin jusqu’à un mardi, mercredi, jeudi ou vendredi : les trois entreprises sont alors ouvertes.
+// Avance au besoin jusqu’à un mardi, mercredi, jeudi ou vendredi : les trois entreprises de ces rendez-vous sont alors ouvertes.
 function dateDemo(jour, heure) {
   const date = new Date()
   date.setDate(date.getDate() + jour)
