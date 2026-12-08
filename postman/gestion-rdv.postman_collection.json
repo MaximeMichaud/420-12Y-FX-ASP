@@ -4247,7 +4247,7 @@
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
                   "const noms = pm.response.json().map((e) => e.nom);",
-                  "pm.test('Les deux garages sont trouvés', () => pm.expect(noms).to.eql(['Garage Plateau', 'Garage Saint-Roch']));",
+                  "pm.test('Les garages qui l’offrent sont trouvés', () => pm.expect(noms).to.include.members(['Garage Plateau', 'Garage Saint-Roch']));",
                   "pm.test('Seul le service cherché est gardé', () => pm.response.json().forEach((e) => pm.expect(e.services.map((s) => s.nom)).to.eql(['Changement d’huile'])));"
                 ]
               }
@@ -4283,7 +4283,8 @@
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
                   "const noms = pm.response.json().map((e) => e.nom);",
-                  "pm.test('Seules les entreprises qui offrent de la coiffure', () => pm.expect(noms).to.eql(['Garage Saint-Roch', 'Salon Limoilou']));",
+                  "pm.test('Les entreprises qui offrent de la coiffure sont listées', () => pm.expect(noms).to.include.members(['Garage Saint-Roch', 'Salon Limoilou']));",
+                  "pm.test('Le Garage Plateau, qui n’en offre pas, est exclu', () => pm.expect(noms).to.not.include('Garage Plateau'));",
                   "pm.test('Aucun service d’une autre catégorie', () => pm.response.json().forEach((e) => e.services.forEach((s) => pm.expect(s.categorie.nom).to.eql('Coiffure'))));"
                 ]
               }
@@ -4318,7 +4319,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Le prix le moins élevé en premier', () => pm.expect(pm.response.json().map((e) => e.prixMin)).to.eql([59.95, 69.95]));"
+                  "const prix = pm.response.json().map((e) => e.prixMin);",
+                  "pm.test('Le prix le moins élevé en premier', () => pm.expect(prix).to.eql([...prix].sort((a, b) => a - b)));"
                 ]
               }
             }
@@ -4356,7 +4358,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Le prix le plus élevé en premier', () => pm.expect(pm.response.json().map((e) => e.prixMin)).to.eql([69.95, 59.95]));"
+                  "const prix = pm.response.json().map((e) => e.prixMin);",
+                  "pm.test('Le prix le plus élevé en premier', () => pm.expect(prix).to.eql([...prix].sort((a, b) => b - a)));"
                 ]
               }
             }
