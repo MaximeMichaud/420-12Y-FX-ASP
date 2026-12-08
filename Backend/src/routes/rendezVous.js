@@ -1,9 +1,11 @@
 import { Router } from 'express'
-import { sequelize, Disponibilite, Entreprise, RendezVous } from '../models/index.js'
+import { Op } from 'sequelize'
+import { sequelize, Disponibilite, Entreprise, RendezVous, Service } from '../models/index.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { clientConnecte } from '../utils/comptes.js'
 import { MINUTE, aHeure, periodesOccupees, serviceOffert } from '../utils/creneaux.js'
 import HttpError from '../utils/HttpError.js'
+import { terminerEchus } from '../utils/statuts.js'
 import { estVide, rejeterInvalides } from '../utils/validation.js'
 
 const router = Router()
@@ -46,6 +48,30 @@ router.post('/', authentifier, autoriser('client'), async (req, res) => {
     return RendezVous.create({ clientId: client.id, serviceId: service.id, debut: date, fin }, { transaction })
   })
   res.status(201).json(rendezVous)
+})
+
+// Ce que le client voit de chaque rendez-vous : le service, et l’entreprise avec son adresse.
+const SERVICE_ET_ENTREPRISE = {
+  model: Service,
+  as: 'service',
+  attributes: ['id', 'nom', 'prix', 'duree', 'delaiAnnulation'],
+  include: { model: Entreprise, as: 'entreprise', attributes: ['id', 'nom', 'adresse'] },
+}
+
+// Le client vient du jeton : il ne voit que ses propres rendez-vous.
+// À venir : la fin n’est pas passée, les plus proches d’abord. Passés : les plus récents d’abord.
+router.get('/miens', authentifier, autoriser('client'), async (req, res) => {
+  const { periode } = req.query
+  rejeterInvalides({ periode: ['avenir', 'passe'].includes(periode) ? null : 'Valeur attendue : avenir ou passe.' })
+  await terminerEchus()
+  const client = await clientConnecte(req)
+  const maintenant = new Date()
+  const rendezVous = await RendezVous.findAll({
+    where: { clientId: client.id, fin: periode === 'avenir' ? { [Op.gte]: maintenant } : { [Op.lt]: maintenant } },
+    include: SERVICE_ET_ENTREPRISE,
+    order: [['debut', periode === 'avenir' ? 'ASC' : 'DESC']],
+  })
+  res.json(rendezVous)
 })
 
 export default router
