@@ -237,12 +237,15 @@ Tous les comptes utilisent le mot de passe `Password123!`.
 | ent1@example.com | Entreprise | Garage Saint-Roch, Québec |
 | ent2@example.com | Entreprise | Salon Limoilou, Québec |
 | ent3@example.com | Entreprise | Garage Plateau, Montréal |
+| ent4@example.com à ent30@example.com | Entreprise | 27 autres entreprises, décrites dans `Backend/seeders/entreprises.js` |
 | admin@example.com | Administrateur | Rôle attribué directement dans la base de données |
 | inactif@example.com | Client | Compte désactivé, la connexion est refusée (403) |
 
-Chaque entreprise offre trois services et a des heures d’ouverture chaque semaine. Les deux garages offrent un changement d’huile, à Québec et à Montréal, et le Garage Saint-Roch offre aussi une coupe homme, hors de son secteur habituel.
+Chaque entreprise offre deux ou trois services et a des heures d’ouverture chaque semaine. Douze entreprises offrent un changement d’huile, de Québec à Montréal, et le Garage Saint-Roch offre aussi une coupe homme, hors de son secteur habituel.
 
-Onze rendez-vous des deux clients, dans les trois entreprises, couvrent les quatre statuts : en attente, confirmé, annulé et terminé. Les dates sont calculées à partir du jour où `npm run seed` est lancé : les rendez-vous terminés sont passés, et ceux en attente ou confirmés sont à venir. Dans l’exportation `bd/gestion-rdv.sql`, ces dates sont fixes (du 24 novembre au 17 décembre 2026) ; pour des dates à jour, créer une base vide et lancer `npm run seed`.
+Il y a 30 entreprises pour présenter la recherche et le rayon avec une liste réaliste. Vingt sont à moins de 25 km de Québec. Les dix autres sont de plus en plus loin : Saint-Georges, Victoriaville, Trois-Rivières, Drummondville, Sherbrooke, Rivière-du-Loup, Montréal, Longueuil et Laval.
+
+Onze rendez-vous des deux clients, dans les trois premières entreprises, couvrent les quatre statuts : en attente, confirmé, annulé et terminé. Les dates sont calculées à partir du jour où `npm run seed` est lancé : les rendez-vous terminés sont passés, et ceux en attente ou confirmés sont à venir. Dans l’exportation `bd/gestion-rdv.sql`, ces dates sont fixes (du 24 novembre au 17 décembre 2026) ; pour des dates à jour, créer une base vide et lancer `npm run seed`.
 
 ## Exportation de la base
 
