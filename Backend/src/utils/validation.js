@@ -64,3 +64,11 @@ export function lireIdentifiant(valeur, message = 'Utilisateur introuvable.') {
   if (!/^\d{1,10}$/.test(valeur)) throw new HttpError(404, message)
   return Number(valeur)
 }
+
+// « 2026-12-08 » devient le 8 décembre à minuit, heure du Québec ; null si le format n’est pas AAAA-MM-JJ.
+// Pas new Date('2026-12-08') : une date seule est lue en UTC, ce qui donne le 7 décembre à 19 h au Québec.
+export function lireJour(valeur) {
+  if (typeof valeur !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valeur)) return null
+  const [annee, mois, jour] = valeur.split('-').map(Number)
+  return new Date(annee, mois - 1, jour)
+}
