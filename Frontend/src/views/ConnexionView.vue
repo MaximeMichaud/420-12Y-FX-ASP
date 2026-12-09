@@ -9,7 +9,7 @@ import { OBLIGATOIRE, estVide, courrielValide } from '@/utils/validation'
 const INFORMATIONS = {
   inscription: 'Votre compte est créé. Connectez-vous pour continuer.',
   'session-expiree': 'Votre session a pris fin. Veuillez vous reconnecter.',
-  'compte-desactive': 'Votre compte est désactivé. Seul un administrateur peut le réactiver.',
+  'compte-desactive': 'Votre compte est désactivé. Pour le réactiver, connectez-vous avec votre courriel et votre mot de passe.',
   reserver: 'Connectez-vous avec votre compte client pour réserver ce créneau.',
 }
 
@@ -21,6 +21,7 @@ const champs = reactive({ courriel: '', motDePasse: '' })
 const erreurs = ref({})
 const message = ref('')
 const enCours = ref(false)
+const reactivable = ref(false)
 const information = computed(() => INFORMATIONS[route.query.message] ?? '')
 
 function destination() {
@@ -34,6 +35,7 @@ async function connecter() {
   if (estVide(champs.motDePasse)) e.motDePasse = OBLIGATOIRE
   erreurs.value = e
   message.value = ''
+  reactivable.value = false
   if (Object.keys(e).length) return
 
   enCours.value = true
@@ -44,6 +46,22 @@ async function connecter() {
     const resultat = lireErreur(erreur)
     message.value = resultat.message
     erreurs.value = resultat.erreurs
+    // Le 403 d’un compte désactivé par son propriétaire porte reactivable: true ; désactivé par un administrateur, false.
+    reactivable.value = erreur.response?.data?.reactivable === true
+  } finally {
+    enCours.value = false
+  }
+}
+
+// Le courriel et le mot de passe déjà saisis servent à la réactivation ; ensuite, comme après une connexion.
+async function reactiver() {
+  message.value = ''
+  enCours.value = true
+  try {
+    await auth.reactiver(champs.courriel, champs.motDePasse)
+    await router.push(destination())
+  } catch (erreur) {
+    message.value = lireErreur(erreur).message
   } finally {
     enCours.value = false
   }
@@ -56,6 +74,9 @@ async function connecter() {
       <h1 class="h3 mb-4">Connexion</h1>
       <div v-if="information" class="alert alert-info" role="status">{{ information }}</div>
       <div v-if="message" class="alert alert-danger" role="alert">{{ message }}</div>
+      <button v-if="reactivable" type="button" class="btn btn-outline-primary w-100 mb-3" :disabled="enCours" @click="reactiver">
+        Réactiver mon compte
+      </button>
       <form novalidate @submit.prevent="connecter">
         <ChampFormulaire id="courriel" v-model="champs.courriel" label="Courriel" type="email" autocomplete="email" requis :erreur="erreurs.courriel" />
         <ChampFormulaire

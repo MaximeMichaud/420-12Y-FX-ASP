@@ -31,6 +31,12 @@ export const useAuthStore = defineStore('auth', () => {
     ouvrirSession(data.token, data.utilisateur)
   }
 
+  // Pour le compte que son propriétaire a désactivé lui-même : l’API le réactive et répond comme la connexion.
+  async function reactiver(courriel, motDePasse) {
+    const { data } = await api.post('/auth/reactivation', { courriel, motDePasse })
+    ouvrirSession(data.token, data.utilisateur)
+  }
+
   // Recharge le compte du jeton conservé quand la page s’ouvre ou est rechargée.
   async function restaurerSession() {
     if (!token.value) return
@@ -52,6 +58,6 @@ export const useAuthStore = defineStore('auth', () => {
 
   return {
     token, utilisateur, estConnecte, role, accueil,
-    connecter, deconnecter, restaurerSession, inscrire, inscrireEntreprise, desactiverCompte,
+    connecter, reactiver, deconnecter, restaurerSession, inscrire, inscrireEntreprise, desactiverCompte,
   }
 })

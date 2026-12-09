@@ -93,8 +93,8 @@ async function desactiver() {
         <hr class="my-4">
         <h2 class="h5">Désactiver mon compte</h2>
         <p class="text-body-secondary small">
-          Votre compte et vos données sont conservés, mais vous ne pourrez plus vous connecter.
-          Seul un administrateur peut réactiver un compte.
+          Votre compte et vos données sont conservés. Vous pourrez le réactiver vous-même à la page de connexion,
+          avec votre courriel et votre mot de passe.
         </p>
         <button type="button" class="btn btn-outline-danger" @click="demanderDesactivation">Désactiver mon compte</button>
       </template>
@@ -105,7 +105,7 @@ async function desactiver() {
         :en-cours="desactivationEnCours"
         @confirmer="desactiver"
       >
-        <p class="mb-0">Vous serez déconnecté et ne pourrez plus vous connecter avec ce compte.</p>
+        <p class="mb-0">Vous serez déconnecté. Pour revenir, réactivez votre compte à la page de connexion.</p>
         <div v-if="erreurDesactivation" class="alert alert-danger mt-3 mb-0" role="alert">{{ erreurDesactivation }}</div>
       </ModaleConfirmation>
     </div>
