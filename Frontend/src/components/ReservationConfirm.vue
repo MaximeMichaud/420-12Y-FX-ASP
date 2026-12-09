@@ -46,7 +46,7 @@ async function confirmer() {
         <dt class="col-sm-3">Prix</dt>
         <dd class="col-sm-9">{{ formaterPrix(service.prix) }}</dd>
       </dl>
-      <p class="small text-body-secondary">Le rendez-vous reste en attente jusqu’à sa confirmation par l’entreprise.</p>
+      <p class="small text-body-secondary">Le rendez-vous est confirmé dès la réservation. Vous pouvez l’annuler ensuite dans « Mes rendez-vous ».</p>
       <div v-if="message" class="alert alert-danger" role="alert">{{ message }}</div>
       <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn btn-primary" :disabled="enCours" @click="confirmer">{{ enCours ? 'Envoi…' : 'Réserver' }}</button>

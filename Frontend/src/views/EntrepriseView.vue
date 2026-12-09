@@ -52,7 +52,7 @@ function choisirCreneau(creneau) {
 
 // Le choix des créneaux revient : il recharge la liste, sans le créneau qui vient d’être réservé.
 function reservationFaite(rendezVous) {
-  succes.value = `Rendez-vous demandé : ${serviceChoisi.value.nom}, ${formaterJour(rendezVous.debut)} à ${heureDe(rendezVous.debut)}. Il est en attente de confirmation par l’entreprise.`
+  succes.value = `Rendez-vous confirmé : ${serviceChoisi.value.nom}, ${formaterJour(rendezVous.debut)} à ${heureDe(rendezVous.debut)}.`
   creneauChoisi.value = null
 }
 
