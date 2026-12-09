@@ -68,13 +68,14 @@ router.put('/utilisateurs/:id/mot-de-passe', async (req, res) => {
 })
 
 // Aucun compte n’est supprimé : l’admin change seulement actif.
+// desactiveParAdmin retient que c’est lui qui a désactivé le compte ; il revient à false quand il le réactive.
 router.patch('/utilisateurs/:id/statut', async (req, res) => {
   const utilisateur = await trouverUtilisateur(req.params.id)
   const corps = req.body ?? {}
   exigerChamps(champsManquants(corps, ['actif']))
   rejeterInvalides({ actif: typeof corps.actif === 'boolean' ? null : 'Valeur attendue : true ou false.' })
   if (!corps.actif) await verifierPasDernierAdmin(utilisateur)
-  await utilisateur.update({ actif: corps.actif })
+  await utilisateur.update({ actif: corps.actif, desactiveParAdmin: !corps.actif })
   res.json(utilisateur)
 })
 

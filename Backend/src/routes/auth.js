@@ -41,8 +41,8 @@ router.post('/inscription-entreprise', async (req, res) => {
   res.status(201).json({ id: cree.user.id, courriel: cree.user.courriel, role: cree.user.role, entreprise: cree.fiche })
 })
 
-router.post('/connexion', async (req, res) => {
-  const corps = req.body ?? {}
+// Sert à la connexion et à la réactivation : valide le courriel et le mot de passe reçus, puis trouve le compte.
+async function verifierIdentifiants(corps) {
   exigerChamps(champsManquants(corps, ['courriel', 'motDePasse']))
   rejeterInvalides({
     courriel: erreurCourriel(corps.courriel),
@@ -53,9 +53,29 @@ router.post('/connexion', async (req, res) => {
   if (!utilisateur || !(await bcrypt.compare(corps.motDePasse, utilisateur.motDePasse))) {
     throw new HttpError(401, 'Courriel ou mot de passe invalide.')
   }
-  // Vérifié après le mot de passe : un inconnu n’apprend pas qu’un compte est désactivé.
-  if (!utilisateur.actif) throw new HttpError(403, 'Ce compte est désactivé. Contactez l’administrateur.')
+  return utilisateur
+}
 
+router.post('/connexion', async (req, res) => {
+  const utilisateur = await verifierIdentifiants(req.body ?? {})
+  // Vérifié après le mot de passe : un inconnu n’apprend pas qu’un compte est désactivé.
+  if (!utilisateur.actif) {
+    // reactivable : le propriétaire a désactivé son compte lui-même, la page de connexion lui offre de le réactiver.
+    const reactivable = !utilisateur.desactiveParAdmin
+    const message = reactivable ? 'Ce compte est désactivé. Vous pouvez le réactiver.' : 'Ce compte est désactivé. Contactez l’administrateur.'
+    return res.status(403).json({ message, reactivable })
+  }
+
+  res.json({ token: signerJeton(utilisateur), utilisateur })
+})
+
+// Le propriétaire réactive le compte qu’il a désactivé lui-même. Un compte désactivé par un administrateur reste bloqué.
+router.post('/reactivation', async (req, res) => {
+  const utilisateur = await verifierIdentifiants(req.body ?? {})
+  if (utilisateur.actif) throw new HttpError(409, 'Ce compte est déjà actif.')
+  if (utilisateur.desactiveParAdmin) throw new HttpError(403, 'Ce compte a été désactivé par un administrateur.')
+  await utilisateur.update({ actif: true })
+  // Comme la connexion : le compte arrive directement dans son espace.
   res.json({ token: signerJeton(utilisateur), utilisateur })
 })
 

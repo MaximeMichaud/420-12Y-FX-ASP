@@ -108,7 +108,8 @@ const comptes = [
   },
   // Le rôle admin est donné directement par ce script, jamais par l’API.
   { courriel: 'admin@example.com', role: 'admin' },
-  { courriel: 'inactif@example.com', role: 'client', actif: false, client: { prenom: 'Inès', nom: 'Dufour' } },
+  // Désactivé par l’administrateur : ce compte ne peut pas se réactiver lui-même.
+  { courriel: 'inactif@example.com', role: 'client', actif: false, desactiveParAdmin: true, client: { prenom: 'Inès', nom: 'Dufour' } },
   // Ajoutées à la fin : les comptes ci-dessus gardent leurs identifiants.
   ...autresEntreprises,
 ]

@@ -58,7 +58,7 @@ router.delete('/logo', autoriser('entreprise'), async (req, res) => {
   res.status(204).end()
 })
 
-// Désactivation seulement : le compte et ses données restent, et seul un admin peut le réactiver.
+// Désactivation seulement : le compte et ses données restent. Son propriétaire peut le réactiver avec POST /api/auth/reactivation.
 router.post('/desactivation', async (req, res) => {
   await verifierPasDernierAdmin(req.utilisateur)
   await req.utilisateur.update({ actif: false })

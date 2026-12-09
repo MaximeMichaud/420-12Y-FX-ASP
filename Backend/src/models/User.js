@@ -10,6 +10,8 @@ const User = sequelize.define(
     motDePasse: { type: DataTypes.STRING(255), allowNull: false },
     role: { type: DataTypes.ENUM(...ROLES), allowNull: false, defaultValue: 'client' },
     actif: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    // Vrai quand un administrateur a désactivé le compte : son propriétaire ne peut alors pas le réactiver lui-même.
+    desactiveParAdmin: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   },
   {
     tableName: 'utilisateurs',
