@@ -8,6 +8,7 @@ import disponibilitesRoutes from './routes/disponibilites.js'
 import indisponibilitesRoutes from './routes/indisponibilites.js'
 import entreprisesRoutes from './routes/entreprises.js'
 import rendezVousRoutes from './routes/rendezVous.js'
+import calendrierRoutes from './routes/calendrier.js'
 import { gererErreurs, routeIntrouvable } from './middlewares/gererErreurs.js'
 import { DOSSIER_LOGOS, LOGOS_DEMO } from './utils/logos.js'
 
@@ -28,6 +29,7 @@ app.use('/api/disponibilites', disponibilitesRoutes)
 app.use('/api/indisponibilites', indisponibilitesRoutes)
 app.use('/api/entreprises', entreprisesRoutes)
 app.use('/api/rendez-vous', rendezVousRoutes)
+app.use('/api/calendrier', calendrierRoutes)
 
 // Un logo introuvable parmi les logos téléversés est cherché parmi ceux de démonstration.
 app.use('/uploads/logos', express.static(DOSSIER_LOGOS), express.static(LOGOS_DEMO))
