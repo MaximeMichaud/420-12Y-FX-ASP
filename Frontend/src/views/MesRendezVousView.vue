@@ -47,7 +47,7 @@ function demanderAnnulation(choisi) {
   modale.value.ouvrir()
 }
 
-// L’API refuse si le délai d’annulation du service est dépassé (422) ou si le rendez-vous n’est plus en attente (409).
+// L’API refuse si le délai d’annulation du service est dépassé (422) ou si le rendez-vous est déjà commencé, annulé ou terminé (409).
 async function annuler() {
   annulationEnCours.value = true
   try {

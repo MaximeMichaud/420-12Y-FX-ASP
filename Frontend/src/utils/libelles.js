@@ -8,5 +8,5 @@ export function nomDuCompte(courriel, client, entreprise) {
 }
 
 // Les statuts d’un rendez-vous, et la couleur Bootstrap de leur badge (classe text-bg-…).
-export const STATUTS = { en_attente: 'En attente', confirme: 'Confirmé', annule: 'Annulé', termine: 'Terminé' }
-export const COULEURS_STATUT = { en_attente: 'warning', confirme: 'success', annule: 'secondary', termine: 'primary' }
+export const STATUTS = { confirme: 'Confirmé', annule: 'Annulé', termine: 'Terminé' }
+export const COULEURS_STATUT = { confirme: 'success', annule: 'secondary', termine: 'primary' }

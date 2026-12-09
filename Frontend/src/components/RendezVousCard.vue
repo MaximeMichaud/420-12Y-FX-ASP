@@ -23,8 +23,8 @@ const emit = defineEmits(['annuler'])
       <p class="mb-1 jour-creneaux">{{ formaterJour(rendezVous.debut) }}</p>
       <p class="mb-1">{{ heureDe(rendezVous.debut) }} à {{ heureDe(rendezVous.fin) }}</p>
       <p class="fw-semibold">{{ formaterPrix(rendezVous.service.prix) }}</p>
-      <!-- Seul un rendez-vous en attente s’annule : le bouton n’apparaît pas pour les autres statuts. -->
-      <div v-if="rendezVous.statut === 'en_attente'" class="mt-auto">
+      <!-- Seul un rendez-vous confirmé s’annule : le bouton n’apparaît pas s’il est annulé ou terminé. -->
+      <div v-if="rendezVous.statut === 'confirme'" class="mt-auto">
         <button type="button" class="btn btn-sm btn-outline-danger" :aria-label="`Annuler ${rendezVous.service.nom}`" @click="emit('annuler', rendezVous)">
           Annuler
         </button>
