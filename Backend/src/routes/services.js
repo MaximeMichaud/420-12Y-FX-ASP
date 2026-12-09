@@ -1,5 +1,6 @@
 import { Router } from 'express'
-import { Categorie, Service } from '../models/index.js'
+import { Op } from 'sequelize'
+import { Categorie, RendezVous, Service } from '../models/index.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { entrepriseConnectee } from '../utils/comptes.js'
 import { creneauxLibres, serviceOffert } from '../utils/creneaux.js'
@@ -96,8 +97,15 @@ router.patch('/:id', authentifier, autoriser('entreprise'), async (req, res) => 
   if (service.entrepriseId !== entreprise.id) throw new HttpError(403, 'Ce service appartient à une autre entreprise.')
   const { actif } = req.body ?? {}
   rejeterInvalides({ actif: actif === undefined || typeof actif === 'boolean' ? null : 'Valeur attendue : true ou false.' })
-  // Retirer un service le désactive sans le supprimer : ses rendez-vous restent. Seul l’admin peut le réactiver.
+  // Retirer un service le désactive sans le supprimer. Seul l’admin peut le réactiver.
   if (actif === true && !service.actif) throw new HttpError(403, 'Seul l’administrateur peut réactiver un service.')
+  // Aucun client ne doit rester avec un rendez-vous pour un service retiré : l’entreprise annule d’abord ceux qui sont à venir.
+  if (actif === false) {
+    const aVenir = await RendezVous.count({
+      where: { serviceId: service.id, statut: ['en_attente', 'confirme'], fin: { [Op.gte]: new Date() } },
+    })
+    if (aVenir > 0) throw new HttpError(409, 'Ce service a des rendez-vous à venir.')
+  }
   const donnees = await validerService(req.body ?? {}, true)
   await service.update(actif === undefined ? donnees : { ...donnees, actif })
   res.json(service)
