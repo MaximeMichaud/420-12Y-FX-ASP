@@ -114,7 +114,7 @@ const comptes = [
   ...autresEntreprises,
 ]
 
-// Jour : nombre de jours à partir d’aujourd’hui (négatif = passé). Les quatre statuts sont représentés.
+// Jour : nombre de jours à partir d’aujourd’hui (négatif = passé). Les trois statuts sont représentés.
 const rendezVous = [
   { client: 'a@example.com', entreprise: 'ent1@example.com', service: 'Changement d’huile', jour: -14, heure: '09:00', statut: 'termine' },
   { client: 'b@example.com', entreprise: 'ent2@example.com', service: 'Coupe femme', jour: -10, heure: '10:00', statut: 'termine' },
@@ -123,10 +123,10 @@ const rendezVous = [
   { client: 'a@example.com', entreprise: 'ent2@example.com', service: 'Manucure', jour: 2, heure: '11:00', statut: 'annule' },
   { client: 'b@example.com', entreprise: 'ent1@example.com', service: 'Coupe homme', jour: 3, heure: '10:00', statut: 'confirme' },
   { client: 'a@example.com', entreprise: 'ent2@example.com', service: 'Coloration', jour: 4, heure: '13:00', statut: 'confirme' },
-  { client: 'a@example.com', entreprise: 'ent1@example.com', service: 'Changement d’huile', jour: 6, heure: '09:30', statut: 'en_attente' },
-  { client: 'b@example.com', entreprise: 'ent3@example.com', service: 'Inspection avant achat', jour: 7, heure: '10:00', statut: 'en_attente' },
-  { client: 'a@example.com', entreprise: 'ent2@example.com', service: 'Coupe femme', jour: 9, heure: '15:00', statut: 'en_attente' },
-  { client: 'b@example.com', entreprise: 'ent3@example.com', service: 'Changement d’huile', jour: 11, heure: '08:00', statut: 'en_attente' },
+  { client: 'a@example.com', entreprise: 'ent1@example.com', service: 'Changement d’huile', jour: 6, heure: '09:30', statut: 'confirme' },
+  { client: 'b@example.com', entreprise: 'ent3@example.com', service: 'Inspection avant achat', jour: 7, heure: '10:00', statut: 'confirme' },
+  { client: 'a@example.com', entreprise: 'ent2@example.com', service: 'Coupe femme', jour: 9, heure: '15:00', statut: 'confirme' },
+  { client: 'b@example.com', entreprise: 'ent3@example.com', service: 'Changement d’huile', jour: 11, heure: '08:00', statut: 'confirme' },
 ]
 
 // Avance au besoin jusqu’à un mardi, mercredi, jeudi ou vendredi : les trois entreprises de ces rendez-vous sont alors ouvertes.
