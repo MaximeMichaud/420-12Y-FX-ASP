@@ -60,3 +60,14 @@
 .jour-creneaux::first-letter {
   text-transform: uppercase;
 }
+
+// Le mois du calendrier : sept colonnes égales, du lundi au dimanche. minmax(0, 1fr) empêche une case de s’élargir.
+.grille-mois {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+
+  .btn {
+    min-height: 4.5rem;
+  }
+}
