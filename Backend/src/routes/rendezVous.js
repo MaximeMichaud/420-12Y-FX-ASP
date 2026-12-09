@@ -1,12 +1,12 @@
 import { Router } from 'express'
 import { Op } from 'sequelize'
-import { sequelize, Disponibilite, Entreprise, RendezVous, Service } from '../models/index.js'
+import { sequelize, Client, Disponibilite, Entreprise, RendezVous, Service } from '../models/index.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
-import { clientConnecte } from '../utils/comptes.js'
+import { clientConnecte, entrepriseConnectee } from '../utils/comptes.js'
 import { MINUTE, aHeure, periodesOccupees, serviceOffert } from '../utils/creneaux.js'
 import HttpError from '../utils/HttpError.js'
 import { terminerEchus } from '../utils/statuts.js'
-import { estVide, rejeterInvalides } from '../utils/validation.js'
+import { estVide, lireIdentifiant, rejeterInvalides } from '../utils/validation.js'
 
 const router = Router()
 
@@ -71,6 +71,38 @@ router.get('/miens', authentifier, autoriser('client'), async (req, res) => {
     include: SERVICE_ET_ENTREPRISE,
     order: [['debut', periode === 'avenir' ? 'ASC' : 'DESC']],
   })
+  res.json(rendezVous)
+})
+
+// Un rendez-vous avec son service, son entreprise et son client ; 404 s’il n’existe pas.
+async function trouverRendezVous(id) {
+  const rendezVous = await RendezVous.findByPk(lireIdentifiant(id, 'Rendez-vous introuvable.'), {
+    include: [SERVICE_ET_ENTREPRISE, { model: Client, as: 'client', attributes: ['id', 'prenom', 'nom'] }],
+  })
+  if (!rendezVous) throw new HttpError(404, 'Rendez-vous introuvable.')
+  return rendezVous
+}
+
+// Dit si le compte connecté est le client ou l’entreprise de ce rendez-vous ; null s’il ne le concerne pas.
+async function partieConcernee(req, rendezVous) {
+  if (req.utilisateur.role === 'client') {
+    const client = await clientConnecte(req)
+    return rendezVous.clientId === client.id ? 'client' : null
+  }
+  if (req.utilisateur.role === 'entreprise') {
+    const entreprise = await entrepriseConnectee(req)
+    return rendezVous.service.entreprise.id === entreprise.id ? 'entreprise' : null
+  }
+  return null
+}
+
+// Permis au client du rendez-vous, à son entreprise et à l’administrateur ; 403 pour tout autre compte.
+router.get('/:id', authentifier, async (req, res) => {
+  await terminerEchus()
+  const rendezVous = await trouverRendezVous(req.params.id)
+  if (req.utilisateur.role !== 'admin' && !(await partieConcernee(req, rendezVous))) {
+    throw new HttpError(403, 'Ce rendez-vous ne vous concerne pas.')
+  }
   res.json(rendezVous)
 })
 
