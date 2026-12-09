@@ -74,9 +74,12 @@ async function supprimer(plage) {
 const libelleBlocage = (blocage) => `Du ${formaterDateHeure(blocage.debut)} au ${formaterDateHeure(blocage.fin)}`
 
 // Le formulaire affiche ses propres erreurs ; le succès s’affiche en haut, comme pour les plages.
-function blocageAjoute() {
+// rendezVousAnnules : le nombre de rendez-vous que ce blocage vient d’annuler.
+function blocageAjoute(rendezVousAnnules) {
   message.value = ''
-  succes.value = 'La période est bloquée : aucun créneau n’y sera offert.'
+  if (rendezVousAnnules === 0) succes.value = 'Période bloquée. Aucun rendez-vous annulé.'
+  else if (rendezVousAnnules === 1) succes.value = 'Période bloquée. 1 rendez-vous annulé.'
+  else succes.value = `Période bloquée. ${rendezVousAnnules} rendez-vous annulés.`
 }
 
 async function supprimerBlocage(blocage) {
@@ -168,7 +171,7 @@ async function supprimerBlocage(blocage) {
         <hr class="my-4">
         <section aria-labelledby="titre-blocages">
           <h2 id="titre-blocages" class="h5">Périodes bloquées</h2>
-          <p class="text-body-secondary small">Aucun créneau n’est offert pendant une période bloquée. Les rendez-vous déjà pris sont gardés.</p>
+          <p class="text-body-secondary small">Aucun créneau n’est offert pendant une période bloquée.</p>
           <p v-if="!disponibilites.blocages.length" class="text-body-secondary">Aucune période bloquée.</p>
           <ul v-else class="list-group mb-4">
             <li v-for="blocage in disponibilites.blocages" :key="blocage.id" class="list-group-item d-flex align-items-center gap-3">

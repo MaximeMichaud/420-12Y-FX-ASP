@@ -27,9 +27,11 @@ export const useDisponibilitesStore = defineStore('disponibilites', () => {
     blocages.value = data
   }
 
+  // L’API répond avec le blocage et rendezVousAnnules : le nombre de rendez-vous annulés par ce blocage.
   async function ajouterBlocage(donnees) {
-    await api.post('/indisponibilites', donnees)
+    const { data } = await api.post('/indisponibilites', donnees)
     await chargerBlocages()
+    return data
   }
 
   async function supprimerBlocage(id) {

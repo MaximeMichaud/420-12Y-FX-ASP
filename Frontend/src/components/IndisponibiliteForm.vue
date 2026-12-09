@@ -29,12 +29,12 @@ async function ajouter() {
   enCours.value = true
   try {
     // toISOString convertit l’heure locale en UTC, le format que l’API enregistre.
-    await disponibilites.ajouterBlocage({
+    const cree = await disponibilites.ajouterBlocage({
       debut: new Date(blocage.debut).toISOString(),
       fin: new Date(blocage.fin).toISOString(),
       motif: blocage.motif,
     })
-    emit('ajoute')
+    emit('ajoute', cree.rendezVousAnnules)
     Object.assign(blocage, { debut: '', fin: '', motif: '' })
   } catch (erreur) {
     const resultat = lireErreur(erreur)
@@ -73,6 +73,7 @@ async function ajouter() {
       aide="Facultatif, par exemple « Vacances des Fêtes »."
       :erreur="erreurs.motif"
     />
+    <p class="form-text">Les rendez-vous déjà pris pendant cette période seront annulés.</p>
     <button type="submit" class="btn btn-primary" :disabled="enCours">{{ enCours ? 'Envoi…' : 'Bloquer cette période' }}</button>
   </form>
 </template>
