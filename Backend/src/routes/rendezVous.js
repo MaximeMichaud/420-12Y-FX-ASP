@@ -106,14 +106,14 @@ router.get('/:id', authentifier, async (req, res) => {
   res.json(rendezVous)
 })
 
-// Seul un rendez-vous en attente s’annule, avant son début, par son client ou par son entreprise.
+// Un rendez-vous confirmé s’annule avant son début, par son client ou par son entreprise.
 // Le délai d’annulation du service ne vaut que pour le client : l’entreprise peut annuler jusqu’au début.
 router.patch('/:id/annuler', authentifier, autoriser('client', 'entreprise'), async (req, res) => {
   await terminerEchus()
   const rendezVous = await trouverRendezVous(req.params.id)
   const partie = await partieConcernee(req, rendezVous)
   if (!partie) throw new HttpError(403, 'Ce rendez-vous ne vous concerne pas.')
-  if (rendezVous.statut !== 'en_attente') throw new HttpError(409, 'Seul un rendez-vous en attente peut être annulé.')
+  if (rendezVous.statut !== 'confirme') throw new HttpError(409, 'Ce rendez-vous est déjà annulé ou terminé.')
   const debut = rendezVous.debut.getTime()
   if (debut <= Date.now()) throw new HttpError(409, 'Ce rendez-vous est déjà commencé.')
   // Délai de 120 minutes et rendez-vous à 16 h : le client annule jusqu’à 14 h.

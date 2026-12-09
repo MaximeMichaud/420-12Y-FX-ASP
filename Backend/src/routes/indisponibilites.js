@@ -25,7 +25,7 @@ router.get('/', async (req, res) => {
   res.json(await Indisponibilite.findAll({ where: { entrepriseId: entreprise.id }, order: [['debut', 'ASC']] }))
 })
 
-// Un blocage retire les créneaux libres de sa période et annule les rendez-vous déjà pris, même confirmés.
+// Un blocage retire les créneaux libres de sa période et annule les rendez-vous déjà pris.
 router.post('/', async (req, res) => {
   const { debut, fin, motif } = req.body ?? {}
   rejeterInvalides({
@@ -53,7 +53,7 @@ router.post('/', async (req, res) => {
       {
         where: {
           serviceId: services.map((service) => service.id),
-          statut: ['en_attente', 'confirme'],
+          statut: 'confirme',
           debut: { [Op.lt]: periode.fin },
           fin: { [Op.gt]: periode.debut },
         },

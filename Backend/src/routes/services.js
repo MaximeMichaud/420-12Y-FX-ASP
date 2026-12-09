@@ -102,7 +102,7 @@ router.patch('/:id', authentifier, autoriser('entreprise'), async (req, res) => 
   // Aucun client ne doit rester avec un rendez-vous pour un service retiré : l’entreprise annule d’abord ceux qui sont à venir.
   if (actif === false) {
     const aVenir = await RendezVous.count({
-      where: { serviceId: service.id, statut: ['en_attente', 'confirme'], fin: { [Op.gte]: new Date() } },
+      where: { serviceId: service.id, statut: 'confirme', fin: { [Op.gte]: new Date() } },
     })
     if (aVenir > 0) throw new HttpError(409, 'Ce service a des rendez-vous à venir.')
   }
