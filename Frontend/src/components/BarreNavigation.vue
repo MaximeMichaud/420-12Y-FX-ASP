@@ -7,6 +7,7 @@ import { ROLES } from '@/utils/libelles'
 const LIENS_PAR_ROLE = {
   client: [
     { nom: 'client-accueil', libelle: 'Mon espace' },
+    { nom: 'mes-rendez-vous', libelle: 'Mes rendez-vous' },
     { nom: 'entreprises', libelle: 'Entreprises' },
   ],
   entreprise: [{ nom: 'entreprise-accueil', libelle: 'Mon entreprise' }],

@@ -4,6 +4,8 @@ import { nextTick, ref } from 'vue'
 defineProps({
   titre: { type: String, required: true },
   libelleConfirmer: { type: String, default: 'Confirmer' },
+  // « Annuler » ferme la modale sans rien faire ; « Retour » quand l’action confirmée est elle-même une annulation.
+  libelleFermer: { type: String, default: 'Annuler' },
   variante: { type: String, default: 'danger' },
   enCours: Boolean,
 })
@@ -39,7 +41,7 @@ defineExpose({ ouvrir, fermer })
             <slot></slot>
           </div>
           <div class="modal-footer">
-            <button ref="boutonAnnuler" type="button" class="btn btn-outline-secondary" @click="fermer">Annuler</button>
+            <button ref="boutonAnnuler" type="button" class="btn btn-outline-secondary" @click="fermer">{{ libelleFermer }}</button>
             <button type="button" class="btn" :class="`btn-${variante}`" :disabled="enCours" @click="emit('confirmer')">
               {{ libelleConfirmer }}
             </button>
