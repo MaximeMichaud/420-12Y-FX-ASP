@@ -125,7 +125,10 @@ onMounted(async () => {
               </ServiceCard>
             </div>
           </div>
-          <div v-if="succes" class="alert alert-success mt-4" role="status">{{ succes }}</div>
+          <div v-if="succes" class="alert alert-success mt-4" role="status">
+            {{ succes }}
+            <RouterLink :to="{ name: 'mes-rendez-vous' }" class="alert-link">Voir mes rendez-vous</RouterLink>
+          </div>
           <div v-if="avis" class="alert alert-info mt-4" role="status">{{ avis }}</div>
           <ReservationConfirm
             v-if="serviceChoisi && creneauChoisi"
