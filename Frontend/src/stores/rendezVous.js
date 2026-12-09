@@ -5,7 +5,7 @@ import api from '@/services/api'
 export const useRendezVousStore = defineStore('rendezVous', () => {
   const miens = ref([])
 
-  // Le serveur calcule la fin et met le rendez-vous en attente de confirmation.
+  // Le serveur calcule la fin et confirme le rendez-vous.
   async function reserver(serviceId, debut) {
     const { data } = await api.post('/rendez-vous', { serviceId, debut })
     return data
@@ -17,14 +17,10 @@ export const useRendezVousStore = defineStore('rendezVous', () => {
     miens.value = data
   }
 
-  // Le client ou l’entreprise annule ; seule l’entreprise confirme. L’API vérifie qui a le droit.
+  // Le client ou l’entreprise annule. L’API vérifie qui a le droit.
   async function annuler(id) {
     await api.patch(`/rendez-vous/${id}/annuler`)
   }
 
-  async function confirmer(id) {
-    await api.patch(`/rendez-vous/${id}/confirmer`)
-  }
-
-  return { miens, reserver, chargerMiens, annuler, confirmer }
+  return { miens, reserver, chargerMiens, annuler }
 })

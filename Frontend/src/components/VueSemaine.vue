@@ -6,7 +6,7 @@ import { COULEURS_STATUT, STATUTS } from '@/utils/libelles'
 
 // jours : les sept dates de la semaine, du lundi au dimanche.
 const props = defineProps({ jours: { type: Array, required: true } })
-const emit = defineEmits(['confirmer', 'annuler'])
+const emit = defineEmits(['annuler'])
 const calendrier = useCalendrierStore()
 
 // Pour chaque jour : ses heures d’ouverture, ses blocages et ses rendez-vous, que l’API trie déjà par heure.
@@ -25,8 +25,8 @@ function heuresOuverture(plages) {
   return `Ouvert ${plages.map((plage) => `de ${formaterHeure(plage.heureDebut)} à ${formaterHeure(plage.heureFin)}`).join(' et ')}`
 }
 
-// L’entreprise confirme ou annule seulement un rendez-vous en attente qui n’a pas commencé ; l’API le revérifie.
-const enAttente = (rdv) => rdv.statut === 'en_attente' && new Date(rdv.debut) > new Date()
+// L’entreprise annule seulement un rendez-vous confirmé qui n’a pas commencé ; l’API le revérifie.
+const annulable = (rdv) => rdv.statut === 'confirme' && new Date(rdv.debut) > new Date()
 </script>
 
 <template>
@@ -50,13 +50,7 @@ const enAttente = (rdv) => rdv.statut === 'en_attente' && new Date(rdv.debut) > 
               </div>
               <div>{{ rdv.service.nom }}</div>
               <div class="small text-body-secondary">{{ rdv.client.prenom }} {{ rdv.client.nom }}</div>
-              <div v-if="enAttente(rdv)" class="d-flex flex-wrap gap-1 mt-2">
-                <button
-                  type="button"
-                  class="btn btn-sm btn-primary"
-                  :aria-label="`Confirmer le rendez-vous de ${heureDe(rdv.debut)}, ${rdv.service.nom}`"
-                  @click="emit('confirmer', rdv)"
-                >Confirmer</button>
+              <div v-if="annulable(rdv)" class="mt-2">
                 <button
                   type="button"
                   class="btn btn-sm btn-outline-danger"

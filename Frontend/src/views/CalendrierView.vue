@@ -94,24 +94,12 @@ function ouvrirJour(jour) {
 
 const decrire = (rdv) => `${rdv.service.nom}, ${formaterJour(rdv.debut)} à ${heureDe(rdv.debut)}`
 
-// Après l’action, le calendrier est relu : le badge du rendez-vous change. Une erreur 409 de l’API s’affiche en haut.
-async function confirmer(rdv) {
-  message.value = ''
-  succes.value = ''
-  try {
-    await rendezVous.confirmer(rdv.id)
-    succes.value = `Rendez-vous confirmé : ${decrire(rdv)}.`
-  } catch (erreur) {
-    message.value = lireErreur(erreur).message
-  }
-  await charger()
-}
-
 function demanderAnnulation(rdv) {
   cible.value = rdv
   modale.value.ouvrir()
 }
 
+// Après l’annulation, le calendrier est relu : le badge du rendez-vous change. Une erreur 409 de l’API s’affiche en haut.
 async function annuler() {
   message.value = ''
   succes.value = ''
@@ -155,7 +143,7 @@ async function annuler() {
     <div v-if="message" class="alert alert-danger" role="alert">{{ message }}</div>
     <p v-if="chargement" class="text-body-secondary" role="status">Chargement…</p>
     <VueMois v-else-if="mode === 'mois'" :jours="jours" @choisir="ouvrirJour" />
-    <VueSemaine v-else :jours="jours" @confirmer="confirmer" @annuler="demanderAnnulation" />
+    <VueSemaine v-else :jours="jours" @annuler="demanderAnnulation" />
 
     <ModaleConfirmation
       ref="modale"
