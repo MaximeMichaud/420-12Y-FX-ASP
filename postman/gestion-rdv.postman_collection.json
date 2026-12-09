@@ -7254,6 +7254,704 @@
           }
         }
       ]
+    },
+    {
+      "name": "15. Calendrier",
+      "item": [
+        {
+          "name": "200 Calendrier du mardi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const calendrier = pm.response.json();",
+                  "pm.test('Rendez-vous, blocages et plages', () => pm.expect(calendrier).to.have.all.keys('rendezVous', 'blocages', 'plages'));",
+                  "const confirme = calendrier.rendezVous.find((r) => r.id === Number(pm.collectionVariables.get('rendezVousBId')));",
+                  "pm.test('Le rendez-vous confirmé y est, avec son service et son client', () => pm.expect([confirme.statut, confirme.service.nom, typeof confirme.client.prenom]).to.eql(['confirme', 'Coupe enfant', 'string']));",
+                  "pm.test('Les rendez-vous annulés sont compris', () => pm.expect(calendrier.rendezVous.map((r) => r.statut)).to.include('annule'));",
+                  "pm.test('Triés par heure de début', () => pm.expect(calendrier.rendezVous.map((r) => r.debut)).to.eql(calendrier.rendezVous.map((r) => r.debut).sort()));",
+                  "pm.test('Ouvert le mardi de 12 h à 15 h', () => pm.expect(calendrier.plages.map((p) => [p.jourSemaine, p.heureDebut, p.heureFin])).to.eql([[2, '12:00:00', '15:00:00']]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/calendrier?debut={{jourCreneaux}}&fin={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "calendrier"
+              ],
+              "query": [
+                {
+                  "key": "debut",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "fin",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Une autre entreprise ne voit pas ce rendez-vous",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Absent de son calendrier', () => pm.expect(pm.response.json().rendezVous.map((r) => r.id)).to.not.include(Number(pm.collectionVariables.get('rendezVousBId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/calendrier?debut={{jourCreneaux}}&fin={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "calendrier"
+              ],
+              "query": [
+                {
+                  "key": "debut",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "fin",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Un mois de 31 jours",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/calendrier?debut={{jourCreneaux}}&fin={{jourTropLoin}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "calendrier"
+              ],
+              "query": [
+                {
+                  "key": "debut",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "fin",
+                  "value": "{{jourTropLoin}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Plus de 31 jours",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// jourTropLoin est le 31e jour à partir du mardi : le lendemain est le 32e.",
+                  "const [annee, mois, jour] = pm.collectionVariables.get('jourTropLoin').split('-').map(Number);",
+                  "const d = new Date(annee, mois - 1, jour + 1);",
+                  "pm.collectionVariables.set('jour32', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Erreur sur la date de fin', () => pm.expect(pm.response.json().erreurs.fin).to.eql('31 jours au plus.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/calendrier?debut={{jourCreneaux}}&fin={{jour32}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "calendrier"
+              ],
+              "query": [
+                {
+                  "key": "debut",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "fin",
+                  "value": "{{jour32}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Dates absentes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Les deux dates sont signalées', () => pm.expect(pm.response.json().erreurs).to.have.all.keys('debut', 'fin'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/calendrier",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "calendrier"
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Client qui demande le calendrier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/calendrier?debut={{jourCreneaux}}&fin={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "calendrier"
+              ],
+              "query": [
+                {
+                  "key": "debut",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "fin",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "401 Calendrier sans jeton",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/calendrier?debut={{jourCreneaux}}&fin={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "calendrier"
+              ],
+              "query": [
+                {
+                  "key": "debut",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "fin",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Blocage et retrait",
+      "item": [
+        {
+          "name": "201 Réserver mardi à 14 h",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const debut = new Date(pm.collectionVariables.get('premierCreneau'));",
+                  "pm.collectionVariables.set('debutEssai', new Date(debut.getTime() + 120 * 60000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rendezVousAttenteId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": {{deuxiemeServiceId}},\n  \"debut\": \"{{debutEssai}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "201 Bloquer de 13 h 30 à 15 h annule deux rendez-vous",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// La période couvre le rendez-vous en attente de 14 h et le rendez-vous confirmé de 14 h 30, pas celui de 12 h.",
+                  "const midi = new Date(pm.collectionVariables.get('premierCreneau'));",
+                  "pm.collectionVariables.set('debutBlocage', new Date(midi.getTime() + 90 * 60000).toISOString());",
+                  "pm.collectionVariables.set('finBlocage', new Date(midi.getTime() + 180 * 60000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "const blocage = pm.response.json();",
+                  "pm.test('Deux rendez-vous annulés', () => pm.expect(blocage.rendezVousAnnules).to.eql(2));",
+                  "pm.test('Le blocage est renvoyé', () => pm.expect([blocage.debut, blocage.motif]).to.eql([pm.collectionVariables.get('debutBlocage'), 'Formation']));",
+                  "pm.collectionVariables.set('blocageId', blocage.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indisponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indisponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debut\": \"{{debutBlocage}}\",\n  \"fin\": \"{{finBlocage}}\",\n  \"motif\": \"Formation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Le rendez-vous en attente de la période est annulé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le statut est annule', () => pm.expect(pm.response.json().statut).to.eql('annule'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousAttenteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousAttenteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Le rendez-vous confirmé de la période est annulé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le statut est annule', () => pm.expect(pm.response.json().statut).to.eql('annule'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousBId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousBId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Le rendez-vous de 12 h, hors de la période, reste en attente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le statut est en_attente', () => pm.expect(pm.response.json().statut).to.eql('en_attente'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousAdulteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousAdulteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "409 Retirer un service qui a un rendez-vous à venir",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Ce service a des rendez-vous à venir.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{deuxiemeServiceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{deuxiemeServiceId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actif\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Le service refusé au retrait reste offert",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{deuxiemeServiceId}}/creneaux?du={{jourCreneaux}}&au={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{deuxiemeServiceId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 L’entreprise annule ce rendez-vous",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le statut est annule', () => pm.expect(pm.response.json().statut).to.eql('annule'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousAdulteId}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousAdulteId}}",
+                "annuler"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Le retrait réussit sans rendez-vous à venir",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le service est retiré', () => pm.expect(pm.response.json().actif).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{deuxiemeServiceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{deuxiemeServiceId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actif\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [
