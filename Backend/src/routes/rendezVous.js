@@ -125,4 +125,15 @@ router.patch('/:id/annuler', authentifier, autoriser('client', 'entreprise'), as
   res.json(rendezVous)
 })
 
+// Seule l’entreprise du rendez-vous le confirme, et seulement avant son début. Un rendez-vous confirmé ne s’annule plus.
+router.patch('/:id/confirmer', authentifier, autoriser('entreprise'), async (req, res) => {
+  await terminerEchus()
+  const rendezVous = await trouverRendezVous(req.params.id)
+  if (!(await partieConcernee(req, rendezVous))) throw new HttpError(403, 'Ce rendez-vous appartient à une autre entreprise.')
+  if (rendezVous.statut !== 'en_attente') throw new HttpError(409, 'Seul un rendez-vous en attente peut être confirmé.')
+  if (rendezVous.debut.getTime() <= Date.now()) throw new HttpError(409, 'Ce rendez-vous est déjà commencé.')
+  await rendezVous.update({ statut: 'confirme' })
+  res.json(rendezVous)
+})
+
 export default router
