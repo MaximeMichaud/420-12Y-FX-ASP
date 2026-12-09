@@ -21,7 +21,8 @@ const router = useRouter()
 const auth = useAuthStore()
 const creneauChoisi = ref(null)
 const succes = ref('')
-const avis = ref('')
+// Seul un client réserve : un visiteur passe d’abord par la connexion ; une entreprise ou un admin consulte seulement.
+const peutReserver = computed(() => !auth.estConnecte || auth.role === 'client')
 
 // Le service choisi est dans l’adresse (?service=4) : après la connexion, le client revient sur les mêmes créneaux.
 const serviceChoisi = computed(() => entreprises.fiche?.services.find((service) => service.id === Number(route.query.service)))
@@ -38,13 +39,11 @@ async function voirCreneaux(service) {
   defiler('titre-creneaux')
 }
 
-// Un visiteur se connecte d’abord, puis revient sur les créneaux du même service. Seul un client réserve.
+// Un visiteur se connecte d’abord, puis revient sur les créneaux du même service.
 function choisirCreneau(creneau) {
   succes.value = ''
   if (!auth.estConnecte) {
     router.push({ name: 'connexion', query: { redirection: route.fullPath, message: 'reserver' } })
-  } else if (auth.role !== 'client') {
-    avis.value = 'Seul un compte client peut réserver un rendez-vous.'
   } else {
     creneauChoisi.value = creneau
     defiler('titre-reservation')
@@ -116,6 +115,7 @@ onMounted(async () => {
             <div v-for="service in entreprises.fiche.services" :key="service.id" class="col">
               <ServiceCard :service="service">
                 <button
+                  v-if="peutReserver"
                   type="button"
                   class="btn btn-sm mt-2"
                   :class="service.id === serviceChoisi?.id ? 'btn-primary' : 'btn-outline-primary'"
@@ -129,7 +129,6 @@ onMounted(async () => {
             {{ succes }}
             <RouterLink :to="{ name: 'mes-rendez-vous' }" class="alert-link">Voir mes rendez-vous</RouterLink>
           </div>
-          <div v-if="avis" class="alert alert-info mt-4" role="status">{{ avis }}</div>
           <ReservationConfirm
             v-if="serviceChoisi && creneauChoisi"
             class="mt-4"
@@ -139,7 +138,7 @@ onMounted(async () => {
             @reserve="reservationFaite"
             @retour="creneauChoisi = null"
           />
-          <CreneauxPicker v-else-if="serviceChoisi" :service="serviceChoisi" class="mt-4" @choisir="choisirCreneau" />
+          <CreneauxPicker v-else-if="peutReserver && serviceChoisi" :service="serviceChoisi" class="mt-4" @choisir="choisirCreneau" />
         </section>
       </div>
     </template>

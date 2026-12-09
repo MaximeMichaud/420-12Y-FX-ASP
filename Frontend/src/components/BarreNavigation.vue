@@ -13,6 +13,7 @@ const LIENS_PAR_ROLE = {
   entreprise: [
     { nom: 'entreprise-accueil', libelle: 'Mon entreprise' },
     { nom: 'calendrier', libelle: 'Calendrier' },
+    { nom: 'entreprises', libelle: 'Entreprises' },
   ],
   admin: [
     { nom: 'admin-accueil', libelle: 'Administration' },
