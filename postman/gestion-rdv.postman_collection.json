@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "4631aae7-e2cb-5c5a-902d-1b31b7accea2",
     "name": "Gestion de rendez-vous – Authentification et création de compte",
-    "description": "Tests d’API des comptes, des catégories, du logo et du site web de l’entreprise, et des services. Exécuter dans l’ordre avec le Collection Runner, sur une base chargée par npm run seed (dossier Backend). Les courriels créés sont uniques à chaque exécution. Les fichiers envoyés comme logo sont lus à partir de la racine du dépôt.",
+    "description": "Tests d’API des comptes, des catégories, du logo et du site web de l’entreprise, des services, des disponibilités, de la recherche, des créneaux, des rendez-vous, du calendrier et de la réactivation d’un compte. Exécuter dans l’ordre avec le Collection Runner, sur une base chargée par npm run seed (dossier Backend). Les courriels créés sont uniques à chaque exécution. Les fichiers envoyés comme logo sont lus à partir de la racine du dépôt.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -6104,6 +6104,1156 @@
           }
         }
       ]
+    },
+    {
+      "name": "13. Mes rendez-vous",
+      "item": [
+        {
+          "name": "200 Mes rendez-vous à venir",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const liste = pm.response.json();",
+                  "pm.test('Seulement les rendez-vous de ce client', () => pm.expect(new Set(liste.map((r) => r.clientId)).size).to.eql(1));",
+                  "const reserve = liste.find((r) => r.id === Number(pm.collectionVariables.get('rendezVousId')));",
+                  "pm.test('Le rendez-vous réservé y est, avec son service et son entreprise', () => pm.expect([reserve.service.nom, reserve.service.entreprise.nom]).to.eql(['Coupe enfant', 'Clinique Test']));",
+                  "pm.test('Aucun n’est fini', () => liste.forEach((r) => pm.expect(new Date(r.fin) >= new Date()).to.be.true));",
+                  "pm.collectionVariables.set('rendezVousAdulteId', liste.find((r) => r.service.nom === 'Coupe adulte').id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/miens?periode=avenir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "miens"
+              ],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "avenir"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Mes rendez-vous passés",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const liste = pm.response.json();",
+                  "pm.test('Tous sont finis', () => liste.forEach((r) => pm.expect(new Date(r.fin) < new Date()).to.be.true));",
+                  "pm.test('Un rendez-vous passé est terminé ou annulé, jamais en attente', () => liste.forEach((r) => pm.expect(['termine', 'annule']).to.include(r.statut)));",
+                  "pm.collectionVariables.set('rendezVousTermineId', liste.find((r) => r.statut === 'termine' && r.service.entreprise.nom === 'Garage Saint-Roch').id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/miens?periode=passe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "miens"
+              ],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "passe"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Période inconnue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Erreur sur la période', () => pm.expect(pm.response.json().erreurs.periode).to.eql('Valeur attendue : avenir ou passe.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/miens?periode=demain",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "miens"
+              ],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "demain"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "401 Mes rendez-vous sans jeton",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/miens?periode=avenir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "miens"
+              ],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "avenir"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Entreprise qui demande « mes rendez-vous »",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/miens?periode=avenir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "miens"
+              ],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "avenir"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Le client consulte son rendez-vous",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const rendezVous = pm.response.json();",
+                  "pm.test('Il est en attente', () => pm.expect(rendezVous.statut).to.eql('en_attente'));",
+                  "pm.test('Avec l’adresse de l’entreprise', () => pm.expect(rendezVous.service.entreprise.adresse).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 L’entreprise concernée le consulte",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Avec le nom du client', () => pm.expect(pm.response.json().client).to.have.all.keys('id', 'prenom', 'nom'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 L’administrateur le consulte",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Rendez-vous d’un autre client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Ce rendez-vous ne vous concerne pas.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Rendez-vous d’une autre entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "404 Rendez-vous inconnu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Annulation et confirmation",
+      "item": [
+        {
+          "name": "403 Annuler le rendez-vous d’un autre client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousId}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousId}}",
+                "annuler"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Le client annule dans le délai",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le statut est annule', () => pm.expect(pm.response.json().statut).to.eql('annule'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousId}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousId}}",
+                "annuler"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Le créneau annulé redevient libre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('14 h 30 est de nouveau offert', () => pm.expect(pm.response.json().map((c) => c.debut)).to.include(pm.collectionVariables.get('dernierCreneau')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du={{jourCreneaux}}&au={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "201 Un autre client réserve le créneau libéré",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rendezVousBId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": {{serviceCreneauxId}},\n  \"debut\": \"{{dernierCreneau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "409 Annuler un rendez-vous déjà annulé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Seul un rendez-vous en attente peut être annulé.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousId}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousId}}",
+                "annuler"
+              ]
+            }
+          }
+        },
+        {
+          "name": "201 Publier un service au délai d’annulation de 30 jours",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('serviceDelaiId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Mise en plis\",\n  \"prix\": 25,\n  \"categorieId\": {{categorieCoiffureId}},\n  \"duree\": 30,\n  \"delaiAnnulation\": 43200\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "201 Réserver ce service mardi à 12 h 30",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const debut = new Date(pm.collectionVariables.get('premierCreneau'));",
+                  "pm.collectionVariables.set('debutEssai', new Date(debut.getTime() + 30 * 60000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rendezVousDelaiId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": {{serviceDelaiId}},\n  \"debut\": \"{{debutEssai}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Le client annule après le délai d’annulation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "// Mardi est dans moins de 30 jours : le délai d’annulation de 43 200 minutes (720 h) est dépassé.",
+                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Ce service s’annule au moins 720 h à l’avance.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousDelaiId}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousDelaiId}}",
+                "annuler"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 L’entreprise peut encore l’annuler",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le statut est annule', () => pm.expect(pm.response.json().statut).to.eql('annule'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousDelaiId}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousDelaiId}}",
+                "annuler"
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Confirmer le rendez-vous d’une autre entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Ce rendez-vous appartient à une autre entreprise.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousBId}}/confirmer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousBId}}",
+                "confirmer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Client qui confirme son rendez-vous",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousBId}}/confirmer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousBId}}",
+                "confirmer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 L’entreprise confirme le rendez-vous",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le statut est confirme', () => pm.expect(pm.response.json().statut).to.eql('confirme'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousBId}}/confirmer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousBId}}",
+                "confirmer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "409 Confirmer un rendez-vous annulé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Seul un rendez-vous en attente peut être confirmé.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousId}}/confirmer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousId}}",
+                "confirmer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "409 Le client annule un rendez-vous confirmé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Seul un rendez-vous en attente peut être annulé.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousBId}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousBId}}",
+                "annuler"
+              ]
+            }
+          }
+        },
+        {
+          "name": "409 L’entreprise annule un rendez-vous confirmé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousBId}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousBId}}",
+                "annuler"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Un rendez-vous de démo passé est terminé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le statut est termine', () => pm.expect(pm.response.json().statut).to.eql('termine'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "409 Confirmer un rendez-vous terminé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}/confirmer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}",
+                "confirmer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "409 Annuler un rendez-vous terminé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}",
+                "annuler"
+              ]
+            }
+          }
+        },
+        {
+          "name": "404 Annuler un rendez-vous inconnu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/999999/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "999999",
+                "annuler"
+              ]
+            }
+          }
+        },
+        {
+          "name": "401 Annuler sans jeton",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousBId}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousBId}}",
+                "annuler"
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -6259,6 +7409,61 @@
     },
     {
       "key": "deuxiemeServiceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rendezVousAdulteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rendezVousTermineId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rendezVousBId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "serviceDelaiId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rendezVousDelaiId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "jour32",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rendezVousAttenteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "debutBlocage",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "courrielReactivation",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "compteReactivationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenReactivation",
       "value": "",
       "type": "string"
     }
