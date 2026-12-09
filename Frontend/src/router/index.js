@@ -76,6 +76,12 @@ const router = createRouter({
       meta: { requiresAuth: true, roles: ['entreprise'], titre: 'Mes horaires' },
     },
     {
+      path: '/entreprise/calendrier',
+      name: 'calendrier',
+      component: () => import('@/views/CalendrierView.vue'),
+      meta: { requiresAuth: true, roles: ['entreprise'], titre: 'Mon calendrier' },
+    },
+    {
       path: '/admin',
       name: 'admin-accueil',
       component: () => import('@/views/AdminAccueilView.vue'),
