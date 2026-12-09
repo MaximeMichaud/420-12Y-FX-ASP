@@ -39,6 +39,7 @@ function demanderRetrait(service) {
 }
 
 // Retirer met actif à false : le service reste dans la liste, marqué « Retiré ».
+// L’API répond 409 s’il a des rendez-vous à venir : le message s’affiche dans la modale.
 async function retirer() {
   retraitEnCours.value = true
   try {
@@ -132,7 +133,7 @@ async function retirer() {
       :en-cours="retraitEnCours"
       @confirmer="retirer"
     >
-      <p>« {{ cible.nom }} » ne sera plus offert aux clients. Les rendez-vous déjà pris sont gardés.</p>
+      <p>« {{ cible.nom }} » ne sera plus offert aux clients. Un service qui a des rendez-vous à venir ne peut pas être retiré.</p>
       <p class="mb-0">Seul l’administrateur peut remettre en ligne un service retiré.</p>
       <div v-if="erreurRetrait" class="alert alert-danger mt-3 mb-0" role="alert">{{ erreurRetrait }}</div>
     </ModaleConfirmation>
