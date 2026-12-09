@@ -1,8 +1,10 @@
 import { Router } from 'express'
-import { Indisponibilite } from '../models/index.js'
+import { Op } from 'sequelize'
+import { sequelize, Indisponibilite, RendezVous, Service } from '../models/index.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { entrepriseConnectee } from '../utils/comptes.js'
 import HttpError from '../utils/HttpError.js'
+import { terminerEchus } from '../utils/statuts.js'
 import { estVide, erreurTexte, lireIdentifiant, rejeterInvalides } from '../utils/validation.js'
 
 const router = Router()
@@ -23,7 +25,7 @@ router.get('/', async (req, res) => {
   res.json(await Indisponibilite.findAll({ where: { entrepriseId: entreprise.id }, order: [['debut', 'ASC']] }))
 })
 
-// Un blocage n’annule pas les rendez-vous déjà pris : il retire seulement les créneaux libres de sa période.
+// Un blocage retire les créneaux libres de sa période et annule les rendez-vous déjà pris, même confirmés.
 router.post('/', async (req, res) => {
   const { debut, fin, motif } = req.body ?? {}
   rejeterInvalides({
@@ -33,14 +35,34 @@ router.post('/', async (req, res) => {
   })
   rejeterInvalides({ fin: new Date(fin) > new Date(debut) ? null : 'La fin doit être après le début.' })
 
+  // Avant d’annuler : un rendez-vous dont la fin est passée devient terminé et n’est donc pas touché.
+  await terminerEchus()
   const entreprise = await entrepriseConnectee(req)
-  const blocage = await Indisponibilite.create({
-    entrepriseId: entreprise.id,
-    debut: new Date(debut),
-    fin: new Date(fin),
-    motif: estVide(motif) ? null : motif.trim(),
+  const services = await Service.findAll({ where: { entrepriseId: entreprise.id }, attributes: ['id'] })
+  const periode = { debut: new Date(debut), fin: new Date(fin) }
+  // Le blocage et les annulations réussissent ensemble ou pas du tout.
+  const resultat = await sequelize.transaction(async (transaction) => {
+    const blocage = await Indisponibilite.create(
+      { entrepriseId: entreprise.id, ...periode, motif: estVide(motif) ? null : motif.trim() },
+      { transaction },
+    )
+    // Même règle de chevauchement que pour les créneaux : le rendez-vous commence avant la fin du blocage et finit après son début.
+    // update renvoie le nombre de lignes changées.
+    const [rendezVousAnnules] = await RendezVous.update(
+      { statut: 'annule' },
+      {
+        where: {
+          serviceId: services.map((service) => service.id),
+          statut: ['en_attente', 'confirme'],
+          debut: { [Op.lt]: periode.fin },
+          fin: { [Op.gt]: periode.debut },
+        },
+        transaction,
+      },
+    )
+    return { ...blocage.toJSON(), rendezVousAnnules }
   })
-  res.status(201).json(blocage)
+  res.status(201).json(resultat)
 })
 
 router.delete('/:id', async (req, res) => {
