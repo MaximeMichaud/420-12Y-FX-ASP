@@ -1,4 +1,5 @@
 <script setup>
+import NoteMoyenne from './NoteMoyenne.vue'
 import { formaterPrix } from '@/utils/validation'
 
 defineProps({ service: { type: Object, required: true } })
@@ -13,9 +14,9 @@ defineProps({ service: { type: Object, required: true } })
       <div class="mt-auto d-flex flex-wrap justify-content-between gap-2">
         <span><span class="fw-semibold">{{ formaterPrix(service.prix) }}</span> · {{ service.duree }} min</span>
         <!-- La note est celle du service, jamais une moyenne de toute l’entreprise. -->
-        <span class="small text-body-secondary">{{ service.noteMoyenne === null ? 'Aucun avis' : `Note : ${service.noteMoyenne} / 5` }}</span>
+        <NoteMoyenne :moyenne="service.noteMoyenne" :nombre="service.nombreAvis" />
       </div>
-      <!-- Place pour un bouton, par exemple « Voir les créneaux » sur la fiche publique. -->
+      <!-- Place pour des boutons, par exemple « Voir les créneaux » sur la fiche publique. -->
       <slot />
     </div>
   </article>

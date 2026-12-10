@@ -1,12 +1,15 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import AvisList from '@/components/AvisList.vue'
 import CreneauxPicker from '@/components/CreneauxPicker.vue'
 import LogoEntreprise from '@/components/LogoEntreprise.vue'
+import NoteMoyenne from '@/components/NoteMoyenne.vue'
 import ReservationConfirm from '@/components/ReservationConfirm.vue'
 import ServiceCard from '@/components/ServiceCard.vue'
 import PageIntrouvableView from '@/views/PageIntrouvableView.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useAvisStore } from '@/stores/avis'
 import { useEntreprisesStore } from '@/stores/entreprises'
 import { lireErreur } from '@/utils/erreurs'
 import { JOURS, ORDRE_JOURS, formaterHeure, formaterJour, heureDe } from '@/utils/horaires'
@@ -19,8 +22,11 @@ const message = ref('')
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const avisStore = useAvisStore()
 const creneauChoisi = ref(null)
 const succes = ref('')
+// Le service dont on lit les avis : un seul à la fois, affiché sous les services.
+const serviceAvis = ref(null)
 // Seul un client réserve : un visiteur passe d’abord par la connexion ; une entreprise ou un admin consulte seulement.
 const peutReserver = computed(() => !auth.estConnecte || auth.role === 'client')
 
@@ -37,6 +43,18 @@ async function voirCreneaux(service) {
   succes.value = ''
   await router.replace({ query: { service: service.id } })
   defiler('titre-creneaux')
+}
+
+// Tout le monde peut lire les avis, même sans compte.
+async function voirAvis(service) {
+  message.value = ''
+  try {
+    await avisStore.chargerDuService(service.id)
+    serviceAvis.value = service
+    defiler('titre-avis')
+  } catch (erreur) {
+    message.value = lireErreur(erreur).message
+  }
 }
 
 // Un visiteur se connecte d’abord, puis revient sur les créneaux du même service.
@@ -114,14 +132,23 @@ onMounted(async () => {
           <div class="row row-cols-1 row-cols-md-2 g-3">
             <div v-for="service in entreprises.fiche.services" :key="service.id" class="col">
               <ServiceCard :service="service">
-                <button
-                  v-if="peutReserver"
-                  type="button"
-                  class="btn btn-sm mt-2"
-                  :class="service.id === serviceChoisi?.id ? 'btn-primary' : 'btn-outline-primary'"
-                  :aria-pressed="service.id === serviceChoisi?.id"
-                  @click="voirCreneaux(service)"
-                >Voir les créneaux</button>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  <button
+                    v-if="peutReserver"
+                    type="button"
+                    class="btn btn-sm"
+                    :class="service.id === serviceChoisi?.id ? 'btn-primary' : 'btn-outline-primary'"
+                    :aria-pressed="service.id === serviceChoisi?.id"
+                    @click="voirCreneaux(service)"
+                  >Voir les créneaux</button>
+                  <button
+                    v-if="service.nombreAvis"
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    :aria-label="`Voir les avis sur ${service.nom}`"
+                    @click="voirAvis(service)"
+                  >Voir les avis</button>
+                </div>
               </ServiceCard>
             </div>
           </div>
@@ -139,6 +166,12 @@ onMounted(async () => {
             @retour="creneauChoisi = null"
           />
           <CreneauxPicker v-else-if="peutReserver && serviceChoisi" :service="serviceChoisi" class="mt-4" @choisir="choisirCreneau" />
+
+          <section v-if="serviceAvis" class="mt-4" aria-labelledby="titre-avis">
+            <h2 id="titre-avis" class="h5">Avis : {{ serviceAvis.nom }}</h2>
+            <p><NoteMoyenne :moyenne="avisStore.duService.moyenne" :nombre="avisStore.duService.nombre" /></p>
+            <AvisList :avis="avisStore.duService.avis" />
+          </section>
         </section>
       </div>
     </template>
