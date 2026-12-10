@@ -118,6 +118,12 @@ const router = createRouter({
       meta: { requiresAuth: true, roles: ['admin'], titre: 'Catégories' },
     },
     {
+      path: '/admin/moderation',
+      name: 'admin-moderation',
+      component: () => import('@/views/ModerationView.vue'),
+      meta: { requiresAuth: true, roles: ['admin'], titre: 'Modération' },
+    },
+    {
       path: '/profil',
       name: 'profil',
       component: () => import('@/views/ProfilView.vue'),

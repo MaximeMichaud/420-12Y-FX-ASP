@@ -60,6 +60,30 @@ export const useAdminStore = defineStore('admin', () => {
     await listerCategories()
   }
 
+  // Modération : l’API ne permet de changer que actif, pour un service comme pour un avis.
+  const services = ref([])
+  const avis = ref([])
+
+  async function listerServices() {
+    const { data } = await api.get('/admin/services')
+    services.value = data
+  }
+
+  async function changerService(id, actif) {
+    await api.patch(`/admin/services/${id}`, { actif })
+    await listerServices()
+  }
+
+  async function listerAvis() {
+    const { data } = await api.get('/admin/avis')
+    avis.value = data
+  }
+
+  async function changerAvis(id, actif) {
+    await api.patch(`/admin/avis/${id}`, { actif })
+    await listerAvis()
+  }
+
   return {
     utilisateurs,
     lister,
@@ -72,5 +96,11 @@ export const useAdminStore = defineStore('admin', () => {
     creerCategorie,
     modifierCategorie,
     supprimerCategorie,
+    services,
+    listerServices,
+    changerService,
+    avis,
+    listerAvis,
+    changerAvis,
   }
 })
