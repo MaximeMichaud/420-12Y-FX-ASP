@@ -107,7 +107,7 @@ function soumettre() {
         id="client-adresse"
         v-model="client.adresse"
         label="Adresse"
-        autocomplete="street-address"
+        autocomplete="address-line1"
         aide="Localisée par Nominatim · © les contributeurs d’OpenStreetMap"
         :erreur="erreurs['client.adresse']"
       />

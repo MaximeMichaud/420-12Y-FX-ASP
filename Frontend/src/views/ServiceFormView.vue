@@ -24,7 +24,7 @@ const CHAMPS_MINUTES = [
 // Durée et délais commencent aux valeurs par défaut de l’API : 45 min, 4 h et 2 h.
 const service = reactive({
   nom: '',
-  categorieId: null,
+  categorieId: '',
   prix: '',
   duree: 45,
   delaiReservation: 240,
@@ -115,7 +115,7 @@ async function enregistrer() {
             :aria-invalid="erreurs.categorieId ? 'true' : undefined"
             :aria-describedby="erreurs.categorieId ? 'service-categorie-erreur' : undefined"
           >
-            <option :value="null" disabled>Choisir une catégorie</option>
+            <option value="" disabled>Choisir une catégorie</option>
             <option v-for="categorie in services.categories" :key="categorie.id" :value="categorie.id">{{ categorie.nom }}</option>
           </select>
           <div v-if="erreurs.categorieId" id="service-categorie-erreur" class="invalid-feedback">{{ erreurs.categorieId }}</div>

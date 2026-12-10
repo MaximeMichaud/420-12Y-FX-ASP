@@ -18,8 +18,8 @@ const emit = defineEmits(['page', 'taille'])
     <span class="text-body-secondary">{{ total }} résultat{{ total > 1 ? 's' : '' }}</span>
     <div class="d-flex align-items-center gap-2 ms-sm-auto">
       <label for="par-page" class="form-label mb-0">Par page</label>
-      <select id="par-page" class="form-select w-auto" :value="parPage" @change="emit('taille', Number($event.target.value))">
-        <option v-for="taille in TAILLES" :key="taille" :value="taille">{{ taille }}</option>
+      <select id="par-page" class="form-select w-auto" @change="emit('taille', Number($event.target.value))">
+        <option v-for="taille in TAILLES" :key="taille" :value="taille" :selected="taille === parPage">{{ taille }}</option>
       </select>
     </div>
   </nav>
