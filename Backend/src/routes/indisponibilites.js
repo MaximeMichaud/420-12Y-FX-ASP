@@ -1,9 +1,10 @@
 import { Router } from 'express'
 import { Op } from 'sequelize'
-import { sequelize, Indisponibilite, RendezVous, Service } from '../models/index.js'
+import { sequelize, Client, Indisponibilite, RendezVous, Service } from '../models/index.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { entrepriseConnectee } from '../utils/comptes.js'
 import HttpError from '../utils/HttpError.js'
+import { decrire, notifier } from '../utils/notifications.js'
 import { terminerEchus } from '../utils/statuts.js'
 import { estVide, erreurTexte, lireIdentifiant, rejeterInvalides } from '../utils/validation.js'
 
@@ -38,29 +39,30 @@ router.post('/', async (req, res) => {
   // Avant d’annuler : un rendez-vous dont la fin est passée devient terminé et n’est donc pas touché.
   await terminerEchus()
   const entreprise = await entrepriseConnectee(req)
-  const services = await Service.findAll({ where: { entrepriseId: entreprise.id }, attributes: ['id'] })
   const periode = { debut: new Date(debut), fin: new Date(fin) }
-  // Le blocage et les annulations réussissent ensemble ou pas du tout.
+  // Le blocage, les annulations et leurs notifications réussissent ensemble ou pas du tout.
   const resultat = await sequelize.transaction(async (transaction) => {
     const blocage = await Indisponibilite.create(
       { entrepriseId: entreprise.id, ...periode, motif: estVide(motif) ? null : motif.trim() },
       { transaction },
     )
     // Même règle de chevauchement que pour les créneaux : le rendez-vous commence avant la fin du blocage et finit après son début.
-    // update renvoie le nombre de lignes changées.
-    const [rendezVousAnnules] = await RendezVous.update(
-      { statut: 'annule' },
-      {
-        where: {
-          serviceId: services.map((service) => service.id),
-          statut: 'confirme',
-          debut: { [Op.lt]: periode.fin },
-          fin: { [Op.gt]: periode.debut },
-        },
-        transaction,
-      },
-    )
-    return { ...blocage.toJSON(), rendezVousAnnules }
+    const touches = await RendezVous.findAll({
+      where: { statut: 'confirme', debut: { [Op.lt]: periode.fin }, fin: { [Op.gt]: periode.debut } },
+      include: [
+        // Le where sur le service ne garde que les rendez-vous de cette entreprise.
+        { model: Service, as: 'service', attributes: ['nom'], where: { entrepriseId: entreprise.id } },
+        { model: Client, as: 'client', attributes: ['userId'] },
+      ],
+      transaction,
+    })
+    // Chaque client touché est averti dans sa cloche.
+    for (const rendezVous of touches) {
+      await rendezVous.update({ statut: 'annule' }, { transaction })
+      const message = `${entreprise.nom} a annulé votre rendez-vous : ${decrire(rendezVous.service.nom, rendezVous.debut)}.`
+      await notifier(rendezVous.client.userId, 'annulation', message, rendezVous.id, transaction)
+    }
+    return { ...blocage.toJSON(), rendezVousAnnules: touches.length }
   })
   res.status(201).json(resultat)
 })
