@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { Op } from 'sequelize'
 import { authentifier } from '../middlewares/auth.js'
 import { Categorie, Disponibilite, Entreprise, Service, User } from '../models/index.js'
+import { notesParService } from '../utils/avis.js'
 import { clientConnecte } from '../utils/comptes.js'
 import { obtenirZoneCarree } from '../utils/distance.js'
 import HttpError from '../utils/HttpError.js'
@@ -102,12 +103,17 @@ router.get('/:id', async (req, res) => {
     }),
   ])
 
+  // Chaque service a sa propre note, jamais l’entreprise. Sans avis actif, la note est null.
+  const notes = await notesParService(services.map((service) => service.id))
   const { utilisateur, ...fiche } = entreprise.toJSON()
   res.json({
     ...fiche,
     disponibilites,
-    // Chaque service a sa propre note, jamais l’entreprise. Les avis n’existent pas encore : aucune note pour l’instant.
-    services: services.map((service) => ({ ...service.toJSON(), noteMoyenne: null })),
+    services: services.map((service) => ({
+      ...service.toJSON(),
+      noteMoyenne: notes[service.id]?.moyenne ?? null,
+      nombreAvis: notes[service.id]?.nombre ?? 0,
+    })),
   })
 })
 

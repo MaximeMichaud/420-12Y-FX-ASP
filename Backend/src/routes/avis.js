@@ -1,7 +1,9 @@
 import { Router } from 'express'
 import { Avis, RendezVous } from '../models/index.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
+import { notesParService } from '../utils/avis.js'
 import { clientConnecte } from '../utils/comptes.js'
+import { serviceOffert } from '../utils/creneaux.js'
 import HttpError from '../utils/HttpError.js'
 import { terminerEchus } from '../utils/statuts.js'
 import { estVide, erreurTexte, lireIdentifiant, rejeterInvalides } from '../utils/validation.js'
@@ -44,6 +46,20 @@ router.patch('/avis/:id', authentifier, autoriser('client'), async (req, res) =>
   if (avis.rendezVous.clientId !== client.id) throw new HttpError(403, 'Cet avis appartient à un autre client.')
   await avis.update(validerAvis(req.body))
   res.json(avis)
+})
+
+// Public : la note moyenne d’un service et ses avis actifs, les plus récents d’abord.
+router.get('/services/:id/avis', async (req, res) => {
+  const service = await serviceOffert(lireIdentifiant(req.params.id, 'Service introuvable.'))
+  const avis = await Avis.findAll({
+    where: { actif: true },
+    attributes: ['id', 'note', 'commentaire', 'createdAt'],
+    // Le where sur le rendez-vous ne garde que les avis de ce service.
+    include: { model: RendezVous, as: 'rendezVous', attributes: [], where: { serviceId: service.id } },
+    order: [['id', 'DESC']],
+  })
+  const notes = await notesParService([service.id])
+  res.json({ moyenne: notes[service.id]?.moyenne ?? null, nombre: avis.length, avis })
 })
 
 export default router
