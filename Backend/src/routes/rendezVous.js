@@ -5,6 +5,7 @@ import { authentifier, autoriser } from '../middlewares/auth.js'
 import { clientConnecte, entrepriseConnectee } from '../utils/comptes.js'
 import { MINUTE, aHeure, periodesOccupees, serviceOffert } from '../utils/creneaux.js'
 import HttpError from '../utils/HttpError.js'
+import { decrire, notifier } from '../utils/notifications.js'
 import { terminerEchus } from '../utils/statuts.js'
 import { estVide, lireIdentifiant, rejeterInvalides } from '../utils/validation.js'
 
@@ -42,10 +43,14 @@ router.post('/', authentifier, autoriser('client'), async (req, res) => {
   const rendezVous = await sequelize.transaction(async (transaction) => {
     // Verrou sur l’entreprise, commune à tous ses services : deux réservations simultanées chez elle passent l’une après l’autre.
     // Si leurs heures se chevauchent, la deuxième voit le rendez-vous de la première et reçoit 409.
-    await Entreprise.findByPk(service.entrepriseId, { lock: transaction.LOCK.UPDATE, transaction })
+    const entreprise = await Entreprise.findByPk(service.entrepriseId, { lock: transaction.LOCK.UPDATE, transaction })
     const occupees = await periodesOccupees(service.entrepriseId, date, fin, transaction)
     if (occupees.length > 0) throw new HttpError(409, 'Ce créneau n’est plus libre. Choisissez-en un autre.')
-    return RendezVous.create({ clientId: client.id, serviceId: service.id, debut: date, fin }, { transaction })
+    const cree = await RendezVous.create({ clientId: client.id, serviceId: service.id, debut: date, fin }, { transaction })
+    // L’entreprise est avertie dans sa cloche. Dans la même transaction : pas de rendez-vous sans son alerte.
+    const message = `Nouveau rendez-vous : ${decrire(service.nom, date)}, avec ${client.prenom} ${client.nom}.`
+    await notifier(entreprise.userId, 'reservation', message, cree.id, transaction)
+    return cree
   })
   res.status(201).json(rendezVous)
 })
@@ -55,9 +60,9 @@ const SERVICE_ET_ENTREPRISE = {
   model: Service,
   as: 'service',
   attributes: ['id', 'nom', 'prix', 'duree', 'delaiAnnulation'],
-  include: { model: Entreprise, as: 'entreprise', attributes: ['id', 'nom', 'adresse'] },
+  include: { model: Entreprise, as: 'entreprise', attributes: ['id', 'userId', 'nom', 'adresse'] },
 }
-const CLIENT = { model: Client, as: 'client', attributes: ['id', 'prenom', 'nom'] }
+const CLIENT = { model: Client, as: 'client', attributes: ['id', 'userId', 'prenom', 'nom'] }
 
 // Le compte vient du jeton : un client ne voit que ses rendez-vous, une entreprise que ceux de ses services.
 // À venir : la fin n’est pas passée, les plus proches d’abord. Passés : les plus récents d’abord.
@@ -130,6 +135,14 @@ router.patch('/:id/annuler', authentifier, autoriser('client', 'entreprise'), as
     throw new HttpError(422, `Ce service s’annule au moins ${duree(delai)} à l’avance.`)
   }
   await rendezVous.update({ statut: 'annule' })
+  // L’autre partie est avertie dans sa cloche : l’entreprise si le client annule, le client si l’entreprise annule.
+  const { service, client } = rendezVous
+  const description = decrire(service.nom, rendezVous.debut)
+  if (partie === 'client') {
+    await notifier(service.entreprise.userId, 'annulation', `${client.prenom} ${client.nom} a annulé son rendez-vous : ${description}.`, rendezVous.id)
+  } else {
+    await notifier(client.userId, 'annulation', `${service.entreprise.nom} a annulé votre rendez-vous : ${description}.`, rendezVous.id)
+  }
   res.json(rendezVous)
 })
 
