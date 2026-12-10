@@ -4906,6 +4906,330 @@
               ]
             }
           }
+        },
+        {
+          "name": "200 Première page : 6 entreprises par défaut",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const { entreprises, total, page, pages } = pm.response.json();",
+                  "pm.test('6 entreprises sur la page 1', () => pm.expect([entreprises.length, page]).to.eql([6, 1]));",
+                  "pm.test('Le total compte toutes les entreprises, pas seulement la page', () => pm.expect(total).to.be.at.least(30));",
+                  "pm.test('Le nombre de pages vient du total', () => pm.expect(pages).to.eql(Math.ceil(total / 6)));",
+                  "pm.collectionVariables.set('idsPremierePage', JSON.stringify(entreprises.map((e) => e.id)));",
+                  "pm.collectionVariables.set('dernierNomPremierePage', entreprises[5].nom);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Deuxième page : la suite, sans répétition",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const { entreprises, page } = pm.response.json();",
+                  "const dejaVues = JSON.parse(pm.collectionVariables.get('idsPremierePage'));",
+                  "pm.test('6 autres entreprises sur la page 2', () => pm.expect([entreprises.length, page, entreprises.filter((e) => dejaVues.includes(e.id)).length]).to.eql([6, 2, 0]));",
+                  "pm.test('Elles suivent la page 1 dans l’ordre des noms', () => pm.expect(entreprises[0].nom.localeCompare(pm.collectionVariables.get('dernierNomPremierePage'), 'fr')).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?page=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Douze par page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const { entreprises, total, pages } = pm.response.json();",
+                  "pm.test('12 entreprises et moins de pages', () => pm.expect([entreprises.length, pages]).to.eql([12, Math.ceil(total / 12)]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?parPage=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "parPage",
+                  "value": "12"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 La recherche et le tri passent avant le découpage",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const { entreprises, total, pages } = pm.response.json();",
+                  "pm.test('Une seule entreprise, trouvée par la recherche', () => pm.expect(entreprises.map((e) => e.nom.includes('Garage'))).to.eql([true]));",
+                  "pm.test('Le total et les pages comptent seulement les résultats de la recherche', () => { pm.expect(total).to.be.within(2, 29); pm.expect(pages).to.eql(total); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?q=garage&tri=prix_asc&parPage=1&page=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "garage"
+                },
+                {
+                  "key": "tri",
+                  "value": "prix_asc"
+                },
+                {
+                  "key": "parPage",
+                  "value": "1"
+                },
+                {
+                  "key": "page",
+                  "value": "2"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Une page après la dernière est vide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const { entreprises, total, page } = pm.response.json();",
+                  "pm.test('Aucune entreprise, mais le total reste', () => { pm.expect(entreprises).to.eql([]); pm.expect(page).to.eql(9999); pm.expect(total).to.be.at.least(30); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?page=9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "9999"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Page 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur page', () => pm.expect(pm.response.json().erreurs).to.have.property('page'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?page=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Page qui n’est pas un nombre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur page', () => pm.expect(pm.response.json().erreurs).to.have.property('page'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?page=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "abc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Aucune entreprise par page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur parPage', () => pm.expect(pm.response.json().erreurs).to.have.property('parPage'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?parPage=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "parPage",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Plus de 50 par page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur parPage', () => pm.expect(pm.response.json().erreurs).to.have.property('parPage'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?parPage=51",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "parPage",
+                  "value": "51"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -12158,6 +12482,14 @@
     },
     {
       "key": "serviceModereId",
+      "value": ""
+    },
+    {
+      "key": "idsPremierePage",
+      "value": ""
+    },
+    {
+      "key": "dernierNomPremierePage",
       "value": ""
     }
   ]
