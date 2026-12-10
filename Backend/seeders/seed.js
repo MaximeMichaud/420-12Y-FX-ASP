@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt'
-import { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, RendezVous } from '../src/models/index.js'
+import { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, RendezVous, Avis } from '../src/models/index.js'
 import autresEntreprises from './entreprises.js'
 
 // Comme dans server.js : les heures des rendez-vous sont celles du Québec, même dans Docker (UTC).
@@ -115,10 +115,12 @@ const comptes = [
 ]
 
 // Jour : nombre de jours à partir d’aujourd’hui (négatif = passé). Les trois statuts sont représentés.
+// avis : l’appréciation laissée par le client. Le premier rendez-vous d’Alice n’en a pas : elle peut le noter pendant une démonstration.
 const rendezVous = [
   { client: 'a@example.com', entreprise: 'ent1@example.com', service: 'Changement d’huile', jour: -14, heure: '09:00', statut: 'termine' },
-  { client: 'b@example.com', entreprise: 'ent2@example.com', service: 'Coupe femme', jour: -10, heure: '10:00', statut: 'termine' },
-  { client: 'a@example.com', entreprise: 'ent3@example.com', service: 'Permutation des pneus', jour: -7, heure: '13:00', statut: 'termine' },
+  { client: 'b@example.com', entreprise: 'ent2@example.com', service: 'Coupe femme', jour: -10, heure: '10:00', statut: 'termine', avis: { note: 4, commentaire: 'Belle coupe, mais un peu d’attente à l’arrivée.' } },
+  // Avis désactivé par l’administrateur : il ne compte pas dans la moyenne et n’est plus affiché.
+  { client: 'a@example.com', entreprise: 'ent3@example.com', service: 'Permutation des pneus', jour: -7, heure: '13:00', statut: 'termine', avis: { note: 1, commentaire: 'Des incompétents, n’y allez surtout pas !', actif: false } },
   { client: 'b@example.com', entreprise: 'ent1@example.com', service: 'Pose de pneus d’hiver', jour: -5, heure: '14:00', statut: 'annule' },
   { client: 'a@example.com', entreprise: 'ent2@example.com', service: 'Manucure', jour: 2, heure: '11:00', statut: 'annule' },
   { client: 'b@example.com', entreprise: 'ent1@example.com', service: 'Coupe homme', jour: 3, heure: '10:00', statut: 'confirme' },
@@ -127,6 +129,9 @@ const rendezVous = [
   { client: 'b@example.com', entreprise: 'ent3@example.com', service: 'Inspection avant achat', jour: 7, heure: '10:00', statut: 'confirme' },
   { client: 'a@example.com', entreprise: 'ent2@example.com', service: 'Coupe femme', jour: 9, heure: '15:00', statut: 'confirme' },
   { client: 'b@example.com', entreprise: 'ent3@example.com', service: 'Changement d’huile', jour: 11, heure: '08:00', statut: 'confirme' },
+  // Ajoutés à la fin : les rendez-vous ci-dessus gardent leurs identifiants. Deux avis pour la Coupe femme : sa moyenne est 4,5.
+  { client: 'b@example.com', entreprise: 'ent1@example.com', service: 'Changement d’huile', jour: -21, heure: '10:30', statut: 'termine', avis: { note: 5, commentaire: 'Rapide et bien fait.' } },
+  { client: 'a@example.com', entreprise: 'ent2@example.com', service: 'Coupe femme', jour: -17, heure: '14:00', statut: 'termine', avis: { note: 5 } },
 ]
 
 // Avance au besoin jusqu’à un mardi, mercredi, jeudi ou vendredi : les trois entreprises de ces rendez-vous sont alors ouvertes.
@@ -179,14 +184,13 @@ for (const { client, entreprise, services, horaires, ...compte } of comptes) {
 // Les dates dépendent du jour du lancement : les rendez-vous sont créés seulement si la table est vide,
 // sinon chaque relance en ajouterait de nouveaux.
 if ((await RendezVous.count()) === 0) {
-  await RendezVous.bulkCreate(
-    rendezVous.map(({ client, entreprise, service, jour, heure, statut }) => {
-      const choisi = servicesCrees[entreprise][service]
-      const debut = dateDemo(jour, heure)
-      // Comme POST /api/rendez-vous : fin = début + durée du service.
-      return { clientId: clients[client].id, serviceId: choisi.id, debut, fin: new Date(debut.getTime() + choisi.duree * 60000), statut }
-    }),
-  )
+  for (const { client, entreprise, service, jour, heure, statut, avis } of rendezVous) {
+    const choisi = servicesCrees[entreprise][service]
+    const debut = dateDemo(jour, heure)
+    // Comme POST /api/rendez-vous : fin = début + durée du service.
+    const cree = await RendezVous.create({ clientId: clients[client].id, serviceId: choisi.id, debut, fin: new Date(debut.getTime() + choisi.duree * 60000), statut })
+    if (avis) await Avis.create({ ...avis, rendezVousId: cree.id })
+  }
 }
 
 console.log('Données de démonstration prêtes.')
