@@ -130,4 +130,34 @@ router.delete('/categories/:id', async (req, res) => {
   res.status(204).end()
 })
 
+// La modération change seulement actif : tout autre champ envoyé donne 422.
+function lireActif(corps) {
+  const { actif, ...autres } = corps ?? {}
+  const erreurs = { actif: typeof actif === 'boolean' ? null : 'Valeur attendue : true ou false.' }
+  for (const champ in autres) erreurs[champ] = 'Ce champ ne peut pas être modifié.'
+  rejeterInvalides(erreurs)
+  return actif
+}
+
+// L’admin voit tous les services, actifs ou non, avec leur entreprise et leur catégorie.
+router.get('/services', async (_req, res) => {
+  const services = await Service.findAll({
+    attributes: ['id', 'nom', 'prix', 'actif'],
+    include: [
+      { model: Entreprise, as: 'entreprise', attributes: ['id', 'nom'] },
+      { model: Categorie, as: 'categorie', attributes: ['id', 'nom'] },
+    ],
+    order: [['entreprise', 'nom', 'ASC'], ['nom', 'ASC']],
+  })
+  res.json(services)
+})
+
+// Un service désactivé n’est plus listé ni réservable ; ses rendez-vous existants restent. Rien n’est supprimé : l’admin peut le réactiver.
+router.patch('/services/:id', async (req, res) => {
+  const service = await Service.findByPk(lireIdentifiant(req.params.id, 'Service introuvable.'))
+  if (!service) throw new HttpError(404, 'Service introuvable.')
+  await service.update({ actif: lireActif(req.body) })
+  res.json(service)
+})
+
 export default router
