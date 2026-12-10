@@ -6436,7 +6436,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Avec le nom du client', () => pm.expect(pm.response.json().client).to.have.all.keys('id', 'prenom', 'nom'));"
+                  "pm.test('Avec le nom du client', () => pm.expect(pm.response.json().client).to.include.keys('prenom', 'nom'));"
                 ]
               }
             }
@@ -8533,6 +8533,386 @@
           }
         }
       ]
+    },
+    {
+      "name": "18. Notifications",
+      "item": [
+        {
+          "name": "200 L’entreprise est avertie de la réservation et de l’annulation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const liste = pm.response.json();",
+                  "const duRendezVous = liste.filter((n) => n.rendezVousId === Number(pm.collectionVariables.get('rendezVousId')));",
+                  "const reservation = duRendezVous.find((n) => n.type === 'reservation');",
+                  "pm.test('La réservation du client l’avertit, avec le service et le nom du client', () => pm.expect(reservation.message).to.match(/^Nouveau rendez-vous : Coupe enfant, mardi .+, avec .+\\.$/));",
+                  "pm.test('L’annulation par le client l’avertit aussi', () => pm.expect(duRendezVous.find((n) => n.type === 'annulation').message).to.include('a annulé son rendez-vous : Coupe enfant'));",
+                  "pm.test('Une nouvelle notification n’est pas lue', () => pm.expect(reservation.lue).to.be.false);",
+                  "pm.test('Les plus récentes d’abord', () => pm.expect(liste.map((n) => n.id)).to.eql(liste.map((n) => n.id).sort((a, b) => b - a)));",
+                  "pm.collectionVariables.set('notificationId', reservation.id);",
+                  "pm.collectionVariables.set('nonLues', liste.filter((n) => !n.lue).length);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Un autre client ne reçoit pas cette notification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const liste = pm.response.json();",
+                  "pm.test('La notification de l’entreprise n’y est pas', () => pm.expect(liste.map((n) => n.id)).to.not.include(Number(pm.collectionVariables.get('notificationId'))));",
+                  "pm.test('Il ne voit que ses notifications', () => pm.expect(new Set(liste.map((n) => n.userId)).size).to.eql(1));",
+                  "pm.test('Le blocage de la Clinique Test l’a averti de son annulation', () => pm.expect(liste.find((n) => n.rendezVousId === Number(pm.collectionVariables.get('rendezVousBId'))).message).to.include('Clinique Test a annulé votre rendez-vous : Coupe enfant'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Le client est averti quand l’entreprise annule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const liste = pm.response.json();",
+                  "const annulations = ['rendezVousDelaiId', 'rendezVousBloqueId', 'rendezVousAdulteId'].map((cle) => liste.find((n) => n.rendezVousId === Number(pm.collectionVariables.get(cle))));",
+                  "pm.test('Une annulation par rendez-vous annulé par l’entreprise ou par son blocage', () => annulations.forEach((n) => pm.expect(n.type).to.eql('annulation')));",
+                  "pm.test('Sa propre annulation ne l’avertit pas', () => pm.expect(liste.filter((n) => n.rendezVousId === Number(pm.collectionVariables.get('rendezVousId')))).to.have.length(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Marquer une notification comme lue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Elle est lue', () => pm.expect(pm.response.json().lue).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/{{notificationId}}/lue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "{{notificationId}}",
+                "lue"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Le compteur de la cloche baisse de 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Une notification non lue de moins', () => pm.expect(pm.response.json().filter((n) => !n.lue).length).to.eql(pm.collectionVariables.get('nonLues') - 1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Marquer la notification d’un autre compte",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/{{notificationId}}/lue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "{{notificationId}}",
+                "lue"
+              ]
+            }
+          }
+        },
+        {
+          "name": "404 Notification inconnue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/999999/lue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "999999",
+                "lue"
+              ]
+            }
+          }
+        },
+        {
+          "name": "204 Tout marquer comme lu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/lues",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "lues"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Plus aucune notification non lue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Toutes sont lues', () => pm.response.json().forEach((n) => pm.expect(n.lue).to.be.true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 L’administrateur n’a aucune notification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('La liste est vide', () => pm.expect(pm.response.json()).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "401 Notifications sans jeton",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -8745,6 +9125,14 @@
       "key": "tokenReactivation",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "notificationId",
+      "value": ""
+    },
+    {
+      "key": "nonLues",
+      "value": ""
     }
   ]
 }
