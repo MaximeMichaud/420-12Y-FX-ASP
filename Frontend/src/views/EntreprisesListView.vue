@@ -15,8 +15,8 @@ const auth = useAuthStore()
 const entreprises = useEntreprisesStore()
 const profil = useProfilStore()
 const services = useServicesStore()
-// rayonKm reste absent pour un visiteur, une entreprise, un admin ou un client sans adresse.
-const filtres = reactive({ q: '', categorieId: '', tri: '', rayonKm: undefined })
+// rayonKm reste absent tant qu’il n’y a pas de point de départ : l’adresse du client, ou la position (lat, lng) que le visiteur donne.
+const filtres = reactive({ q: '', categorieId: '', tri: '', rayonKm: undefined, lat: undefined, lng: undefined })
 const chargement = ref(true)
 const message = ref('')
 
@@ -30,6 +30,12 @@ async function chercher() {
   } finally {
     chargement.value = false
   }
+}
+
+// La position du visiteur reste dans filtres, en mémoire : elle part avec chaque recherche et disparaît quand la page est fermée.
+function utiliserPosition({ lat, lng }) {
+  Object.assign(filtres, { lat, lng, rayonKm: 25 })
+  chercher()
 }
 
 onMounted(async () => {
@@ -66,8 +72,15 @@ onMounted(async () => {
       <div class="col-md-2 d-grid">
         <button type="submit" class="btn btn-primary">Rechercher</button>
       </div>
-      <!-- Comme la catégorie, le rayon relance la recherche quand le curseur est relâché. -->
-      <ProximityControl v-if="filtres.rayonKm !== undefined" v-model="filtres.rayonKm" class="col-md-5" @change="chercher" />
+      <!-- Comme la catégorie, le rayon relance la recherche quand le curseur est relâché. Le visiteur a d’abord le bouton « Utiliser ma position ». -->
+      <ProximityControl
+        v-if="filtres.rayonKm !== undefined || !auth.estConnecte"
+        v-model="filtres.rayonKm"
+        :origine="auth.estConnecte ? 'chez moi' : 'ma position'"
+        class="col-md-5"
+        @change="chercher"
+        @position="utiliserPosition"
+      />
     </form>
 
     <div v-if="message" class="alert alert-danger" role="alert">{{ message }}</div>
