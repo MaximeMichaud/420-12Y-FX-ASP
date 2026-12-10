@@ -7,6 +7,7 @@ import Service from './Service.js'
 import Disponibilite from './Disponibilite.js'
 import Indisponibilite from './Indisponibilite.js'
 import RendezVous from './RendezVous.js'
+import Notification from './Notification.js'
 
 // Un compte a au plus une fiche : client ou entreprise selon son rôle. L’admin n’en a pas.
 User.hasOne(Client, {
@@ -45,4 +46,11 @@ RendezVous.belongsTo(Client, { as: 'client', foreignKey: 'clientId' })
 Service.hasMany(RendezVous, { as: 'rendezVous', foreignKey: { name: 'serviceId', allowNull: false }, onDelete: 'RESTRICT' })
 RendezVous.belongsTo(Service, { as: 'service', foreignKey: 'serviceId' })
 
-export { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, Indisponibilite, RendezVous }
+// Une notification appartient au compte averti et renvoie au rendez-vous dont elle parle.
+User.hasMany(Notification, { as: 'notifications', foreignKey: { name: 'userId', allowNull: false }, onDelete: 'RESTRICT' })
+Notification.belongsTo(User, { as: 'utilisateur', foreignKey: 'userId' })
+
+RendezVous.hasMany(Notification, { as: 'notifications', foreignKey: { name: 'rendezVousId', allowNull: false }, onDelete: 'RESTRICT' })
+Notification.belongsTo(RendezVous, { as: 'rendezVous', foreignKey: 'rendezVousId' })
+
+export { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, Indisponibilite, RendezVous, Notification }
