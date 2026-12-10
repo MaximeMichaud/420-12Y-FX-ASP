@@ -8,6 +8,7 @@ import Disponibilite from './Disponibilite.js'
 import Indisponibilite from './Indisponibilite.js'
 import RendezVous from './RendezVous.js'
 import Notification from './Notification.js'
+import Avis from './Avis.js'
 
 // Un compte a au plus une fiche : client ou entreprise selon son rôle. L’admin n’en a pas.
 User.hasOne(Client, {
@@ -53,4 +54,8 @@ Notification.belongsTo(User, { as: 'utilisateur', foreignKey: 'userId' })
 RendezVous.hasMany(Notification, { as: 'notifications', foreignKey: { name: 'rendezVousId', allowNull: false }, onDelete: 'RESTRICT' })
 Notification.belongsTo(RendezVous, { as: 'rendezVous', foreignKey: 'rendezVousId' })
 
-export { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, Indisponibilite, RendezVous, Notification }
+// Un seul avis par rendez-vous (unique). Son service se retrouve par le rendez-vous : avis → rendez-vous → service.
+RendezVous.hasOne(Avis, { as: 'avis', foreignKey: { name: 'rendezVousId', allowNull: false, unique: true }, onDelete: 'RESTRICT' })
+Avis.belongsTo(RendezVous, { as: 'rendezVous', foreignKey: 'rendezVousId' })
+
+export { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, Indisponibilite, RendezVous, Notification, Avis }

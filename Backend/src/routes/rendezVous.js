@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { Op } from 'sequelize'
-import { sequelize, Client, Disponibilite, Entreprise, RendezVous, Service } from '../models/index.js'
+import { sequelize, Avis, Client, Disponibilite, Entreprise, RendezVous, Service } from '../models/index.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { clientConnecte, entrepriseConnectee } from '../utils/comptes.js'
 import { MINUTE, aHeure, periodesOccupees, serviceOffert } from '../utils/creneaux.js'
@@ -73,15 +73,18 @@ router.get('/miens', authentifier, autoriser('client', 'entreprise'), async (req
   const maintenant = new Date()
   const where = { fin: periode === 'avenir' ? { [Op.gte]: maintenant } : { [Op.lt]: maintenant } }
   const service = { ...SERVICE_ET_ENTREPRISE }
+  const include = [service, CLIENT]
   if (req.utilisateur.role === 'client') {
     where.clientId = (await clientConnecte(req)).id
+    // Le client retrouve son avis sur chaque rendez-vous terminé, même masqué par l’administrateur.
+    include.push({ model: Avis, as: 'avis', attributes: ['id', 'note', 'commentaire', 'actif'] })
   } else {
     // Le where sur le service ne garde que les rendez-vous de cette entreprise.
     service.where = { entrepriseId: (await entrepriseConnectee(req)).id }
   }
   const rendezVous = await RendezVous.findAll({
     where,
-    include: [service, CLIENT],
+    include,
     order: [['debut', periode === 'avenir' ? 'ASC' : 'DESC']],
   })
   res.json(rendezVous)
