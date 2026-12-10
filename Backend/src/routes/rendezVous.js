@@ -50,25 +50,33 @@ router.post('/', authentifier, autoriser('client'), async (req, res) => {
   res.status(201).json(rendezVous)
 })
 
-// Ce que le client voit de chaque rendez-vous : le service, et l’entreprise avec son adresse.
+// Ce qui accompagne chaque rendez-vous : le service, l’entreprise avec son adresse, et le nom du client.
 const SERVICE_ET_ENTREPRISE = {
   model: Service,
   as: 'service',
   attributes: ['id', 'nom', 'prix', 'duree', 'delaiAnnulation'],
   include: { model: Entreprise, as: 'entreprise', attributes: ['id', 'nom', 'adresse'] },
 }
+const CLIENT = { model: Client, as: 'client', attributes: ['id', 'prenom', 'nom'] }
 
-// Le client vient du jeton : il ne voit que ses propres rendez-vous.
+// Le compte vient du jeton : un client ne voit que ses rendez-vous, une entreprise que ceux de ses services.
 // À venir : la fin n’est pas passée, les plus proches d’abord. Passés : les plus récents d’abord.
-router.get('/miens', authentifier, autoriser('client'), async (req, res) => {
+router.get('/miens', authentifier, autoriser('client', 'entreprise'), async (req, res) => {
   const { periode } = req.query
   rejeterInvalides({ periode: ['avenir', 'passe'].includes(periode) ? null : 'Valeur attendue : avenir ou passe.' })
   await terminerEchus()
-  const client = await clientConnecte(req)
   const maintenant = new Date()
+  const where = { fin: periode === 'avenir' ? { [Op.gte]: maintenant } : { [Op.lt]: maintenant } }
+  const service = { ...SERVICE_ET_ENTREPRISE }
+  if (req.utilisateur.role === 'client') {
+    where.clientId = (await clientConnecte(req)).id
+  } else {
+    // Le where sur le service ne garde que les rendez-vous de cette entreprise.
+    service.where = { entrepriseId: (await entrepriseConnectee(req)).id }
+  }
   const rendezVous = await RendezVous.findAll({
-    where: { clientId: client.id, fin: periode === 'avenir' ? { [Op.gte]: maintenant } : { [Op.lt]: maintenant } },
-    include: SERVICE_ET_ENTREPRISE,
+    where,
+    include: [service, CLIENT],
     order: [['debut', periode === 'avenir' ? 'ASC' : 'DESC']],
   })
   res.json(rendezVous)
@@ -77,7 +85,7 @@ router.get('/miens', authentifier, autoriser('client'), async (req, res) => {
 // Un rendez-vous avec son service, son entreprise et son client ; 404 s’il n’existe pas.
 async function trouverRendezVous(id) {
   const rendezVous = await RendezVous.findByPk(lireIdentifiant(id, 'Rendez-vous introuvable.'), {
-    include: [SERVICE_ET_ENTREPRISE, { model: Client, as: 'client', attributes: ['id', 'prenom', 'nom'] }],
+    include: [SERVICE_ET_ENTREPRISE, CLIENT],
   })
   if (!rendezVous) throw new HttpError(404, 'Rendez-vous introuvable.')
   return rendezVous
