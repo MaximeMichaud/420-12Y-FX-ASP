@@ -4644,6 +4644,212 @@
               ]
             }
           }
+        },
+        {
+          "name": "200 Position d’un visiteur à Québec : 25 km par défaut",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "pm.test('Les entreprises de Québec sont listées', () => pm.expect(noms).to.include.members(['Garage Saint-Roch', 'Salon Limoilou']));",
+                  "pm.test('Le Garage Plateau (Montréal) est exclu', () => pm.expect(noms).to.not.include('Garage Plateau'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?lat=46.8139&lng=-71.2080",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "46.8139"
+                },
+                {
+                  "key": "lng",
+                  "value": "-71.2080"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Position d’un visiteur à Montréal, rayon de 10 km",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "pm.test('Le Garage Plateau est listé', () => pm.expect(noms).to.include('Garage Plateau'));",
+                  "pm.test('Le Garage Saint-Roch (Québec) est exclu', () => pm.expect(noms).to.not.include('Garage Saint-Roch'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?lat=45.5019&lng=-73.5674&rayonKm=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "45.5019"
+                },
+                {
+                  "key": "lng",
+                  "value": "-73.5674"
+                },
+                {
+                  "key": "rayonKm",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Une latitude sans longitude ne filtre rien",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "pm.test('Les entreprises des deux villes sont listées', () => pm.expect(noms).to.include.members(['Garage Plateau', 'Garage Saint-Roch']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?lat=45.5019",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "45.5019"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Le client garde son adresse : la position envoyée est ignorée",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "pm.test('Le Garage Saint-Roch, près de chez a@example.com, est listé', () => pm.expect(noms).to.include('Garage Saint-Roch'));",
+                  "pm.test('Le Garage Plateau est exclu', () => pm.expect(noms).to.not.include('Garage Plateau'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?lat=45.5019&lng=-73.5674&rayonKm=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "45.5019"
+                },
+                {
+                  "key": "lng",
+                  "value": "-73.5674"
+                },
+                {
+                  "key": "rayonKm",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Position impossible",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Les erreurs portent sur lat et lng', () => pm.expect(pm.response.json().erreurs).to.have.all.keys('lat', 'lng'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises?lat=91&lng=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "91"
+                },
+                {
+                  "key": "lng",
+                  "value": "abc"
+                }
+              ]
+            }
+          }
         }
       ]
     },
