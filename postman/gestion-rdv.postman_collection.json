@@ -10175,6 +10175,518 @@
           }
         }
       ]
+    },
+    {
+      "name": "20. Indicateurs",
+      "item": [
+        {
+          "name": "200 Les deux changements d’huile terminés du garage",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const jours = pm.response.json().filter((r) => r.statut === 'termine' && r.service.nom === 'Changement d’huile').map((r) => r.debut.slice(0, 10)).sort();",
+                  "pm.test('Deux prestations terminées à 69,95 $', () => pm.expect(jours).to.have.length(2));",
+                  "pm.collectionVariables.set('jourPremiereHuile', jours[0]);",
+                  "pm.collectionVariables.set('jourDerniereHuile', jours[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/miens?periode=passe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "miens"
+              ],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "passe"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Deux prestations terminées : 139,90 $ de revenus estimés",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const indicateurs = pm.response.json();",
+                  "pm.test('2 rendez-vous, tous terminés', () => pm.expect([indicateurs.total, indicateurs.parStatut]).to.eql([2, { confirme: 0, annule: 0, termine: 2 }]));",
+                  "pm.test('Revenus estimés : 69,95 $ + 69,95 $', () => pm.expect(indicateurs.revenusEstimes).to.eql(139.9));",
+                  "pm.test('Aucune annulation : taux de 0', () => pm.expect(indicateurs.tauxAnnulation).to.eql(0));",
+                  "const huile = indicateurs.notes.find((service) => service.nom === 'Changement d’huile');",
+                  "pm.test('Note moyenne par service : 5 sur 2 avis pour le changement d’huile', () => pm.expect([indicateurs.notes.length, huile.moyenne, huile.nombre]).to.eql([3, 5, 2]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indicateurs?du={{jourPremiereHuile}}&au={{jourDerniereHuile}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicateurs"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourPremiereHuile}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourDerniereHuile}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Une autre entreprise ne voit que ses chiffres",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const indicateurs = pm.response.json();",
+                  "pm.test('Aucun rendez-vous ni revenu pour la Clinique Test sur cette période', () => pm.expect([indicateurs.total, indicateurs.revenusEstimes]).to.eql([0, 0]));",
+                  "pm.test('Seulement ses propres services', () => pm.expect(indicateurs.notes.map((service) => service.nom)).to.not.include('Changement d’huile'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indicateurs?du={{jourPremiereHuile}}&au={{jourDerniereHuile}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicateurs"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourPremiereHuile}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourDerniereHuile}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Créneaux encore libres le mardi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('creneauLibre', pm.response.json()[0].debut);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du={{jourCreneaux}}&au={{jourCreneaux}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourCreneaux}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourCreneaux}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "201 Un rendez-vous à venir à la Clinique Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": {{serviceCreneauxId}},\n  \"debut\": \"{{creneauLibre}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Annulés et à venir : aucun revenu estimé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const { total, parStatut, revenusEstimes, tauxAnnulation } = pm.response.json();",
+                  "pm.test('Un rendez-vous à venir, aucune prestation terminée', () => pm.expect([parStatut.confirme, parStatut.termine]).to.eql([1, 0]));",
+                  "pm.test('Les rendez-vous annulés et à venir ne rapportent rien', () => pm.expect(revenusEstimes).to.eql(0));",
+                  "pm.test('Le total compte tous les statuts', () => pm.expect(total).to.eql(parStatut.confirme + parStatut.annule + parStatut.termine));",
+                  "pm.test('Taux d’annulation = annulés ÷ total', () => { pm.expect(parStatut.annule).to.be.above(0); pm.expect(tauxAnnulation).to.eql(parStatut.annule / total); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indicateurs?du=2020-01-01&au=2099-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicateurs"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "2020-01-01"
+                },
+                {
+                  "key": "au",
+                  "value": "2099-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Indicateurs sans période",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Les deux dates sont obligatoires', () => pm.expect(pm.response.json().erreurs).to.have.all.keys('du', 'au'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indicateurs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicateurs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Fin avant le début",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Erreur sur la date de fin', () => pm.expect(pm.response.json().erreurs.au).to.eql('La date de fin doit suivre la date de début.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indicateurs?du=2026-12-31&au=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicateurs"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "au",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Date mal formée",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indicateurs?du=hier&au=2026-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicateurs"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "hier"
+                },
+                {
+                  "key": "au",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Client qui demande les indicateurs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indicateurs?du=2020-01-01&au=2099-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicateurs"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "2020-01-01"
+                },
+                {
+                  "key": "au",
+                  "value": "2099-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Administrateur qui demande les indicateurs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indicateurs?du=2020-01-01&au=2099-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicateurs"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "2020-01-01"
+                },
+                {
+                  "key": "au",
+                  "value": "2099-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "401 Indicateurs sans jeton",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/indicateurs?du=2020-01-01&au=2099-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicateurs"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "2020-01-01"
+                },
+                {
+                  "key": "au",
+                  "value": "2099-12-31"
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -10414,6 +10926,18 @@
     },
     {
       "key": "avisId",
+      "value": ""
+    },
+    {
+      "key": "jourPremiereHuile",
+      "value": ""
+    },
+    {
+      "key": "jourDerniereHuile",
+      "value": ""
+    },
+    {
+      "key": "creneauLibre",
       "value": ""
     }
   ]
