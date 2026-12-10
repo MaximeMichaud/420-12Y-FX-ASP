@@ -1,7 +1,8 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import ModaleConfirmation from '@/components/ModaleConfirmation.vue'
 import RendezVousCard from '@/components/RendezVousCard.vue'
+import { useAuthStore } from '@/stores/auth'
 import { useRendezVousStore } from '@/stores/rendezVous'
 import { lireErreur } from '@/utils/erreurs'
 import { formaterJour, heureDe } from '@/utils/horaires'
@@ -11,6 +12,9 @@ const PERIODES = [
   { cle: 'passe', libelle: 'Passés' },
 ]
 
+// La même page sert au client et à l’entreprise : l’API renvoie les rendez-vous du compte connecté.
+const auth = useAuthStore()
+const estClient = computed(() => auth.role === 'client')
 const rendezVous = useRendezVousStore()
 const periode = ref('avenir')
 const chargement = ref(true)
@@ -47,7 +51,7 @@ function demanderAnnulation(choisi) {
   modale.value.ouvrir()
 }
 
-// L’API refuse si le délai d’annulation du service est dépassé (422) ou si le rendez-vous est déjà commencé, annulé ou terminé (409).
+// L’API refuse si le délai d’annulation du service est dépassé pour le client (422) ou si le rendez-vous est déjà commencé, annulé ou terminé (409).
 async function annuler() {
   annulationEnCours.value = true
   try {
@@ -68,7 +72,7 @@ onMounted(charger)
 <template>
   <main class="container py-5">
     <h1 class="h3 mb-3">Mes rendez-vous</h1>
-    <div class="d-flex flex-wrap gap-2 mb-3">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
       <button
         v-for="{ cle, libelle } in PERIODES"
         :key="cle"
@@ -78,6 +82,7 @@ onMounted(charger)
         :aria-pressed="cle === periode"
         @click="changerPeriode(cle)"
       >{{ libelle }}</button>
+      <RouterLink v-if="!estClient" :to="{ name: 'calendrier' }" class="ms-auto">Voir le calendrier</RouterLink>
     </div>
     <div v-if="succes" class="alert alert-success" role="status">{{ succes }}</div>
     <div v-if="message" class="alert alert-danger" role="alert">{{ message }}</div>
@@ -100,9 +105,11 @@ onMounted(charger)
       @confirmer="annuler"
     >
       <p>
-        « {{ cible.service.nom }} » chez {{ cible.service.entreprise.nom }}, {{ formaterJour(cible.debut) }} à {{ heureDe(cible.debut) }}.
+        « {{ cible.service.nom }} »
+        {{ estClient ? `chez ${cible.service.entreprise.nom}` : `avec ${cible.client.prenom} ${cible.client.nom}` }},
+        {{ formaterJour(cible.debut) }} à {{ heureDe(cible.debut) }}.
       </p>
-      <p class="mb-0">Le créneau redevient libre. Pour changer d’heure, annulez puis réservez à nouveau.</p>
+      <p class="mb-0">Le créneau redevient libre.{{ estClient ? ' Pour changer d’heure, annulez puis réservez à nouveau.' : '' }}</p>
       <div v-if="erreurAnnulation" class="alert alert-danger mt-3 mb-0" role="alert">{{ erreurAnnulation }}</div>
     </ModaleConfirmation>
   </main>
