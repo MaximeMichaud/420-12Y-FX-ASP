@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import AvisForm from '@/components/AvisForm.vue'
 import ModaleConfirmation from '@/components/ModaleConfirmation.vue'
 import RendezVousCard from '@/components/RendezVousCard.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -25,6 +26,8 @@ const modale = ref(null)
 const cible = ref(null)
 const erreurAnnulation = ref('')
 const annulationEnCours = ref(false)
+// Le rendez-vous terminé que le client évalue : le formulaire d’avis remplace alors la liste.
+const aEvaluer = ref(null)
 
 async function charger() {
   message.value = ''
@@ -40,8 +43,22 @@ async function charger() {
 
 function changerPeriode(cle) {
   succes.value = ''
+  aEvaluer.value = null
   periode.value = cle
   charger()
+}
+
+function evaluer(choisi) {
+  succes.value = ''
+  aEvaluer.value = choisi
+}
+
+// La liste est relue : la carte du rendez-vous montre la nouvelle note.
+async function avisEnregistre() {
+  const nom = aEvaluer.value.service.nom
+  aEvaluer.value = null
+  await charger()
+  succes.value = `Votre avis sur « ${nom} » est enregistré.`
 }
 
 function demanderAnnulation(choisi) {
@@ -86,13 +103,14 @@ onMounted(charger)
     </div>
     <div v-if="succes" class="alert alert-success" role="status">{{ succes }}</div>
     <div v-if="message" class="alert alert-danger" role="alert">{{ message }}</div>
+    <AvisForm v-else-if="aEvaluer" :rendez-vous="aEvaluer" @enregistre="avisEnregistre" @retour="aEvaluer = null" />
     <p v-else-if="chargement" class="text-body-secondary" role="status">Chargement…</p>
     <p v-else-if="!rendezVous.miens.length" class="text-body-secondary">
       {{ periode === 'avenir' ? 'Aucun rendez-vous à venir.' : 'Aucun rendez-vous passé.' }}
     </p>
     <div v-else class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
       <div v-for="unRendezVous in rendezVous.miens" :key="unRendezVous.id" class="col">
-        <RendezVousCard :rendez-vous="unRendezVous" @annuler="demanderAnnulation" />
+        <RendezVousCard :rendez-vous="unRendezVous" @annuler="demanderAnnulation" @evaluer="evaluer" />
       </div>
     </div>
 

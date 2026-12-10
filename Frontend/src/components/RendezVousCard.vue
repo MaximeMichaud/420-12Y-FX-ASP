@@ -5,7 +5,7 @@ import { COULEURS_STATUT, STATUTS } from '@/utils/libelles'
 import { formaterPrix } from '@/utils/validation'
 
 defineProps({ rendezVous: { type: Object, required: true } })
-const emit = defineEmits(['annuler'])
+const emit = defineEmits(['annuler', 'evaluer'])
 const auth = useAuthStore()
 </script>
 
@@ -29,6 +29,16 @@ const auth = useAuthStore()
       <p class="mb-1 jour-creneaux">{{ formaterJour(rendezVous.debut) }}</p>
       <p class="mb-1">{{ heureDe(rendezVous.debut) }} à {{ heureDe(rendezVous.fin) }}</p>
       <p class="fw-semibold">{{ formaterPrix(rendezVous.service.prix) }}</p>
+      <!-- Seul le client évalue, et seulement un rendez-vous terminé : il donne son avis, puis peut le modifier. -->
+      <div v-if="auth.role === 'client' && rendezVous.statut === 'termine'" class="mt-auto">
+        <p v-if="rendezVous.avis" class="small mb-2">
+          Mon avis : <span class="text-warning" aria-hidden="true">★</span> {{ rendezVous.avis.note }} / 5
+          <span v-if="!rendezVous.avis.actif" class="text-body-secondary">(masqué par l’administrateur)</span>
+        </p>
+        <button type="button" class="btn btn-sm btn-outline-primary" @click="emit('evaluer', rendezVous)">
+          {{ rendezVous.avis ? 'Modifier mon avis' : 'Donner mon avis' }}
+        </button>
+      </div>
       <!-- Seul un rendez-vous confirmé s’annule : le bouton n’apparaît pas s’il est annulé ou terminé. -->
       <div v-if="rendezVous.statut === 'confirme'" class="mt-auto">
         <button type="button" class="btn btn-sm btn-outline-danger" :aria-label="`Annuler ${rendezVous.service.nom}`" @click="emit('annuler', rendezVous)">
