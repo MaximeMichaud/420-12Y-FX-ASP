@@ -78,6 +78,9 @@ erDiagram
     entreprises ||..o{ indisponibilites : "bloque"
     clients ||..o{ rendez_vous : "réserve"
     services ||..o{ rendez_vous : "porte sur"
+    rendez_vous ||..o| avis : "reçoit"
+    utilisateurs ||..o{ notifications : "reçoit"
+    rendez_vous ||..o{ notifications : "déclenche"
 
     utilisateurs {
         int id PK
@@ -168,6 +171,27 @@ erDiagram
         datetime debut
         datetime fin "début + durée du service"
         enum statut "confirme, annule, termine"
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    avis {
+        int id PK
+        int rendezVousId FK, UK
+        int note "1 à 5"
+        text commentaire "facultatif"
+        tinyint(1) actif
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    notifications {
+        int id PK
+        int userId FK
+        int rendezVousId FK
+        enum type "reservation, annulation"
+        varchar(255) message
+        tinyint(1) lue
         datetime createdAt
         datetime updatedAt
     }
