@@ -88,6 +88,12 @@ const router = createRouter({
       meta: { requiresAuth: true, roles: ['entreprise'], titre: 'Mon calendrier' },
     },
     {
+      path: '/entreprise/tableau-de-bord',
+      name: 'tableau-de-bord',
+      component: () => import('@/views/DashboardView.vue'),
+      meta: { requiresAuth: true, roles: ['entreprise'], titre: 'Tableau de bord' },
+    },
+    {
       path: '/admin',
       name: 'admin-accueil',
       component: () => import('@/views/AdminAccueilView.vue'),
