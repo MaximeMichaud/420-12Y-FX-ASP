@@ -66,6 +66,18 @@
   --bs-navbar-nav-link-padding-x: 0.3rem;
 }
 
+// La liste de la cloche s’ouvre sous son bouton, alignée à droite, et défile si elle est longue.
+.liste-notifications {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: bs.$zindex-dropdown;
+  width: min(22rem, 90vw);
+  max-height: 24rem;
+  margin-top: 0.25rem;
+  overflow-y: auto;
+}
+
 // Le mois du calendrier : sept colonnes égales, du lundi au dimanche. minmax(0, 1fr) empêche une case de s’élargir.
 .grille-mois {
   display: grid;

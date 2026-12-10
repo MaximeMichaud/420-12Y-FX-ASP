@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import NotificationBell from '@/components/NotificationBell.vue'
 import { useAuthStore } from '@/stores/auth'
 import { ROLES } from '@/utils/libelles'
 
@@ -68,6 +69,7 @@ function deconnecter() {
             </li>
           </ul>
           <div v-if="auth.estConnecte" class="d-flex flex-column flex-xl-row align-items-xl-center gap-2 pb-3 pb-xl-0">
+            <NotificationBell />
             <!-- Entre 1200 et 1400 px, la place manque sur une ligne : le rôle est masqué, le courriel reste. -->
             <span class="navbar-text text-light text-nowrap">
               {{ auth.utilisateur.courriel }}<span class="d-xl-none d-xxl-inline"> · {{ ROLES[auth.role] }}</span>
