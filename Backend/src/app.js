@@ -11,6 +11,7 @@ import rendezVousRoutes from './routes/rendezVous.js'
 import calendrierRoutes from './routes/calendrier.js'
 import notificationsRoutes from './routes/notifications.js'
 import avisRoutes from './routes/avis.js'
+import indicateursRoutes from './routes/indicateurs.js'
 import { gererErreurs, routeIntrouvable } from './middlewares/gererErreurs.js'
 import { DOSSIER_LOGOS, LOGOS_DEMO } from './utils/logos.js'
 
@@ -33,6 +34,7 @@ app.use('/api/entreprises', entreprisesRoutes)
 app.use('/api/rendez-vous', rendezVousRoutes)
 app.use('/api/calendrier', calendrierRoutes)
 app.use('/api/notifications', notificationsRoutes)
+app.use('/api/indicateurs', indicateursRoutes)
 // Les avis ne sont pas sous une seule adresse : le routeur porte ses chemins complets, comme /rendez-vous/:id/avis.
 app.use('/api', avisRoutes)
 
