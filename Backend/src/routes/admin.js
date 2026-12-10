@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import bcrypt from 'bcrypt'
 import { Op } from 'sequelize'
-import { User, Client, Entreprise, Categorie, Service } from '../models/index.js'
+import { User, Client, Entreprise, Categorie, Service, RendezVous, Avis } from '../models/index.js'
 import { ROLES } from '../models/User.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { chargerCompte, mettreAJourCompte, verifierPasDernierAdmin } from '../utils/comptes.js'
@@ -130,7 +130,7 @@ router.delete('/categories/:id', async (req, res) => {
   res.status(204).end()
 })
 
-// La modération change seulement actif : tout autre champ envoyé donne 422.
+// La modération change seulement actif : tout autre champ envoyé, par exemple un nouveau commentaire, donne 422.
 function lireActif(corps) {
   const { actif, ...autres } = corps ?? {}
   const erreurs = { actif: typeof actif === 'boolean' ? null : 'Valeur attendue : true ou false.' }
@@ -158,6 +158,31 @@ router.patch('/services/:id', async (req, res) => {
   if (!service) throw new HttpError(404, 'Service introuvable.')
   await service.update({ actif: lireActif(req.body) })
   res.json(service)
+})
+
+// Tous les avis, masqués ou non, les plus récents d’abord, avec leur auteur, leur service et son entreprise.
+router.get('/avis', async (_req, res) => {
+  const avis = await Avis.findAll({
+    include: {
+      model: RendezVous,
+      as: 'rendezVous',
+      attributes: ['id'],
+      include: [
+        { model: Client, as: 'client', attributes: ['prenom', 'nom'] },
+        { model: Service, as: 'service', attributes: ['nom'], include: { model: Entreprise, as: 'entreprise', attributes: ['nom'] } },
+      ],
+    },
+    order: [['id', 'DESC']],
+  })
+  res.json(avis)
+})
+
+// L’admin masque ou réaffiche un avis. Il ne le réécrit jamais : la note et le texte d’origine restent dans la base.
+router.patch('/avis/:id', async (req, res) => {
+  const avis = await Avis.findByPk(lireIdentifiant(req.params.id, 'Avis introuvable.'))
+  if (!avis) throw new HttpError(404, 'Avis introuvable.')
+  await avis.update({ actif: lireActif(req.body) })
+  res.json(avis)
 })
 
 export default router
