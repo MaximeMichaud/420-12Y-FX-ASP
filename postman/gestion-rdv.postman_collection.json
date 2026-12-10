@@ -6271,7 +6271,89 @@
           }
         },
         {
-          "name": "403 Entreprise qui demande « mes rendez-vous »",
+          "name": "200 L’entreprise voit les rendez-vous de ses services",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const liste = pm.response.json();",
+                  "pm.test('Seulement les rendez-vous de la Clinique Test', () => liste.forEach((r) => pm.expect(r.service.entreprise.nom).to.eql('Clinique Test')));",
+                  "pm.test('Le rendez-vous réservé y est, avec le nom du client', () => pm.expect(liste.find((r) => r.id === Number(pm.collectionVariables.get('rendezVousId'))).client.prenom).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/miens?periode=avenir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "miens"
+              ],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "avenir"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Une autre entreprise ne voit pas ces rendez-vous",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le rendez-vous réservé n’y est pas', () => pm.expect(pm.response.json().map((r) => r.id)).to.not.include(Number(pm.collectionVariables.get('rendezVousId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/miens?periode=avenir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "miens"
+              ],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "avenir"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Administrateur qui demande « mes rendez-vous »",
           "event": [
             {
               "listen": "test",
@@ -6288,7 +6370,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{tokenNouvelleEntreprise}}"
+                "value": "Bearer {{tokenAdmin}}"
               }
             ],
             "url": {
