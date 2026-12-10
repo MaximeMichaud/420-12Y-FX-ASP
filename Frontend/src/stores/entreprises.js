@@ -10,7 +10,7 @@ export const useEntreprisesStore = defineStore('entreprises', () => {
   async function chercher(filtres) {
     const params = Object.fromEntries(Object.entries({ ...filtres, q: filtres.q.trim() }).filter(([, valeur]) => valeur !== '' && valeur !== undefined))
     const { data } = await api.get('/entreprises', { params })
-    liste.value = data
+    liste.value = data.entreprises
   }
 
   // Route publique : un visiteur peut consulter la fiche sans se connecter.

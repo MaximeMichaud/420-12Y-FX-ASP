@@ -4182,7 +4182,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "const noms = pm.response.json().entreprises.map((e) => e.nom);",
                   "pm.test('Les entreprises de démonstration sont listées', () => pm.expect(noms).to.include.members(['Garage Plateau', 'Garage Saint-Roch', 'Salon Limoilou']));"
                 ]
               }
@@ -4192,12 +4192,18 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/entreprises",
+              "raw": "{{baseUrl}}/entreprises?parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "parPage",
+                  "value": "50"
+                }
               ]
             }
           }
@@ -4211,7 +4217,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "const noms = pm.response.json().entreprises.map((e) => e.nom);",
                   "pm.test('Seul le salon est trouvé', () => pm.expect(noms).to.eql(['Salon Limoilou']));"
                 ]
               }
@@ -4246,9 +4252,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "const noms = pm.response.json().entreprises.map((e) => e.nom);",
                   "pm.test('Les garages qui l’offrent sont trouvés', () => pm.expect(noms).to.include.members(['Garage Plateau', 'Garage Saint-Roch']));",
-                  "pm.test('Seul le service cherché est gardé', () => pm.response.json().forEach((e) => pm.expect(e.services.map((s) => s.nom)).to.eql(['Changement d’huile'])));"
+                  "pm.test('Seul le service cherché est gardé', () => pm.response.json().entreprises.forEach((e) => pm.expect(e.services.map((s) => s.nom)).to.eql(['Changement d’huile'])));"
                 ]
               }
             }
@@ -4257,7 +4263,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/entreprises?q=changement d'huile",
+              "raw": "{{baseUrl}}/entreprises?q=changement d'huile&parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4268,6 +4274,10 @@
                 {
                   "key": "q",
                   "value": "changement d'huile"
+                },
+                {
+                  "key": "parPage",
+                  "value": "50"
                 }
               ]
             }
@@ -4282,10 +4292,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "const noms = pm.response.json().entreprises.map((e) => e.nom);",
                   "pm.test('Les entreprises qui offrent de la coiffure sont listées', () => pm.expect(noms).to.include.members(['Garage Saint-Roch', 'Salon Limoilou']));",
                   "pm.test('Le Garage Plateau, qui n’en offre pas, est exclu', () => pm.expect(noms).to.not.include('Garage Plateau'));",
-                  "pm.test('Aucun service d’une autre catégorie', () => pm.response.json().forEach((e) => e.services.forEach((s) => pm.expect(s.categorie.nom).to.eql('Coiffure'))));"
+                  "pm.test('Aucun service d’une autre catégorie', () => pm.response.json().entreprises.forEach((e) => e.services.forEach((s) => pm.expect(s.categorie.nom).to.eql('Coiffure'))));"
                 ]
               }
             }
@@ -4294,7 +4304,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/entreprises?categorieId={{categorieCoiffureId}}",
+              "raw": "{{baseUrl}}/entreprises?categorieId={{categorieCoiffureId}}&parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4305,6 +4315,10 @@
                 {
                   "key": "categorieId",
                   "value": "{{categorieCoiffureId}}"
+                },
+                {
+                  "key": "parPage",
+                  "value": "50"
                 }
               ]
             }
@@ -4319,7 +4333,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const prix = pm.response.json().map((e) => e.prixMin);",
+                  "const prix = pm.response.json().entreprises.map((e) => e.prixMin);",
                   "pm.test('Le prix le moins élevé en premier', () => pm.expect(prix).to.eql([...prix].sort((a, b) => a - b)));"
                 ]
               }
@@ -4329,7 +4343,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/entreprises?q=huile&tri=prix_asc",
+              "raw": "{{baseUrl}}/entreprises?q=huile&tri=prix_asc&parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4344,6 +4358,10 @@
                 {
                   "key": "tri",
                   "value": "prix_asc"
+                },
+                {
+                  "key": "parPage",
+                  "value": "50"
                 }
               ]
             }
@@ -4358,7 +4376,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const prix = pm.response.json().map((e) => e.prixMin);",
+                  "const prix = pm.response.json().entreprises.map((e) => e.prixMin);",
                   "pm.test('Le prix le plus élevé en premier', () => pm.expect(prix).to.eql([...prix].sort((a, b) => b - a)));"
                 ]
               }
@@ -4368,7 +4386,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/entreprises?q=huile&tri=prix_desc",
+              "raw": "{{baseUrl}}/entreprises?q=huile&tri=prix_desc&parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4383,6 +4401,10 @@
                 {
                   "key": "tri",
                   "value": "prix_desc"
+                },
+                {
+                  "key": "parPage",
+                  "value": "50"
                 }
               ]
             }
@@ -4397,7 +4419,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "pm.test('L’entreprise est trouvée sans son service retiré', () => pm.expect(pm.response.json()[0].services).to.eql([]));"
+                  "pm.test('L’entreprise est trouvée sans son service retiré', () => pm.expect(pm.response.json().entreprises[0].services).to.eql([]));"
                 ]
               }
             }
@@ -4464,7 +4486,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "const noms = pm.response.json().entreprises.map((e) => e.nom);",
                   "pm.test('Les entreprises de Québec sont listées', () => pm.expect(noms).to.include.members(['Garage Saint-Roch', 'Salon Limoilou']));",
                   "pm.test('Le Garage Plateau (Montréal) est exclu', () => pm.expect(noms).to.not.include('Garage Plateau'));"
                 ]
@@ -4480,12 +4502,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/entreprises",
+              "raw": "{{baseUrl}}/entreprises?parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "entreprises"
+              ],
+              "query": [
+                {
+                  "key": "parPage",
+                  "value": "50"
+                }
               ]
             }
           }
@@ -4499,7 +4527,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "const noms = pm.response.json().entreprises.map((e) => e.nom);",
                   "pm.test('Le Garage Plateau est listé', () => pm.expect(noms).to.include('Garage Plateau'));"
                 ]
               }
@@ -4514,7 +4542,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/entreprises?rayonKm=250",
+              "raw": "{{baseUrl}}/entreprises?rayonKm=250&parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4525,6 +4553,10 @@
                 {
                   "key": "rayonKm",
                   "value": "250"
+                },
+                {
+                  "key": "parPage",
+                  "value": "50"
                 }
               ]
             }
@@ -4539,7 +4571,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "const noms = pm.response.json().entreprises.map((e) => e.nom);",
                   "pm.test('Le Garage Plateau est exclu', () => pm.expect(noms).to.not.include('Garage Plateau'));",
                   "pm.test('Le Garage Saint-Roch reste listé', () => pm.expect(noms).to.include('Garage Saint-Roch'));"
                 ]
@@ -4555,7 +4587,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/entreprises?rayonKm=100",
+              "raw": "{{baseUrl}}/entreprises?rayonKm=100&parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4566,6 +4598,10 @@
                 {
                   "key": "rayonKm",
                   "value": "100"
+                },
+                {
+                  "key": "parPage",
+                  "value": "50"
                 }
               ]
             }
@@ -4580,7 +4616,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "const noms = pm.response.json().entreprises.map((e) => e.nom);",
                   "pm.test('Toutes les entreprises de démonstration sont listées', () => pm.expect(noms).to.include.members(['Garage Plateau', 'Garage Saint-Roch', 'Salon Limoilou']));"
                 ]
               }
@@ -4590,7 +4626,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/entreprises?rayonKm=5",
+              "raw": "{{baseUrl}}/entreprises?rayonKm=5&parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4601,6 +4637,10 @@
                 {
                   "key": "rayonKm",
                   "value": "5"
+                },
+                {
+                  "key": "parPage",
+                  "value": "50"
                 }
               ]
             }
@@ -4654,7 +4694,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "const noms = pm.response.json().entreprises.map((e) => e.nom);",
                   "pm.test('Les entreprises de Québec sont listées', () => pm.expect(noms).to.include.members(['Garage Saint-Roch', 'Salon Limoilou']));",
                   "pm.test('Le Garage Plateau (Montréal) est exclu', () => pm.expect(noms).to.not.include('Garage Plateau'));"
                 ]
@@ -4665,7 +4705,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/entreprises?lat=46.8139&lng=-71.2080",
+              "raw": "{{baseUrl}}/entreprises?lat=46.8139&lng=-71.2080&parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4680,6 +4720,10 @@
                 {
                   "key": "lng",
                   "value": "-71.2080"
+                },
+                {
+                  "key": "parPage",
+                  "value": "50"
                 }
               ]
             }
@@ -4694,7 +4738,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "const noms = pm.response.json().entreprises.map((e) => e.nom);",
                   "pm.test('Le Garage Plateau est listé', () => pm.expect(noms).to.include('Garage Plateau'));",
                   "pm.test('Le Garage Saint-Roch (Québec) est exclu', () => pm.expect(noms).to.not.include('Garage Saint-Roch'));"
                 ]
@@ -4705,7 +4749,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/entreprises?lat=45.5019&lng=-73.5674&rayonKm=10",
+              "raw": "{{baseUrl}}/entreprises?lat=45.5019&lng=-73.5674&rayonKm=10&parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4724,6 +4768,10 @@
                 {
                   "key": "rayonKm",
                   "value": "10"
+                },
+                {
+                  "key": "parPage",
+                  "value": "50"
                 }
               ]
             }
@@ -4738,7 +4786,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "const noms = pm.response.json().entreprises.map((e) => e.nom);",
                   "pm.test('Les entreprises des deux villes sont listées', () => pm.expect(noms).to.include.members(['Garage Plateau', 'Garage Saint-Roch']));"
                 ]
               }
@@ -4748,7 +4796,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/entreprises?lat=45.5019",
+              "raw": "{{baseUrl}}/entreprises?lat=45.5019&parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4759,6 +4807,10 @@
                 {
                   "key": "lat",
                   "value": "45.5019"
+                },
+                {
+                  "key": "parPage",
+                  "value": "50"
                 }
               ]
             }
@@ -4773,7 +4825,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const noms = pm.response.json().map((e) => e.nom);",
+                  "const noms = pm.response.json().entreprises.map((e) => e.nom);",
                   "pm.test('Le Garage Saint-Roch, près de chez a@example.com, est listé', () => pm.expect(noms).to.include('Garage Saint-Roch'));",
                   "pm.test('Le Garage Plateau est exclu', () => pm.expect(noms).to.not.include('Garage Plateau'));"
                 ]
@@ -4789,7 +4841,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/entreprises?lat=45.5019&lng=-73.5674&rayonKm=10",
+              "raw": "{{baseUrl}}/entreprises?lat=45.5019&lng=-73.5674&rayonKm=10&parPage=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4808,6 +4860,10 @@
                 {
                   "key": "rayonKm",
                   "value": "10"
+                },
+                {
+                  "key": "parPage",
+                  "value": "50"
                 }
               ]
             }
