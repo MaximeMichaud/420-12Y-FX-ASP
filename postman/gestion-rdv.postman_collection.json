@@ -8913,6 +8913,1268 @@
           }
         }
       ]
+    },
+    {
+      "name": "19. Avis",
+      "item": [
+        {
+          "name": "200 Rendez-vous passés d’Alice, avec leurs avis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const liste = pm.response.json();",
+                  "const huile = liste.find((r) => r.id === Number(pm.collectionVariables.get('rendezVousTermineId')));",
+                  "pm.test('Le changement d’huile terminé n’a pas encore d’avis', () => pm.expect(huile.avis).to.be.null);",
+                  "const masque = liste.find((r) => r.avis && !r.avis.actif);",
+                  "pm.test('L’auteur retrouve son avis masqué par l’administrateur', () => pm.expect(masque.service.nom).to.eql('Permutation des pneus'));",
+                  "pm.collectionVariables.set('serviceAvisId', huile.service.id);",
+                  "pm.collectionVariables.set('avisMasqueId', masque.avis.id);",
+                  "pm.collectionVariables.set('serviceMasqueId', masque.service.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/miens?periode=passe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "miens"
+              ],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "passe"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Un avis de démo : moyenne de 5 pour le changement d’huile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const avis = pm.response.json();",
+                  "pm.test('La moyenne est 5', () => pm.expect(avis.moyenne).to.eql(5));",
+                  "pm.test('1 avis affichés', () => pm.expect([avis.nombre, avis.avis.length]).to.eql([1, 1]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceAvisId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceAvisId}}",
+                "avis"
+              ]
+            }
+          }
+        },
+        {
+          "name": "422 Note de 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Erreur sur la note', () => pm.expect(pm.response.json().erreurs.note).to.eql('La note est un nombre entier de 1 à 5.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}",
+                "avis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Note de 6",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Erreur sur la note', () => pm.expect(pm.response.json().erreurs.note).to.eql('La note est un nombre entier de 1 à 5.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}",
+                "avis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Note absente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('La note est obligatoire', () => pm.expect(pm.response.json().erreurs.note).to.eql('Ce champ est obligatoire.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}",
+                "avis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"commentaire\": \"Sans note.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "403 Noter le rendez-vous d’un autre client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}",
+                "avis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "403 Entreprise qui note",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}",
+                "avis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "409 Noter un rendez-vous annulé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Seul un rendez-vous terminé s’évalue', () => pm.expect(pm.response.json().message).to.eql('Seul un rendez-vous terminé peut être évalué.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousId}}",
+                "avis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Un rendez-vous à venir d’Alice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('rendezVousFuturId', pm.response.json().find((r) => r.statut === 'confirme').id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/miens?periode=avenir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "miens"
+              ],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "avenir"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "409 Noter un rendez-vous dont la fin n’est pas passée",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousFuturId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousFuturId}}",
+                "avis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "404 Noter un rendez-vous inconnu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/999999/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "999999",
+                "avis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "401 Noter sans jeton",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}",
+                "avis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "201 Alice donne une note de 3 et un commentaire",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "const avis = pm.response.json();",
+                  "pm.test('Note et commentaire enregistrés, sans les espaces autour', () => pm.expect([avis.note, avis.commentaire]).to.eql([3, 'Correct, sans plus.']));",
+                  "pm.test('Un avis est actif à sa création', () => pm.expect(avis.actif).to.be.true);",
+                  "pm.collectionVariables.set('avisId', avis.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}",
+                "avis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 3,\n  \"commentaire\": \"  Correct, sans plus.  \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "409 Un deuxième avis pour le même rendez-vous",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Un seul avis par rendez-vous', () => pm.expect(pm.response.json().message).to.eql('Ce rendez-vous a déjà un avis.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}",
+                "avis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Notes de 3 et 5 : la moyenne est 4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const avis = pm.response.json();",
+                  "pm.test('La moyenne est 4', () => pm.expect(avis.moyenne).to.eql(4));",
+                  "pm.test('2 avis affichés', () => pm.expect([avis.nombre, avis.avis.length]).to.eql([2, 2]));",
+                  "pm.test('Le plus récent d’abord', () => pm.expect(avis.avis[0].commentaire).to.eql('Correct, sans plus.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceAvisId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceAvisId}}",
+                "avis"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 La fiche du garage : chaque service a sa propre note",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const services = pm.response.json().services;",
+                  "const note = (nom) => { const s = services.find((service) => service.nom === nom); return [s.noteMoyenne, s.nombreAvis]; };",
+                  "pm.test('Changement d’huile : 4 sur 2 avis', () => pm.expect(note('Changement d’huile')).to.eql([4, 2]));",
+                  "pm.test('Un service sans avis n’a pas de note', () => pm.expect(note('Coupe homme')).to.eql([null, 0]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 La fiche d’une autre entreprise n’a pas changé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const coupe = pm.response.json().services.find((service) => service.nom === 'Coupe femme');",
+                  "pm.test('Coupe femme : notes de 4 et 5, moyenne de 4,5', () => pm.expect([coupe.noteMoyenne, coupe.nombreAvis]).to.eql([4.5, 2]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entreprises/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entreprises",
+                "2"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 L’auteur change sa note de 3 à 5 et corrige son commentaire",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Note et commentaire modifiés', () => pm.expect([pm.response.json().note, pm.response.json().commentaire]).to.eql([5, 'Finalement très bien.']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avis/{{avisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avis",
+                "{{avisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 5,\n  \"commentaire\": \"Finalement très bien.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 La moyenne est recalculée : 5",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const avis = pm.response.json();",
+                  "pm.test('La moyenne est 5', () => pm.expect(avis.moyenne).to.eql(5));",
+                  "pm.test('2 avis affichés', () => pm.expect([avis.nombre, avis.avis.length]).to.eql([2, 2]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceAvisId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceAvisId}}",
+                "avis"
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 Un autre client modifie cet avis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avis/{{avisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avis",
+                "{{avisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "403 L’administrateur ne réécrit pas un avis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avis/{{avisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avis",
+                "{{avisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Modifier avec une note de 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Erreur sur la note', () => pm.expect(pm.response.json().erreurs.note).to.eql('La note est un nombre entier de 1 à 5.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avis/{{avisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avis",
+                "{{avisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Modifier avec une note de 6",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Erreur sur la note', () => pm.expect(pm.response.json().erreurs.note).to.eql('La note est un nombre entier de 1 à 5.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avis/{{avisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avis",
+                "{{avisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 L’avis est resté inchangé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const avis = pm.response.json();",
+                  "pm.test('La moyenne est 5', () => pm.expect(avis.moyenne).to.eql(5));",
+                  "pm.test('2 avis affichés', () => pm.expect([avis.nombre, avis.avis.length]).to.eql([2, 2]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceAvisId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceAvisId}}",
+                "avis"
+              ]
+            }
+          }
+        },
+        {
+          "name": "404 Modifier un avis inconnu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avis/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avis",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "401 Modifier un avis sans jeton",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avis/{{avisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avis",
+                "{{avisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Un avis désactivé n’est pas affiché",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ni moyenne ni avis', () => pm.expect(pm.response.json()).to.eql({ moyenne: null, nombre: 0, avis: [] }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceMasqueId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceMasqueId}}",
+                "avis"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 L’auteur modifie son avis désactivé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Il reste désactivé', () => pm.expect(pm.response.json().actif).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avis/{{avisMasqueId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avis",
+                "{{avisMasqueId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 2,\n  \"commentaire\": \"Service décevant.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Il reste masqué après sa modification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Toujours aucun avis affiché', () => pm.expect(pm.response.json().nombre).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceMasqueId}}/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceMasqueId}}",
+                "avis"
+              ]
+            }
+          }
+        },
+        {
+          "name": "404 Avis d’un service inconnu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/999999/avis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "999999",
+                "avis"
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -9132,6 +10394,26 @@
     },
     {
       "key": "nonLues",
+      "value": ""
+    },
+    {
+      "key": "serviceAvisId",
+      "value": ""
+    },
+    {
+      "key": "avisMasqueId",
+      "value": ""
+    },
+    {
+      "key": "serviceMasqueId",
+      "value": ""
+    },
+    {
+      "key": "rendezVousFuturId",
+      "value": ""
+    },
+    {
+      "key": "avisId",
       "value": ""
     }
   ]
