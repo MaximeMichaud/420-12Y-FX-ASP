@@ -46,7 +46,7 @@ function deconnecter() {
 
 <template>
   <header>
-    <nav class="navbar navbar-expand-md bg-primary" data-bs-theme="dark" aria-label="Navigation principale">
+    <nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark" aria-label="Navigation principale">
       <div class="container">
         <RouterLink class="navbar-brand fw-semibold" :to="{ name: 'accueil' }" @click="menuOuvert = false">Gestion de rendez-vous</RouterLink>
         <button
@@ -62,14 +62,17 @@ function deconnecter() {
         <div id="menu-principal" class="collapse navbar-collapse" :class="{ show: menuOuvert }">
           <ul class="navbar-nav me-auto">
             <li v-for="lien in liens" :key="lien.nom" class="nav-item">
-              <RouterLink class="nav-link" active-class="active" :to="{ name: lien.nom }" @click="menuOuvert = false">
+              <RouterLink class="nav-link text-nowrap" active-class="active" :to="{ name: lien.nom }" @click="menuOuvert = false">
                 {{ lien.libelle }}
               </RouterLink>
             </li>
           </ul>
-          <div v-if="auth.estConnecte" class="d-flex flex-column flex-md-row align-items-md-center gap-2 pb-3 pb-md-0">
-            <span class="navbar-text text-light">{{ auth.utilisateur.courriel }} · {{ ROLES[auth.role] }}</span>
-            <button type="button" class="btn btn-outline-light btn-sm" @click="deconnecter">Se déconnecter</button>
+          <div v-if="auth.estConnecte" class="d-flex flex-column flex-xl-row align-items-xl-center gap-2 pb-3 pb-xl-0">
+            <!-- Entre 1200 et 1400 px, la place manque sur une ligne : le rôle est masqué, le courriel reste. -->
+            <span class="navbar-text text-light text-nowrap">
+              {{ auth.utilisateur.courriel }}<span class="d-xl-none d-xxl-inline"> · {{ ROLES[auth.role] }}</span>
+            </span>
+            <button type="button" class="btn btn-outline-light btn-sm text-nowrap" @click="deconnecter">Se déconnecter</button>
           </div>
         </div>
       </div>

@@ -61,6 +61,11 @@
   text-transform: uppercase;
 }
 
+// Liens un peu plus serrés : les cinq liens de l’entreprise, la cloche et le courriel tiennent sur une ligne à 1200 px.
+.navbar {
+  --bs-navbar-nav-link-padding-x: 0.3rem;
+}
+
 // Le mois du calendrier : sept colonnes égales, du lundi au dimanche. minmax(0, 1fr) empêche une case de s’élargir.
 .grille-mois {
   display: grid;
