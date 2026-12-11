@@ -5,7 +5,7 @@ import { authentifier, autoriser } from '../middlewares/auth.js'
 import { entrepriseConnectee } from '../utils/comptes.js'
 import { creneauxLibres, serviceOffert } from '../utils/creneaux.js'
 import HttpError from '../utils/HttpError.js'
-import { estVide, erreurTexte, lireIdentifiant, lireJour, rejeterInvalides } from '../utils/validation.js'
+import { estVide, erreurMinutes, erreurTexte, lireIdentifiant, lireJour, rejeterInvalides } from '../utils/validation.js'
 
 const router = Router()
 
@@ -17,16 +17,10 @@ function erreurPrix(prix) {
   return prix >= 0 && prix < 1000000 ? null : 'Le prix doit être entre 0 et 999 999,99 $.'
 }
 
-// Absent, le champ garde sa valeur par défaut ; présent, ce doit être un nombre entier de minutes.
-function erreurMinutes(valeur, minimum, maximum) {
-  if (valeur === undefined) return null
-  return Number.isInteger(valeur) && valeur >= minimum && valeur <= maximum ? null : `Nombre entier de minutes entre ${minimum} et ${maximum}.`
-}
-
 // Un champ absent donne aussi 422 : une seule réponse liste toutes les erreurs du formulaire.
 // En modification, un champ absent garde sa valeur : seuls les champs envoyés sont validés.
 async function validerService(corps, modification = false) {
-  const { nom, description, prix, categorieId, duree, delaiReservation, delaiAnnulation } = corps
+  const { nom, description, prix, categorieId, duree } = corps
   // Toute catégorie active est permise, quel que soit le secteur de l’entreprise.
   const categorie = Number.isInteger(categorieId) ? await Categorie.findByPk(categorieId) : null
   const erreurs = {
@@ -34,10 +28,8 @@ async function validerService(corps, modification = false) {
     description: estVide(description) ? null : erreurTexte(description, 1000),
     prix: erreurPrix(prix),
     categorieId: estVide(categorieId) ? OBLIGATOIRE : categorie?.actif ? null : 'Catégorie introuvable ou inactive.',
-    // Une durée d’au plus une journée ; des délais d’au plus 30 jours, la plus longue période de créneaux affichée.
+    // Une durée d’au plus une journée. Les délais se règlent une fois pour toute l’entreprise, dans son profil.
     duree: erreurMinutes(duree, 1, 1440),
-    delaiReservation: erreurMinutes(delaiReservation, 0, 43200),
-    delaiAnnulation: erreurMinutes(delaiAnnulation, 0, 43200),
   }
   if (modification) for (const champ in erreurs) if (corps[champ] === undefined) erreurs[champ] = null
   rejeterInvalides(erreurs)
@@ -47,14 +39,12 @@ async function validerService(corps, modification = false) {
     prix,
     categorieId,
     duree,
-    delaiReservation,
-    delaiAnnulation,
   }
   for (const champ in donnees) if (corps[champ] === undefined) delete donnees[champ]
   return donnees
 }
 
-// Sans durée ni délais, le service prend 45 min, 4 h et 2 h (valeurs par défaut du modèle Service).
+// Sans durée, le service prend 45 min (valeur par défaut du modèle Service).
 router.post('/', authentifier, autoriser('entreprise'), async (req, res) => {
   const donnees = await validerService(req.body ?? {})
   const entreprise = await entrepriseConnectee(req)

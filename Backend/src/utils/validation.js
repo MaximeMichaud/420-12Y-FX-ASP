@@ -30,6 +30,12 @@ export function erreurTexte(valeur, maximum) {
   return valeur.trim().length > maximum ? `${maximum} caractères au maximum.` : null
 }
 
+// Absent, le champ garde sa valeur ; présent, ce doit être un nombre entier de minutes.
+export function erreurMinutes(valeur, minimum, maximum) {
+  if (valeur === undefined) return null
+  return Number.isInteger(valeur) && valeur >= minimum && valeur <= maximum ? null : `Nombre entier de minutes entre ${minimum} et ${maximum}.`
+}
+
 export function erreurCourriel(valeur) {
   return typeof valeur === 'string' && valeur.length <= 255 && COURRIEL.test(valeur.trim()) ? null : 'Adresse courriel invalide.'
 }

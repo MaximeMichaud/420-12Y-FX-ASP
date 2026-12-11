@@ -3,11 +3,13 @@ import HttpError from './HttpError.js'
 import { geocoder } from './geocodage.js'
 import {
   estVide, champsManquants, exigerChamps, rejeterInvalides,
-  erreurTexte, erreurCourriel, erreurMotDePasse, erreurTelephone, erreurSiteWeb, normaliserCourriel,
+  erreurTexte, erreurCourriel, erreurMinutes, erreurMotDePasse, erreurTelephone, erreurSiteWeb, normaliserCourriel,
 } from './validation.js'
 
 const CHAMPS_CLIENT = ['prenom', 'nom']
 const CHAMPS_ENTREPRISE = ['nom', 'adresse', 'telephone']
+// Délais en minutes, d’au plus 30 jours : la plus longue période de créneaux affichée.
+const DELAIS = ['delaiReservation', 'delaiAnnulation']
 
 // Valide les champs modifiables d’un compte selon son rôle : la fiche client ou entreprise, l’admin n’en a pas.
 // Les champs manquants (400) passent avant les valeurs invalides (422).
@@ -37,6 +39,7 @@ export function validerCompte(corps, { role, avecMotDePasse = false }) {
     erreurs['entreprise.telephone'] = erreurTelephone(entreprise.telephone)
     if (!estVide(entreprise.description)) erreurs['entreprise.description'] = erreurTexte(entreprise.description, 1000)
     if (!estVide(entreprise.siteWeb)) erreurs['entreprise.siteWeb'] = erreurSiteWeb(entreprise.siteWeb)
+    for (const delai of DELAIS) erreurs[`entreprise.${delai}`] = erreurMinutes(entreprise[delai], 0, 43200)
   }
   rejeterInvalides(erreurs)
 
@@ -64,6 +67,8 @@ export function validerCompte(corps, { role, avecMotDePasse = false }) {
       description: estVide(entreprise.description) ? null : entreprise.description.trim(),
       siteWeb: estVide(entreprise.siteWeb) ? null : entreprise.siteWeb.trim(),
     }
+    // Un délai absent garde sa valeur : 4 h pour réserver et 2 h pour annuler à l’inscription.
+    for (const delai of DELAIS) if (entreprise[delai] !== undefined) donnees.entreprise[delai] = entreprise[delai]
   }
   return donnees
 }

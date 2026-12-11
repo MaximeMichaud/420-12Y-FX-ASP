@@ -14,6 +14,9 @@ const Entreprise = sequelize.define(
     // Trouvées par Nominatim à partir de l’adresse, jamais saisies par l’utilisateur.
     latitude: { type: DataTypes.DECIMAL(9, 6), allowNull: false },
     longitude: { type: DataTypes.DECIMAL(9, 6), allowNull: false },
+    // Délais en minutes, les mêmes pour tous les services de l’entreprise : 4 h pour réserver et 2 h pour annuler, par défaut.
+    delaiReservation: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 240 },
+    delaiAnnulation: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 120 },
   },
   { tableName: 'entreprises' },
 )

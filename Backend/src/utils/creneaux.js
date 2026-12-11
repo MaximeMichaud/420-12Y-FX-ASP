@@ -14,7 +14,7 @@ export async function serviceOffert(id) {
       {
         model: Entreprise,
         as: 'entreprise',
-        attributes: [],
+        attributes: ['delaiReservation'], // Le délai de réservation est celui de l’entreprise, le même pour tous ses services.
         required: true, // Sans lui, Sequelize ferait une jointure facultative et trouverait le service d’une entreprise au compte inactif.
         include: { model: User, as: 'utilisateur', attributes: [], where: { actif: true } },
       },
@@ -56,7 +56,7 @@ export async function creneauxLibres(service, du, au) {
   ])
 
   // Le délai de réservation masque les créneaux trop proches : 240 minutes, c’est au moins 4 h à l’avance.
-  const limite = Date.now() + service.delaiReservation * MINUTE
+  const limite = Date.now() + service.entreprise.delaiReservation * MINUTE
   const duree = service.duree * MINUTE
   const creneaux = []
   for (const jour = new Date(du); jour < finFenetre; jour.setDate(jour.getDate() + 1)) { // setDate et non + 24 h : le jour où l’heure recule dure 25 h.

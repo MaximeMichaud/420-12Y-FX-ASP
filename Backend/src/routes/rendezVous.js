@@ -32,8 +32,8 @@ router.post('/', authentifier, autoriser('client'), async (req, res) => {
   let erreur = null
   if (date.getMinutes() % 15 !== 0 || date.getSeconds() !== 0 || date.getMilliseconds() !== 0) {
     erreur = 'L’heure doit tomber au quart d’heure : 00, 15, 30 ou 45 minutes.'
-  } else if (date.getTime() < Date.now() + service.delaiReservation * MINUTE) {
-    erreur = `Ce service se réserve au moins ${duree(service.delaiReservation)} à l’avance.`
+  } else if (date.getTime() < Date.now() + service.entreprise.delaiReservation * MINUTE) {
+    erreur = `Cette entreprise prend les réservations au moins ${duree(service.entreprise.delaiReservation)} à l’avance.`
   } else if (!plages.some((plage) => aHeure(date, plage.heureDebut) <= date.getTime() && fin.getTime() <= aHeure(date, plage.heureFin))) {
     erreur = 'Ce moment est en dehors des heures d’ouverture.'
   }
@@ -59,8 +59,8 @@ router.post('/', authentifier, autoriser('client'), async (req, res) => {
 const SERVICE_ET_ENTREPRISE = {
   model: Service,
   as: 'service',
-  attributes: ['id', 'nom', 'prix', 'duree', 'delaiAnnulation'],
-  include: { model: Entreprise, as: 'entreprise', attributes: ['id', 'userId', 'nom', 'adresse'] },
+  attributes: ['id', 'nom', 'prix', 'duree'],
+  include: { model: Entreprise, as: 'entreprise', attributes: ['id', 'userId', 'nom', 'adresse', 'delaiAnnulation'] },
 }
 const CLIENT = { model: Client, as: 'client', attributes: ['id', 'userId', 'prenom', 'nom'] }
 
@@ -135,9 +135,9 @@ router.patch('/:id/annuler', authentifier, autoriser('client', 'entreprise'), as
     const debut = rendezVous.debut.getTime()
     if (debut <= Date.now()) throw new HttpError(409, 'Ce rendez-vous est déjà commencé.')
     // Délai de 120 minutes et rendez-vous à 16 h : le client annule jusqu’à 14 h.
-    const delai = rendezVous.service.delaiAnnulation
+    const delai = rendezVous.service.entreprise.delaiAnnulation
     if (Date.now() > debut - delai * MINUTE) {
-      throw new HttpError(422, `Ce service s’annule au moins ${duree(delai)} à l’avance.`)
+      throw new HttpError(422, `Cette entreprise accepte les annulations au moins ${duree(delai)} à l’avance.`)
     }
   }
   await rendezVous.update({ statut: 'annule' })
