@@ -66,6 +66,8 @@ erDiagram
         varchar(255) logo "facultatif"
         decimal(9,6) latitude
         decimal(9,6) longitude
+        int delaiReservation "minutes"
+        int delaiAnnulation "minutes"
         datetime createdAt
         datetime updatedAt
     }
@@ -86,8 +88,6 @@ erDiagram
         text description "facultatif"
         decimal(8,2) prix
         int duree "minutes"
-        int delaiReservation "minutes"
-        int delaiAnnulation "minutes"
         tinyint(1) actif
         datetime createdAt
         datetime updatedAt
