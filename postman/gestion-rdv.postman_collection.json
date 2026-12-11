@@ -2351,7 +2351,7 @@
                   "const corps = pm.response.json();",
                   "pm.test('Le service est dans la catégorie choisie', () => pm.expect(corps.categorieId).to.eql(Number(pm.collectionVariables.get('categorieId'))));",
                   "pm.test('Le service est actif', () => pm.expect(corps.actif).to.eql(true));",
-                  "pm.test('Durée et délais par défaut : 45 min, 4 h et 2 h', () => pm.expect([corps.duree, corps.delaiReservation, corps.delaiAnnulation]).to.eql([45, 240, 120]));"
+                  "pm.test('Durée par défaut de 45 min, et aucun délai sur le service', () => { pm.expect(corps.duree).to.eql(45); pm.expect(corps).to.not.have.any.keys('delaiReservation', 'delaiAnnulation'); });"
                 ]
               }
             }
@@ -2649,7 +2649,7 @@
           }
         },
         {
-          "name": "200 Régler la durée et les délais",
+          "name": "200 Régler la durée",
           "event": [
             {
               "listen": "test",
@@ -2658,7 +2658,7 @@
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
                   "const corps = pm.response.json();",
-                  "pm.test('Durée de 60 min, délais de 24 h et 3 h', () => pm.expect([corps.duree, corps.delaiReservation, corps.delaiAnnulation]).to.eql([60, 1440, 180]));",
+                  "pm.test('Durée de 60 min', () => pm.expect(corps.duree).to.eql(60));",
                   "pm.test('Les champs non envoyés gardent leur valeur', () => pm.expect(corps.nom).to.eql('Coupe homme'));"
                 ]
               }
@@ -2688,7 +2688,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"duree\": 60,\n  \"delaiReservation\": 1440,\n  \"delaiAnnulation\": 180\n}",
+              "raw": "{\n  \"duree\": 60\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5290,7 +5290,147 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nom\": \"Coupe enfant\",\n  \"prix\": 20,\n  \"categorieId\": {{categorieCoiffureId}},\n  \"duree\": 30,\n  \"delaiReservation\": 1440\n}",
+              "raw": "{\n  \"nom\": \"Coupe enfant\",\n  \"prix\": 20,\n  \"categorieId\": {{categorieCoiffureId}},\n  \"duree\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 L’entreprise règle son délai de réservation à 24 h",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const entreprise = pm.response.json().entreprise;",
+                  "pm.test('Le délai de réservation est de 24 h', () => pm.expect(entreprise.delaiReservation).to.eql(1440));",
+                  "pm.test('Le délai d’annulation, non envoyé, garde sa valeur par défaut de 2 h', () => pm.expect(entreprise.delaiAnnulation).to.eql(120));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"2, rue des Jardins, Québec (Québec) G1R 4S9\",\n    \"telephone\": \"418 555-0199\",\n    \"siteWeb\": \"https://www.example.com\",\n    \"delaiReservation\": 1440\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Délai négatif",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur le délai', () => pm.expect(pm.response.json().erreurs['entreprise.delaiReservation']).to.eql('Nombre entier de minutes entre 0 et 43200.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"2, rue des Jardins, Québec (Québec) G1R 4S9\",\n    \"telephone\": \"418 555-0199\",\n    \"siteWeb\": \"https://www.example.com\",\n    \"delaiReservation\": -5\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 Délai de plus de 30 jours",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
+                  "pm.test('L’erreur porte sur le délai', () => pm.expect(pm.response.json().erreurs).to.have.all.keys('entreprise.delaiAnnulation'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"2, rue des Jardins, Québec (Québec) G1R 4S9\",\n    \"telephone\": \"418 555-0199\",\n    \"siteWeb\": \"https://www.example.com\",\n    \"delaiAnnulation\": 43201\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5549,20 +5689,21 @@
           }
         },
         {
-          "name": "200 Délai de réservation de 30 jours",
+          "name": "200 Délai de réservation de l’entreprise porté à 30 jours",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le délai vaut pour tous les services de l’entreprise', () => pm.expect(pm.response.json().entreprise.delaiReservation).to.eql(43200));"
                 ]
               }
             }
           ],
           "request": {
-            "method": "PATCH",
+            "method": "PUT",
             "header": [
               {
                 "key": "Content-Type",
@@ -5574,18 +5715,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}",
+              "raw": "{{baseUrl}}/profil",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "services",
-                "{{serviceCreneauxId}}"
+                "profil"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"delaiReservation\": 43200\n}",
+              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"2, rue des Jardins, Québec (Québec) G1R 4S9\",\n    \"telephone\": \"418 555-0199\",\n    \"siteWeb\": \"https://www.example.com\",\n    \"delaiReservation\": 43200\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5635,20 +5775,21 @@
           }
         },
         {
-          "name": "200 Délai remis à 24 h",
+          "name": "200 Délai de réservation remis à 24 h",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le délai vaut pour tous les services de l’entreprise', () => pm.expect(pm.response.json().entreprise.delaiReservation).to.eql(1440));"
                 ]
               }
             }
           ],
           "request": {
-            "method": "PATCH",
+            "method": "PUT",
             "header": [
               {
                 "key": "Content-Type",
@@ -5660,18 +5801,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}",
+              "raw": "{{baseUrl}}/profil",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "services",
-                "{{serviceCreneauxId}}"
+                "profil"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"delaiReservation\": 1440\n}",
+              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"2, rue des Jardins, Québec (Québec) G1R 4S9\",\n    \"telephone\": \"418 555-0199\",\n    \"siteWeb\": \"https://www.example.com\",\n    \"delaiReservation\": 1440\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6384,7 +6524,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
-                  "pm.test('Erreur sur l’heure', () => pm.expect(pm.response.json().erreurs.debut).to.eql('Ce service se réserve au moins 24 h à l’avance.'));"
+                  "pm.test('Erreur sur l’heure', () => pm.expect(pm.response.json().erreurs.debut).to.eql('Cette entreprise prend les réservations au moins 24 h à l’avance.'));"
                 ]
               }
             }
@@ -6458,7 +6598,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nom\": \"Coupe adulte\",\n  \"prix\": 30,\n  \"categorieId\": {{categorieCoiffureId}},\n  \"duree\": 30,\n  \"delaiReservation\": 1440\n}",
+              "raw": "{\n  \"nom\": \"Coupe adulte\",\n  \"prix\": 30,\n  \"categorieId\": {{categorieCoiffureId}},\n  \"duree\": 30\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7377,7 +7517,7 @@
           }
         },
         {
-          "name": "201 Publier un service au délai d’annulation de 30 jours",
+          "name": "201 Publier un troisième service",
           "event": [
             {
               "listen": "test",
@@ -7413,7 +7553,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nom\": \"Mise en plis\",\n  \"prix\": 25,\n  \"categorieId\": {{categorieCoiffureId}},\n  \"duree\": 30,\n  \"delaiAnnulation\": 43200\n}",
+              "raw": "{\n  \"nom\": \"Mise en plis\",\n  \"prix\": 25,\n  \"categorieId\": {{categorieCoiffureId}},\n  \"duree\": 30\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7479,6 +7619,53 @@
           }
         },
         {
+          "name": "200 L’entreprise porte son délai d’annulation à 30 jours",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const entreprise = pm.response.json().entreprise;",
+                  "pm.test('Délai d’annulation de 30 jours ; le délai de réservation reste à 24 h', () => pm.expect([entreprise.delaiAnnulation, entreprise.delaiReservation]).to.eql([43200, 1440]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"2, rue des Jardins, Québec (Québec) G1R 4S9\",\n    \"telephone\": \"418 555-0199\",\n    \"siteWeb\": \"https://www.example.com\",\n    \"delaiAnnulation\": 43200\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "422 Le client annule après le délai d’annulation",
           "event": [
             {
@@ -7488,7 +7675,7 @@
                 "exec": [
                   "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
                   "// Mardi est dans moins de 30 jours : le délai d’annulation de 43 200 minutes (720 h) est dépassé.",
-                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Ce service s’annule au moins 720 h à l’avance.'));"
+                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Cette entreprise accepte les annulations au moins 720 h à l’avance.'));"
                 ]
               }
             }
@@ -7546,6 +7733,51 @@
                 "{{rendezVousDelaiId}}",
                 "annuler"
               ]
+            }
+          }
+        },
+        {
+          "name": "200 Délai d’annulation remis à 2 h",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courriel\": \"{{courrielEntreprise}}\",\n  \"entreprise\": {\n    \"nom\": \"Clinique Test\",\n    \"adresse\": \"2, rue des Jardins, Québec (Québec) G1R 4S9\",\n    \"telephone\": \"418 555-0199\",\n    \"siteWeb\": \"https://www.example.com\",\n    \"delaiAnnulation\": 120\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
