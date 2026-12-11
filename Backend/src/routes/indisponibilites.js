@@ -1,11 +1,10 @@
 import { Router } from 'express'
 import { Op } from 'sequelize'
-import { sequelize, Client, Indisponibilite, RendezVous, Service } from '../models/index.js'
+import { sequelize, Indisponibilite } from '../models/index.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { entrepriseConnectee } from '../utils/comptes.js'
 import HttpError from '../utils/HttpError.js'
-import { decrire, notifier } from '../utils/notifications.js'
-import { terminerEchus } from '../utils/statuts.js'
+import { annulerTous, confirmesDe, terminerEchus } from '../utils/statuts.js'
 import { estVide, erreurTexte, lireIdentifiant, rejeterInvalides } from '../utils/validation.js'
 
 const router = Router()
@@ -47,21 +46,8 @@ router.post('/', async (req, res) => {
       { transaction },
     )
     // Même règle de chevauchement que pour les créneaux : le rendez-vous commence avant la fin du blocage et finit après son début.
-    const touches = await RendezVous.findAll({
-      where: { statut: 'confirme', debut: { [Op.lt]: periode.fin }, fin: { [Op.gt]: periode.debut } },
-      include: [
-        // Le where sur le service ne garde que les rendez-vous de cette entreprise.
-        { model: Service, as: 'service', attributes: ['nom'], where: { entrepriseId: entreprise.id } },
-        { model: Client, as: 'client', attributes: ['userId'] },
-      ],
-      transaction,
-    })
-    // Chaque client touché est averti dans sa cloche.
-    for (const rendezVous of touches) {
-      await rendezVous.update({ statut: 'annule' }, { transaction })
-      const message = `${entreprise.nom} a annulé votre rendez-vous : ${decrire(rendezVous.service.nom, rendezVous.debut)}.`
-      await notifier(rendezVous.client.userId, 'annulation', message, rendezVous.id, transaction)
-    }
+    const touches = await confirmesDe(entreprise.id, { debut: { [Op.lt]: periode.fin }, fin: { [Op.gt]: periode.debut } }, transaction)
+    await annulerTous(entreprise, touches, transaction)
     return { ...blocage.toJSON(), rendezVousAnnules: touches.length }
   })
   res.status(201).json(resultat)
