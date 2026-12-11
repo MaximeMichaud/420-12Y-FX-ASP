@@ -7349,7 +7349,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));",
-                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Ce rendez-vous est déjà annulé ou terminé.'));"
+                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Ce rendez-vous est déjà annulé.'));"
                 ]
               }
             }
@@ -7583,14 +7583,15 @@
           }
         },
         {
-          "name": "409 Annuler un rendez-vous terminé",
+          "name": "409 Le client n’annule pas un rendez-vous terminé",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));"
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Ce rendez-vous est déjà terminé.'));"
                 ]
               }
             }
@@ -10468,6 +10469,122 @@
                   "key": "au",
                   "value": "{{jourDerniereHuile}}"
                 }
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 L’entreprise annule un rendez-vous terminé : le client n’est pas venu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le statut passe de termine à annule', () => pm.expect(pm.response.json().statut).to.eql('annule'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}",
+                "annuler"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Ce rendez-vous ne compte plus dans les revenus estimés",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "const indicateurs = pm.response.json();",
+                  "pm.test('Un terminé, un annulé', () => pm.expect(indicateurs.parStatut).to.eql({ confirme: 0, annule: 1, termine: 1 }));",
+                  "pm.test('Revenus estimés : 69,95 $ au lieu de 139,90 $', () => pm.expect(indicateurs.revenusEstimes).to.eql(69.95));",
+                  "pm.test('Taux d’annulation : 1 sur 2', () => pm.expect(indicateurs.tauxAnnulation).to.eql(0.5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/indicateurs?du={{jourPremiereHuile}}&au={{jourDerniereHuile}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicateurs"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{jourPremiereHuile}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{jourDerniereHuile}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "409 Annuler deux fois le même rendez-vous",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Message clair', () => pm.expect(pm.response.json().message).to.eql('Ce rendez-vous est déjà annulé.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousTermineId}}/annuler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousTermineId}}",
+                "annuler"
               ]
             }
           }
