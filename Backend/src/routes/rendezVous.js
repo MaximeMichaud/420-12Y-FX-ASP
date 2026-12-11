@@ -122,20 +122,23 @@ router.get('/:id', authentifier, async (req, res) => {
   res.json(rendezVous)
 })
 
-// Un rendez-vous confirmé s’annule avant son début, par son client ou par son entreprise.
-// Le délai d’annulation du service ne vaut que pour le client : l’entreprise peut annuler jusqu’au début.
+// Le client annule un rendez-vous confirmé, avant son début et dans le délai d’annulation.
+// L’entreprise peut toujours annuler, même un rendez-vous terminé : un client absent ne compte alors plus dans ses revenus.
 router.patch('/:id/annuler', authentifier, autoriser('client', 'entreprise'), async (req, res) => {
   await terminerEchus()
   const rendezVous = await trouverRendezVous(req.params.id)
   const partie = await partieConcernee(req, rendezVous)
   if (!partie) throw new HttpError(403, 'Ce rendez-vous ne vous concerne pas.')
-  if (rendezVous.statut !== 'confirme') throw new HttpError(409, 'Ce rendez-vous est déjà annulé ou terminé.')
-  const debut = rendezVous.debut.getTime()
-  if (debut <= Date.now()) throw new HttpError(409, 'Ce rendez-vous est déjà commencé.')
-  // Délai de 120 minutes et rendez-vous à 16 h : le client annule jusqu’à 14 h.
-  const delai = rendezVous.service.delaiAnnulation
-  if (partie === 'client' && Date.now() > debut - delai * MINUTE) {
-    throw new HttpError(422, `Ce service s’annule au moins ${duree(delai)} à l’avance.`)
+  if (rendezVous.statut === 'annule') throw new HttpError(409, 'Ce rendez-vous est déjà annulé.')
+  if (partie === 'client') {
+    if (rendezVous.statut === 'termine') throw new HttpError(409, 'Ce rendez-vous est déjà terminé.')
+    const debut = rendezVous.debut.getTime()
+    if (debut <= Date.now()) throw new HttpError(409, 'Ce rendez-vous est déjà commencé.')
+    // Délai de 120 minutes et rendez-vous à 16 h : le client annule jusqu’à 14 h.
+    const delai = rendezVous.service.delaiAnnulation
+    if (Date.now() > debut - delai * MINUTE) {
+      throw new HttpError(422, `Ce service s’annule au moins ${duree(delai)} à l’avance.`)
+    }
   }
   await rendezVous.update({ statut: 'annule' })
   // L’autre partie est avertie dans sa cloche : l’entreprise si le client annule, le client si l’entreprise annule.
