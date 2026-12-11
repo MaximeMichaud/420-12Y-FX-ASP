@@ -16,8 +16,5 @@ export const useAvisStore = defineStore('avis', () => {
   // Le client note le service d’un de ses rendez-vous terminés.
   const creer = (rendezVousId, { note, commentaire }) => api.post(`/rendez-vous/${rendezVousId}/avis`, { note, commentaire })
 
-  // L’auteur corrige sa note ou son commentaire.
-  const modifier = (id, { note, commentaire }) => api.patch(`/avis/${id}`, { note, commentaire })
-
-  return { duService, chargerDuService, creer, modifier }
+  return { duService, chargerDuService, creer }
 })

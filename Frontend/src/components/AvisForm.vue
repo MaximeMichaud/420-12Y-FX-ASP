@@ -9,9 +9,7 @@ const props = defineProps({ rendezVous: { type: Object, required: true } })
 const emit = defineEmits(['enregistre', 'retour'])
 const avisStore = useAvisStore()
 
-// Mode édition : si le rendez-vous a déjà un avis, le formulaire part de sa note et de son commentaire.
-const existant = props.rendezVous.avis
-const avis = reactive({ note: existant?.note ?? '', commentaire: existant?.commentaire ?? '' })
+const avis = reactive({ note: '', commentaire: '' })
 const erreurs = ref({})
 const message = ref('')
 const enCours = ref(false)
@@ -22,8 +20,7 @@ async function enregistrer() {
   if (!avis.note) return
   enCours.value = true
   try {
-    if (existant) await avisStore.modifier(existant.id, avis)
-    else await avisStore.creer(props.rendezVous.id, avis)
+    await avisStore.creer(props.rendezVous.id, avis)
     emit('enregistre')
   } catch (erreur) {
     const resultat = lireErreur(erreur)
@@ -37,7 +34,7 @@ async function enregistrer() {
 
 <template>
   <section class="carte-formulaire" aria-labelledby="titre-avis">
-    <h2 id="titre-avis" class="h5">{{ existant ? 'Modifier mon avis' : 'Donner mon avis' }}</h2>
+    <h2 id="titre-avis" class="h5">Donner mon avis</h2>
     <p class="text-body-secondary">
       « {{ rendezVous.service.nom }} » chez {{ rendezVous.service.entreprise.nom }}, {{ formaterJour(rendezVous.debut) }}.
     </p>
@@ -64,7 +61,7 @@ async function enregistrer() {
         id="avis-commentaire"
         v-model="avis.commentaire"
         label="Commentaire"
-        aide="Facultatif, 1000 caractères au maximum."
+        aide="Facultatif, 1000 caractères au maximum. Un avis envoyé ne se modifie plus."
         multiligne
         :erreur="erreurs.commentaire"
       />
