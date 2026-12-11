@@ -15,7 +15,12 @@ const emit = defineEmits(['enregistrer'])
 
 const courriel = ref('')
 const ficheClient = reactive({ prenom: '', nom: '', telephone: '', adresse: '' })
-const ficheEntreprise = reactive({ nom: '', adresse: '', telephone: '', siteWeb: '', description: '' })
+const ficheEntreprise = reactive({ nom: '', adresse: '', telephone: '', siteWeb: '', description: '', delaiReservation: 240, delaiAnnulation: 120 })
+// Délais en minutes, comme dans l’API. Les mêmes pour tous les services : l’entreprise les règle une seule fois.
+const DELAIS = [
+  { cle: 'delaiReservation', label: 'Délai de réservation', aide: 'Préavis minimal pour réserver (240 min = 4 h).' },
+  { cle: 'delaiAnnulation', label: 'Délai d’annulation', aide: 'Préavis minimal du client pour annuler (120 min = 2 h).' },
+]
 const erreurs = ref({})
 
 watch(
@@ -37,6 +42,8 @@ watch(
         telephone: formaterTelephone(props.entreprise.telephone),
         siteWeb: props.entreprise.siteWeb ?? '',
         description: props.entreprise.description ?? '',
+        delaiReservation: props.entreprise.delaiReservation,
+        delaiAnnulation: props.entreprise.delaiAnnulation,
       })
     }
   },
@@ -57,6 +64,12 @@ function valider() {
   if (props.entreprise) {
     for (const champ of ['nom', 'adresse', 'telephone']) if (estVide(ficheEntreprise[champ])) e[`entreprise.${champ}`] = OBLIGATOIRE
     if (!e['entreprise.telephone'] && !telephoneValide(ficheEntreprise.telephone)) e['entreprise.telephone'] = 'Le téléphone doit contenir 10 chiffres.'
+    // Avec type="number", v-model donne un nombre, ou '' si le champ est vide.
+    for (const { cle } of DELAIS) {
+      const valeur = ficheEntreprise[cle]
+      if (valeur === '') e[`entreprise.${cle}`] = OBLIGATOIRE
+      else if (!Number.isInteger(valeur) || valeur < 0 || valeur > 43200) e[`entreprise.${cle}`] = 'Nombre entier de minutes entre 0 et 43200.'
+    }
   }
   erreurs.value = e
   return Object.keys(e).length === 0
@@ -109,6 +122,29 @@ function enregistrer() {
       <ChampFormulaire id="profil-entreprise-telephone" v-model="ficheEntreprise.telephone" label="Téléphone" type="tel" autocomplete="tel" requis :erreur="erreurs['entreprise.telephone']" />
       <ChampFormulaire id="profil-entreprise-site-web" v-model="ficheEntreprise.siteWeb" label="Site web" type="url" autocomplete="url" :erreur="erreurs['entreprise.siteWeb']" />
       <ChampFormulaire id="profil-entreprise-description" v-model="ficheEntreprise.description" label="Description" multiligne :erreur="erreurs['entreprise.description']" />
+      <div class="row g-sm-3">
+        <div v-for="champ in DELAIS" :key="champ.cle" class="col-sm-6 mb-3">
+          <label :for="`profil-entreprise-${champ.cle}`" class="form-label">{{ champ.label }}<span class="text-danger" aria-hidden="true"> *</span></label>
+          <div class="input-group has-validation">
+            <input
+              :id="`profil-entreprise-${champ.cle}`"
+              v-model="ficheEntreprise[champ.cle]"
+              type="number"
+              min="0"
+              max="43200"
+              step="1"
+              class="form-control"
+              :class="{ 'is-invalid': erreurs[`entreprise.${champ.cle}`] }"
+              required
+              :aria-invalid="erreurs[`entreprise.${champ.cle}`] ? 'true' : undefined"
+              :aria-describedby="`profil-entreprise-${champ.cle}-aide`"
+            >
+            <span class="input-group-text">min</span>
+            <div v-if="erreurs[`entreprise.${champ.cle}`]" class="invalid-feedback">{{ erreurs[`entreprise.${champ.cle}`] }}</div>
+          </div>
+          <div :id="`profil-entreprise-${champ.cle}-aide`" class="form-text">{{ champ.aide }}</div>
+        </div>
+      </div>
     </fieldset>
 
     <fieldset class="mb-2">
