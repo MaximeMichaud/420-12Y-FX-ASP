@@ -60,12 +60,18 @@ async function ajouter() {
   }
 }
 
+// Retirer une plage ou bloquer une période annule les rendez-vous qui s’y trouvent : le message dit combien.
+function libelleAnnules(nombre) {
+  if (nombre === 0) return 'Aucun rendez-vous annulé.'
+  return nombre === 1 ? '1 rendez-vous annulé.' : `${nombre} rendez-vous annulés.`
+}
+
 async function supprimer(plage) {
   message.value = ''
   succes.value = ''
   try {
-    await disponibilites.supprimerPlage(plage.id)
-    succes.value = `Plage supprimée : ${JOURS[plage.jourSemaine].toLowerCase()}, ${libellePlage(plage)}.`
+    const { rendezVousAnnules } = await disponibilites.supprimerPlage(plage.id)
+    succes.value = `Plage supprimée : ${JOURS[plage.jourSemaine].toLowerCase()}, ${libellePlage(plage)}. ${libelleAnnules(rendezVousAnnules)}`
   } catch (erreur) {
     message.value = lireErreur(erreur).message
   }
@@ -77,9 +83,7 @@ const libelleBlocage = (blocage) => `Du ${formaterDateHeure(blocage.debut)} au $
 // rendezVousAnnules : le nombre de rendez-vous que ce blocage vient d’annuler.
 function blocageAjoute(rendezVousAnnules) {
   message.value = ''
-  if (rendezVousAnnules === 0) succes.value = 'Période bloquée. Aucun rendez-vous annulé.'
-  else if (rendezVousAnnules === 1) succes.value = 'Période bloquée. 1 rendez-vous annulé.'
-  else succes.value = `Période bloquée. ${rendezVousAnnules} rendez-vous annulés.`
+  succes.value = `Période bloquée. ${libelleAnnules(rendezVousAnnules)}`
 }
 
 async function supprimerBlocage(blocage) {
@@ -98,7 +102,7 @@ async function supprimerBlocage(blocage) {
   <main class="container py-5">
     <div class="carte-formulaire mx-auto">
       <h1 class="h3 mb-2">Mes horaires</h1>
-      <p class="text-body-secondary">Vos heures d’ouverture reviennent chaque semaine. Les clients réservent seulement pendant ces heures.</p>
+      <p class="text-body-secondary">Vos heures d’ouverture reviennent chaque semaine. Les clients réservent seulement pendant ces heures. Supprimer une plage annule les rendez-vous à venir qui s’y trouvent.</p>
       <div v-if="succes" class="alert alert-success" role="status">{{ succes }}</div>
       <div v-if="message" class="alert alert-danger" role="alert">{{ message }}</div>
       <p v-if="chargement" class="text-body-secondary" role="status">Chargement…</p>

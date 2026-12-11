@@ -17,9 +17,11 @@ export const useDisponibilitesStore = defineStore('disponibilites', () => {
     await chargerPlages()
   }
 
+  // L’API répond avec rendezVousAnnules : le nombre de rendez-vous à venir qui étaient dans cette plage.
   async function supprimerPlage(id) {
-    await api.delete(`/disponibilites/${id}`)
+    const { data } = await api.delete(`/disponibilites/${id}`)
     await chargerPlages()
+    return data
   }
 
   async function chargerBlocages() {
