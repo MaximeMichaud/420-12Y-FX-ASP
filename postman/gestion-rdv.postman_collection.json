@@ -3531,14 +3531,15 @@
           }
         },
         {
-          "name": "204 Supprimer la plage",
+          "name": "200 Supprimer une plage sans rendez-vous",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Le code HTTP est 204', () => pm.response.to.have.status(204));"
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Aucun rendez-vous annulé', () => pm.expect(pm.response.json()).to.eql({ rendezVousAnnules: 0 }));"
                 ]
               }
             }
@@ -7989,7 +7990,7 @@
       ]
     },
     {
-      "name": "16. Blocage et retrait",
+      "name": "16. Blocage, retrait et horaire",
       "item": [
         {
           "name": "201 Réserver mardi à 14 h",
@@ -8375,6 +8376,253 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "201 Ouvrir aussi le jeudi de 9 h à 12 h",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('plageJeudiId', pm.response.json().id);",
+                  "// Huit jours de suite contiennent toujours un jeudi, assez loin pour le délai de réservation de 24 h.",
+                  "const jour = (n) => new Date(Date.now() + n * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set('duJeudi', jour(2));",
+                  "pm.collectionVariables.set('auJeudi', jour(9));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disponibilites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disponibilites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jourSemaine\": 4,\n  \"heureDebut\": \"09:00\",\n  \"heureFin\": \"12:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Créneaux du jeudi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "// 9 h au Québec, c’est 14 h UTC : le jour UTC est le même.",
+                  "const jeudi = pm.response.json().find((creneau) => new Date(creneau.debut).getUTCDay() === 4);",
+                  "pm.test('Le jeudi est maintenant offert', () => pm.expect(jeudi).to.be.an('object'));",
+                  "pm.collectionVariables.set('creneauJeudi', jeudi.debut);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du={{duJeudi}}&au={{auJeudi}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{duJeudi}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{auJeudi}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "201 Bob réserve le jeudi à 9 h",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('rendezVousJeudiId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": {{serviceCreneauxId}},\n  \"debut\": \"{{creneauJeudi}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "200 Retirer la plage du jeudi annule ce rendez-vous",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Un rendez-vous annulé', () => pm.expect(pm.response.json()).to.eql({ rendezVousAnnules: 1 }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNouvelleEntreprise}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disponibilites/{{plageJeudiId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disponibilites",
+                "{{plageJeudiId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Le rendez-vous du jeudi est annulé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Le statut est annule', () => pm.expect(pm.response.json().statut).to.eql('annule'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenClientB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rendez-vous/{{rendezVousJeudiId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rendezVousJeudiId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "200 Le jeudi n’est plus offert",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Aucun créneau le jeudi', () => pm.expect(pm.response.json().filter((creneau) => new Date(creneau.debut).getUTCDay() === 4)).to.have.length(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceCreneauxId}}/creneaux?du={{duJeudi}}&au={{auJeudi}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceCreneauxId}}",
+                "creneaux"
+              ],
+              "query": [
+                {
+                  "key": "du",
+                  "value": "{{duJeudi}}"
+                },
+                {
+                  "key": "au",
+                  "value": "{{auJeudi}}"
+                }
+              ]
             }
           }
         }
@@ -9177,7 +9425,8 @@
                   "const liste = pm.response.json();",
                   "pm.test('La notification de l’entreprise n’y est pas', () => pm.expect(liste.map((n) => n.id)).to.not.include(Number(pm.collectionVariables.get('notificationId'))));",
                   "pm.test('Il ne voit que ses notifications', () => pm.expect(new Set(liste.map((n) => n.userId)).size).to.eql(1));",
-                  "pm.test('Le blocage de la Clinique Test l’a averti de son annulation', () => pm.expect(liste.find((n) => n.rendezVousId === Number(pm.collectionVariables.get('rendezVousBId'))).message).to.include('Clinique Test a annulé votre rendez-vous : Coupe enfant'));"
+                  "pm.test('Le blocage de la Clinique Test l’a averti de son annulation', () => pm.expect(liste.find((n) => n.rendezVousId === Number(pm.collectionVariables.get('rendezVousBId'))).message).to.include('Clinique Test a annulé votre rendez-vous : Coupe enfant'));",
+                  "pm.test('Le retrait de la plage du jeudi l’a averti aussi', () => pm.expect(liste.find((n) => n.rendezVousId === Number(pm.collectionVariables.get('rendezVousJeudiId'))).message).to.include('Clinique Test a annulé votre rendez-vous'));"
                 ]
               }
             }
@@ -12223,6 +12472,26 @@
     },
     {
       "key": "dernierNomPremierePage",
+      "value": ""
+    },
+    {
+      "key": "plageJeudiId",
+      "value": ""
+    },
+    {
+      "key": "duJeudi",
+      "value": ""
+    },
+    {
+      "key": "auJeudi",
+      "value": ""
+    },
+    {
+      "key": "creneauJeudi",
+      "value": ""
+    },
+    {
+      "key": "rendezVousJeudiId",
       "value": ""
     }
   ]
