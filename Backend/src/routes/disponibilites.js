@@ -1,9 +1,11 @@
 import { Router } from 'express'
 import { Op } from 'sequelize'
-import { Disponibilite } from '../models/index.js'
+import { sequelize, Disponibilite } from '../models/index.js'
 import { authentifier, autoriser } from '../middlewares/auth.js'
 import { entrepriseConnectee } from '../utils/comptes.js'
+import { aHeure } from '../utils/creneaux.js'
 import HttpError from '../utils/HttpError.js'
+import { annulerTous, confirmesDe } from '../utils/statuts.js'
 import { estVide, lireIdentifiant, rejeterInvalides } from '../utils/validation.js'
 
 const router = Router()
@@ -48,13 +50,25 @@ router.post('/', async (req, res) => {
   res.status(201).json(await plage.reload())
 })
 
+// Retirer une plage change l’horaire : les rendez-vous à venir pris dans cette plage sont annulés.
 router.delete('/:id', async (req, res) => {
   const plage = await Disponibilite.findByPk(lireIdentifiant(req.params.id, 'Plage introuvable.'))
   if (!plage) throw new HttpError(404, 'Plage introuvable.')
   const entreprise = await entrepriseConnectee(req)
   if (plage.entrepriseId !== entreprise.id) throw new HttpError(403, 'Cette plage appartient à une autre entreprise.')
-  await plage.destroy()
-  res.status(204).end()
+  // La suppression, les annulations et leurs notifications réussissent ensemble ou pas du tout.
+  const rendezVousAnnules = await sequelize.transaction(async (transaction) => {
+    await plage.destroy({ transaction })
+    const aVenir = await confirmesDe(entreprise.id, { debut: { [Op.gt]: new Date() } }, transaction)
+    // Un rendez-vous tient toujours dans une seule plage : il était dans celle-ci s’il tombe le même jour de la semaine, entre ses heures.
+    const touches = aVenir.filter((rdv) => {
+      const debut = rdv.debut.getTime()
+      return rdv.debut.getDay() === plage.jourSemaine && aHeure(rdv.debut, plage.heureDebut) <= debut && rdv.fin.getTime() <= aHeure(rdv.debut, plage.heureFin)
+    })
+    await annulerTous(entreprise, touches, transaction)
+    return touches.length
+  })
+  res.json({ rendezVousAnnules })
 })
 
 export default router
