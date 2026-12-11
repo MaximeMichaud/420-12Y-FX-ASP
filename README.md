@@ -16,19 +16,19 @@ Application web de prise de rendez-vous pour des entreprises de différents sect
 ## Fonctionnalités du sprint 2
 
 - **Profil client** : téléphone et adresse facultatifs. L’adresse est localisée par Nominatim (OpenStreetMap).
-- **Entreprise** : adresse localisée par Nominatim, logo et site web, publication, modification et retrait des services (prix, durée, délais de réservation et d’annulation), heures d’ouverture et périodes bloquées.
+- **Entreprise** : adresse localisée par Nominatim, logo et site web, publication, modification et retrait des services (prix et durée), heures d’ouverture et périodes bloquées. Les délais de réservation et d’annulation se règlent une fois pour toute l’entreprise, dans son profil, et valent pour tous ses services.
 - **Recherche** : liste publique des entreprises par nom, service et catégorie, avec tri par prix. Un client qui a une adresse règle un rayon en kilomètres autour de chez lui (recherche par zone carrée).
 - **Fiche et réservation** : fiche publique avec les heures d’ouverture et les services, créneaux libres mis à jour toutes les 15 secondes, réservation d’un créneau par un client. Le rendez-vous est confirmé dès la réservation.
 - **Administration** : création, renommage, désactivation et suppression des catégories.
 
 ## Fonctionnalités du sprint 3
 
-- **Mes rendez-vous** : le client et l’entreprise ont chacun leur page « Mes rendez-vous », avec les rendez-vous à venir et passés et leur statut. Le client annule un rendez-vous confirmé, au plus tard au délai d’annulation du service.
-- **Calendrier de l’entreprise** : vue par semaine et vue par mois, avec les rendez-vous, les périodes bloquées et les heures d’ouverture. L’entreprise y annule un rendez-vous confirmé, avant son début.
+- **Mes rendez-vous** : le client et l’entreprise ont chacun leur page « Mes rendez-vous », avec les rendez-vous à venir et passés et leur statut. Le client annule un rendez-vous confirmé, au plus tard au délai d’annulation de l’entreprise. L’entreprise peut toujours annuler, même un rendez-vous terminé quand le client n’est pas venu : il ne compte alors plus dans ses revenus estimés.
+- **Calendrier de l’entreprise** : vue par semaine et vue par mois, avec les rendez-vous, les périodes bloquées et les heures d’ouverture. L’entreprise y annule un rendez-vous confirmé ou terminé.
 - **Statut terminé** : un rendez-vous dont la fin est passée devient terminé sans aucune action, sauf s’il est annulé.
-- **Périodes bloquées et services** : bloquer une période annule les rendez-vous qui s’y trouvent. Un service qui a des rendez-vous à venir ne peut pas être retiré.
-- **Notifications** : une cloche dans la barre de navigation annonce à l’entreprise chaque réservation et chaque annulation faite par un client, et au client chaque annulation faite par l’entreprise, y compris par une période bloquée. La liste se met à jour toutes les 30 secondes.
-- **Avis** : le client note de 1 à 5 un rendez-vous terminé, avec un commentaire facultatif, et peut modifier son avis. La fiche publique affiche la note moyenne et les avis de chaque service.
+- **Horaire, périodes bloquées et services** : bloquer une période ou supprimer une plage des heures d’ouverture annule les rendez-vous qui s’y trouvent. Un service qui a des rendez-vous à venir ne peut pas être retiré.
+- **Notifications** : une cloche dans la barre de navigation annonce à l’entreprise chaque réservation et chaque annulation faite par un client, et au client chaque annulation faite par l’entreprise, y compris par une période bloquée ou par une plage horaire supprimée. La liste se met à jour toutes les 30 secondes.
+- **Avis** : le client note de 1 à 5 un rendez-vous terminé, avec un commentaire facultatif. Un avis envoyé ne se modifie plus : seul l’administrateur peut le masquer. La fiche publique affiche la note moyenne et les avis de chaque service.
 - **Tableau de bord de l’entreprise** : pour une période choisie, nombre de rendez-vous par statut, revenus estimés, taux d’annulation et note moyenne de chaque service. Les revenus estimés sont la somme des prix des rendez-vous terminés : aucun paiement n’est enregistré.
 - **Modération** : l’administrateur désactive ou réactive un service ou un avis. Rien n’est supprimé et le texte d’un avis n’est jamais réécrit.
 - **Recherche** : la liste des entreprises est découpée en pages par la base de données (6, 12 ou 24 entreprises par page). Un visiteur peut utiliser sa position actuelle pour le rayon, avec son autorisation ; cette position n’est jamais enregistrée.
@@ -122,6 +122,8 @@ erDiagram
         varchar(255) logo "facultatif"
         decimal(9,6) latitude
         decimal(9,6) longitude
+        int delaiReservation "minutes"
+        int delaiAnnulation "minutes"
         datetime createdAt
         datetime updatedAt
     }
@@ -142,8 +144,6 @@ erDiagram
         text description "facultatif"
         decimal(8,2) prix
         int duree "minutes"
-        int delaiReservation "minutes"
-        int delaiAnnulation "minutes"
         tinyint(1) actif
         datetime createdAt
         datetime updatedAt
@@ -284,7 +284,7 @@ Chaque entreprise offre deux ou trois services et a des heures d’ouverture cha
 
 Il y a 30 entreprises pour présenter la recherche et le rayon avec une liste réaliste. Vingt sont à moins de 25 km de Québec. Les dix autres sont de plus en plus loin : Saint-Georges, Victoriaville, Trois-Rivières, Drummondville, Sherbrooke, Rivière-du-Loup, Montréal, Longueuil et Laval.
 
-Treize rendez-vous des deux clients, dans les trois premières entreprises, couvrent les trois statuts : confirmé, annulé et terminé. Quatre rendez-vous terminés ont un avis, dont un que l’administrateur a désactivé. Les dates sont calculées à partir du jour où `npm run seed` est lancé : les rendez-vous terminés sont passés, et les rendez-vous confirmés sont à venir. Dans l’exportation `bd/gestion-rdv.sql`, ces dates sont fixes (du 19 novembre au 22 décembre 2026) : une fois leur fin passée, les rendez-vous confirmés deviennent terminés à la première lecture des rendez-vous. Pour des dates à jour, créer une base vide et lancer `npm run seed`.
+Treize rendez-vous des deux clients, dans les trois premières entreprises, couvrent les trois statuts : confirmé, annulé et terminé. Quatre rendez-vous terminés ont un avis, dont un que l’administrateur a désactivé. Les dates sont calculées à partir du jour où `npm run seed` est lancé : les rendez-vous terminés sont passés, et les rendez-vous confirmés sont à venir. Dans l’exportation `bd/gestion-rdv.sql`, ces dates sont fixes (du 20 novembre au 22 décembre 2026) : une fois leur fin passée, les rendez-vous confirmés deviennent terminés à la première lecture des rendez-vous. Pour des dates à jour, créer une base vide et lancer `npm run seed`.
 
 ## Exportation de la base
 
