@@ -49,12 +49,12 @@ const comptes = [
       latitude: 46.81424,
       longitude: -71.224197,
     },
-    // Durée et délais en minutes ; sans eux, le service prend 45 min, 4 h et 2 h.
+    // Durée en minutes ; sans elle, le service prend 45 min.
     // La coupe est hors du secteur habituel d’un garage : toute catégorie active est permise.
     services: [
       { nom: 'Changement d’huile', categorie: 'Mécanique', prix: 69.95, duree: 30, description: 'Huile synthétique et filtre, avec inspection visuelle.' },
-      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 89.95, duree: 60, delaiReservation: 1440, delaiAnnulation: 1440 },
-      { nom: 'Coupe homme', categorie: 'Coiffure', prix: 25, duree: 30, delaiReservation: 60, delaiAnnulation: 60, description: 'Notre barbier vous coiffe pendant l’entretien de votre auto.' },
+      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 89.95, duree: 60 },
+      { nom: 'Coupe homme', categorie: 'Coiffure', prix: 25, duree: 30, description: 'Notre barbier vous coiffe pendant l’entretien de votre auto.' },
     ],
     // Fermé le midi : deux plages par jour.
     horaires: [
@@ -73,10 +73,13 @@ const comptes = [
       logo: 'salon-limoilou.png',
       latitude: 46.825728,
       longitude: -71.228868,
+      // Délais en minutes, pour tous ses services : 24 h pour réserver comme pour annuler. Sans eux, 4 h et 2 h.
+      delaiReservation: 1440,
+      delaiAnnulation: 1440,
     },
     services: [
       { nom: 'Coupe femme', categorie: 'Coiffure', prix: 55, duree: 60 },
-      { nom: 'Coloration', categorie: 'Coiffure', prix: 95, duree: 120, delaiReservation: 2880, delaiAnnulation: 1440, description: 'Consultation, coloration et mise en plis.' },
+      { nom: 'Coloration', categorie: 'Coiffure', prix: 95, duree: 120, description: 'Consultation, coloration et mise en plis.' },
       { nom: 'Manucure', categorie: 'Soins esthétiques', prix: 35 },
     ],
     horaires: [
@@ -99,7 +102,7 @@ const comptes = [
     services: [
       { nom: 'Changement d’huile', categorie: 'Mécanique', prix: 59.95 },
       { nom: 'Permutation des pneus', categorie: 'Pneus', prix: 39.99, duree: 30 },
-      { nom: 'Inspection avant achat', categorie: 'Mécanique', prix: 129, duree: 90, delaiReservation: 1440, delaiAnnulation: 1440, description: 'Rapport complet sur l’état d’un véhicule d’occasion.' },
+      { nom: 'Inspection avant achat', categorie: 'Mécanique', prix: 129, duree: 90, description: 'Rapport complet sur l’état d’un véhicule d’occasion.' },
     ],
     horaires: [
       { jours: LUNDI_AU_VENDREDI, heureDebut: '07:30', heureFin: '16:30' },

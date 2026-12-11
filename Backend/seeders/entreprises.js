@@ -31,7 +31,7 @@ export default [
     },
     services: [
       { nom: 'Coupe homme', categorie: 'Coiffure', prix: 28, duree: 30 },
-      { nom: 'Taille de barbe', categorie: 'Coiffure', prix: 18, duree: 15, delaiReservation: 60, delaiAnnulation: 60 },
+      { nom: 'Taille de barbe', categorie: 'Coiffure', prix: 18, duree: 15 },
     ],
     horaires: HORAIRE_SALON,
   },
@@ -65,8 +65,8 @@ export default [
       longitude: -71.217704,
     },
     services: [
-      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 79.95, duree: 60, delaiReservation: 1440, delaiAnnulation: 1440 },
-      { nom: 'Réparation de crevaison', categorie: 'Pneus', prix: 29.95, duree: 30, delaiReservation: 60, delaiAnnulation: 60 },
+      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 79.95, duree: 60 },
+      { nom: 'Réparation de crevaison', categorie: 'Pneus', prix: 29.95, duree: 30 },
     ],
     horaires: HORAIRE_GARAGE_SAMEDI,
   },
@@ -118,7 +118,7 @@ export default [
     },
     services: [
       { nom: 'Changement d’huile', categorie: 'Mécanique', prix: 54.95, duree: 30 },
-      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 74.95, duree: 60, delaiReservation: 1440, delaiAnnulation: 1440 },
+      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 74.95, duree: 60 },
     ],
     horaires: HORAIRE_GARAGE,
   },
@@ -135,7 +135,7 @@ export default [
     },
     services: [
       { nom: 'Coupe femme', categorie: 'Coiffure', prix: 52, duree: 60 },
-      { nom: 'Coloration', categorie: 'Coiffure', prix: 110, duree: 120, delaiReservation: 2880, delaiAnnulation: 1440 },
+      { nom: 'Coloration', categorie: 'Coiffure', prix: 110, duree: 120 },
       { nom: 'Soin du visage', categorie: 'Soins esthétiques', prix: 75, duree: 60 },
     ],
     horaires: HORAIRE_SALON,
@@ -188,7 +188,7 @@ export default [
     services: [
       { nom: 'Coupe femme', categorie: 'Coiffure', prix: 58, duree: 60 },
       { nom: 'Coupe homme', categorie: 'Coiffure', prix: 30, duree: 30 },
-      { nom: 'Coloration', categorie: 'Coiffure', prix: 105, duree: 120, delaiReservation: 2880, delaiAnnulation: 1440 },
+      { nom: 'Coloration', categorie: 'Coiffure', prix: 105, duree: 120 },
     ],
     horaires: HORAIRE_SALON,
   },
@@ -205,7 +205,7 @@ export default [
     },
     services: [
       { nom: 'Coupe homme', categorie: 'Coiffure', prix: 32, duree: 30 },
-      { nom: 'Taille de barbe', categorie: 'Coiffure', prix: 20, duree: 15, delaiReservation: 60, delaiAnnulation: 60 },
+      { nom: 'Taille de barbe', categorie: 'Coiffure', prix: 20, duree: 15 },
     ],
     horaires: HORAIRE_SALON,
   },
@@ -274,9 +274,9 @@ export default [
       longitude: -71.217660,
     },
     services: [
-      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 84.95, duree: 60, delaiReservation: 1440, delaiAnnulation: 1440 },
+      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 84.95, duree: 60 },
       { nom: 'Permutation des pneus', categorie: 'Pneus', prix: 32.99, duree: 30 },
-      { nom: 'Réparation de crevaison', categorie: 'Pneus', prix: 27.95, duree: 30, delaiReservation: 60, delaiAnnulation: 60 },
+      { nom: 'Réparation de crevaison', categorie: 'Pneus', prix: 27.95, duree: 30 },
     ],
     horaires: HORAIRE_GARAGE_SAMEDI,
   },
@@ -346,7 +346,7 @@ export default [
     services: [
       { nom: 'Coupe femme', categorie: 'Coiffure', prix: 46, duree: 60 },
       { nom: 'Coupe homme', categorie: 'Coiffure', prix: 26, duree: 30 },
-      { nom: 'Coloration', categorie: 'Coiffure', prix: 89, duree: 120, delaiReservation: 2880, delaiAnnulation: 1440 },
+      { nom: 'Coloration', categorie: 'Coiffure', prix: 89, duree: 120 },
     ],
     horaires: HORAIRE_SALON,
   },
@@ -363,7 +363,7 @@ export default [
     },
     services: [
       { nom: 'Changement d’huile', categorie: 'Mécanique', prix: 63.95, duree: 30 },
-      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 77.95, duree: 60, delaiReservation: 1440, delaiAnnulation: 1440 },
+      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 77.95, duree: 60 },
     ],
     horaires: HORAIRE_GARAGE,
   },
@@ -381,7 +381,7 @@ export default [
     services: [
       { nom: 'Coupe femme', categorie: 'Coiffure', prix: 49, duree: 60 },
       { nom: 'Coupe enfant', categorie: 'Coiffure', prix: 18, duree: 30 },
-      { nom: 'Taille de barbe', categorie: 'Coiffure', prix: 16, duree: 15, delaiReservation: 60, delaiAnnulation: 60 },
+      { nom: 'Taille de barbe', categorie: 'Coiffure', prix: 16, duree: 15 },
     ],
     horaires: HORAIRE_SALON,
   },
@@ -432,7 +432,7 @@ export default [
     },
     services: [
       { nom: 'Coupe femme', categorie: 'Coiffure', prix: 45, duree: 60 },
-      { nom: 'Coloration', categorie: 'Coiffure', prix: 85, duree: 120, delaiReservation: 2880, delaiAnnulation: 1440 },
+      { nom: 'Coloration', categorie: 'Coiffure', prix: 85, duree: 120 },
     ],
     horaires: HORAIRE_SALON,
   },
@@ -448,7 +448,7 @@ export default [
       longitude: -72.520849,
     },
     services: [
-      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 72.95, duree: 60, delaiReservation: 1440, delaiAnnulation: 1440 },
+      { nom: 'Pose de pneus d’hiver', categorie: 'Pneus', prix: 72.95, duree: 60 },
       { nom: 'Permutation des pneus', categorie: 'Pneus', prix: 31.99, duree: 30 },
     ],
     horaires: HORAIRE_GARAGE_SAMEDI,
