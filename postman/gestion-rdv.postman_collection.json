@@ -10240,15 +10240,14 @@
           }
         },
         {
-          "name": "200 L’auteur change sa note de 3 à 5 et corrige son commentaire",
+          "name": "404 Un avis envoyé ne se modifie pas",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Note et commentaire modifiés', () => pm.expect([pm.response.json().note, pm.response.json().commentaire]).to.eql([5, 'Finalement très bien.']));"
+                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
                 ]
               }
             }
@@ -10287,7 +10286,7 @@
           }
         },
         {
-          "name": "200 La moyenne est recalculée : 5",
+          "name": "200 La note de 3 est restée : la moyenne est toujours 4",
           "event": [
             {
               "listen": "test",
@@ -10296,8 +10295,8 @@
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
                   "const avis = pm.response.json();",
-                  "pm.test('La moyenne est 5', () => pm.expect(avis.moyenne).to.eql(5));",
-                  "pm.test('2 avis affichés', () => pm.expect([avis.nombre, avis.avis.length]).to.eql([2, 2]));"
+                  "pm.test('La moyenne est 4', () => pm.expect(avis.moyenne).to.eql(4));",
+                  "pm.test('Le commentaire n’a pas changé', () => pm.expect(avis.avis[0].commentaire).to.eql('Correct, sans plus.'));"
                 ]
               }
             }
@@ -10315,312 +10314,6 @@
                 "{{serviceAvisId}}",
                 "avis"
               ]
-            }
-          }
-        },
-        {
-          "name": "403 Un autre client modifie cet avis",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{tokenClientB}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/avis/{{avisId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "avis",
-                "{{avisId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"note\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "403 L’administrateur ne réécrit pas un avis",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Le code HTTP est 403', () => pm.response.to.have.status(403));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{tokenAdmin}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/avis/{{avisId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "avis",
-                "{{avisId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"note\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "422 Modifier avec une note de 0",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
-                  "pm.test('Erreur sur la note', () => pm.expect(pm.response.json().erreurs.note).to.eql('La note est un nombre entier de 1 à 5.'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{tokenClient}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/avis/{{avisId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "avis",
-                "{{avisId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"note\": 0\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "422 Modifier avec une note de 6",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Le code HTTP est 422', () => pm.response.to.have.status(422));",
-                  "pm.test('Erreur sur la note', () => pm.expect(pm.response.json().erreurs.note).to.eql('La note est un nombre entier de 1 à 5.'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{tokenClient}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/avis/{{avisId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "avis",
-                "{{avisId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"note\": 6\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "200 L’avis est resté inchangé",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "const avis = pm.response.json();",
-                  "pm.test('La moyenne est 5', () => pm.expect(avis.moyenne).to.eql(5));",
-                  "pm.test('2 avis affichés', () => pm.expect([avis.nombre, avis.avis.length]).to.eql([2, 2]));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/services/{{serviceAvisId}}/avis",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "services",
-                "{{serviceAvisId}}",
-                "avis"
-              ]
-            }
-          }
-        },
-        {
-          "name": "404 Modifier un avis inconnu",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Le code HTTP est 404', () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{tokenClient}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/avis/999999",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "avis",
-                "999999"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"note\": 4\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "401 Modifier un avis sans jeton",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Le code HTTP est 401', () => pm.response.to.have.status(401));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/avis/{{avisId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "avis",
-                "{{avisId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"note\": 4\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           }
         },
@@ -10634,83 +10327,6 @@
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
                   "pm.test('Ni moyenne ni avis', () => pm.expect(pm.response.json()).to.eql({ moyenne: null, nombre: 0, avis: [] }));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/services/{{serviceMasqueId}}/avis",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "services",
-                "{{serviceMasqueId}}",
-                "avis"
-              ]
-            }
-          }
-        },
-        {
-          "name": "200 L’auteur modifie son avis désactivé",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Il reste désactivé', () => pm.expect(pm.response.json().actif).to.be.false);"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{tokenClient}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/avis/{{avisMasqueId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "avis",
-                "{{avisMasqueId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"note\": 2,\n  \"commentaire\": \"Service décevant.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "200 Il reste masqué après sa modification",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Toujours aucun avis affiché', () => pm.expect(pm.response.json().nombre).to.eql(0));"
                 ]
               }
             }
@@ -10822,7 +10438,7 @@
                   "pm.test('Revenus estimés : 69,95 $ + 69,95 $', () => pm.expect(indicateurs.revenusEstimes).to.eql(139.9));",
                   "pm.test('Aucune annulation : taux de 0', () => pm.expect(indicateurs.tauxAnnulation).to.eql(0));",
                   "const huile = indicateurs.notes.find((service) => service.nom === 'Changement d’huile');",
-                  "pm.test('Note moyenne par service : 5 sur 2 avis pour le changement d’huile', () => pm.expect([indicateurs.notes.length, huile.moyenne, huile.nombre]).to.eql([3, 5, 2]));"
+                  "pm.test('Note moyenne par service : 4 sur 2 avis pour le changement d’huile', () => pm.expect([indicateurs.notes.length, huile.moyenne, huile.nombre]).to.eql([3, 4, 2]));"
                 ]
               }
             }
@@ -11948,7 +11564,7 @@
                 "exec": [
                   "pm.test('Le code HTTP est 200', () => pm.response.to.have.status(200));",
                   "const alice = pm.response.json().find((unAvis) => unAvis.id === Number(pm.collectionVariables.get('avisId')));",
-                  "pm.test('Note et commentaire d’origine conservés', () => pm.expect([alice.actif, alice.note, alice.commentaire]).to.eql([false, 5, 'Finalement très bien.']));"
+                  "pm.test('Note et commentaire d’origine conservés', () => pm.expect([alice.actif, alice.note, alice.commentaire]).to.eql([false, 3, 'Correct, sans plus.']));"
                 ]
               }
             }
