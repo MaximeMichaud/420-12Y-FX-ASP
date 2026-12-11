@@ -154,7 +154,8 @@ async function annuler() {
       @confirmer="annuler"
     >
       <p>{{ cible.client.prenom }} {{ cible.client.nom }} : {{ decrire(cible) }}.</p>
-      <p class="mb-0">Le créneau redevient libre. Un rendez-vous annulé ne peut pas être rétabli.</p>
+      <p v-if="cible.statut === 'termine'" class="mb-0">Le client n’est pas venu ? Une fois annulé, ce rendez-vous ne compte plus dans vos revenus estimés.</p>
+      <p v-else class="mb-0">Le créneau redevient libre. Un rendez-vous annulé ne peut pas être rétabli.</p>
     </ModaleConfirmation>
   </main>
 </template>

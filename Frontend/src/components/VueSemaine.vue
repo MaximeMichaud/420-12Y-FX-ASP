@@ -25,8 +25,8 @@ function heuresOuverture(plages) {
   return `Ouvert ${plages.map((plage) => `de ${formaterHeure(plage.heureDebut)} à ${formaterHeure(plage.heureFin)}`).join(' et ')}`
 }
 
-// L’entreprise annule seulement un rendez-vous confirmé qui n’a pas commencé ; l’API le revérifie.
-const annulable = (rdv) => rdv.statut === 'confirme' && new Date(rdv.debut) > new Date()
+// L’entreprise peut toujours annuler, même un rendez-vous terminé où le client n’est pas venu ; l’API le revérifie.
+const annulable = (rdv) => rdv.statut !== 'annule'
 </script>
 
 <template>

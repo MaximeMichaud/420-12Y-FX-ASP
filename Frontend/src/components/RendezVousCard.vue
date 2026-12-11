@@ -39,10 +39,10 @@ const auth = useAuthStore()
           Donner mon avis
         </button>
       </div>
-      <!-- Seul un rendez-vous confirmé s’annule : le bouton n’apparaît pas s’il est annulé ou terminé. -->
-      <div v-if="rendezVous.statut === 'confirme'" class="mt-auto">
+      <!-- Le client annule seulement un rendez-vous confirmé. L’entreprise annule aussi un rendez-vous terminé : le client n’est pas venu. -->
+      <div v-if="rendezVous.statut === 'confirme' || (auth.role === 'entreprise' && rendezVous.statut === 'termine')" class="mt-auto">
         <button type="button" class="btn btn-sm btn-outline-danger" :aria-label="`Annuler ${rendezVous.service.nom}`" @click="emit('annuler', rendezVous)">
-          Annuler
+          {{ rendezVous.statut === 'termine' ? 'Annuler (client absent)' : 'Annuler' }}
         </button>
       </div>
     </div>

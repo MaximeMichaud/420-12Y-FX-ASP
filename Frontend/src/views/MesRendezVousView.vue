@@ -68,7 +68,7 @@ function demanderAnnulation(choisi) {
   modale.value.ouvrir()
 }
 
-// L’API refuse si le délai d’annulation du service est dépassé pour le client (422) ou si le rendez-vous est déjà commencé, annulé ou terminé (409).
+// L’API refuse au client un délai d’annulation dépassé (422) et un rendez-vous commencé ou terminé (409). L’entreprise peut toujours annuler.
 async function annuler() {
   annulationEnCours.value = true
   try {
@@ -127,7 +127,8 @@ onMounted(charger)
         {{ estClient ? `chez ${cible.service.entreprise.nom}` : `avec ${cible.client.prenom} ${cible.client.nom}` }},
         {{ formaterJour(cible.debut) }} à {{ heureDe(cible.debut) }}.
       </p>
-      <p class="mb-0">Le créneau redevient libre.{{ estClient ? ' Pour changer d’heure, annulez puis réservez à nouveau.' : '' }}</p>
+      <p v-if="cible.statut === 'termine'" class="mb-0">Le client n’est pas venu ? Une fois annulé, ce rendez-vous ne compte plus dans vos revenus estimés.</p>
+      <p v-else class="mb-0">Le créneau redevient libre.{{ estClient ? ' Pour changer d’heure, annulez puis réservez à nouveau.' : '' }}</p>
       <div v-if="erreurAnnulation" class="alert alert-danger mt-3 mb-0" role="alert">{{ erreurAnnulation }}</div>
     </ModaleConfirmation>
   </main>
