@@ -28,13 +28,19 @@ const router = createRouter({
     {
       path: '/entreprises',
       name: 'entreprises',
+      /*
       component: () => import('@/views/EntreprisesListView.vue'),
+      */
+      component: () => import('@/components/FavorisFilter.vue'),
       meta: { titre: 'Entreprises' },
     },
     {
       path: '/entreprises/:id(\\d+)',
       name: 'fiche-entreprise',
+      /*
       component: () => import('@/views/EntrepriseView.vue'),
+      */
+      component: () => import('@/components/FavorisCard.vue'),
       props: true,
       meta: { titre: 'Fiche de l’entreprise' },
     },
@@ -135,6 +141,12 @@ const router = createRouter({
       component: () => import('@/views/ChangerMotDePasseView.vue'),
       meta: { requiresAuth: true, titre: 'Changer mon mot de passe' },
     },
+    //{
+    //  path: '/favoris',
+    //  name: 'favoris',
+    //  component: () => import('@/views/.vue'),
+    //  meta: { requiresAuth: true, titre: 'Mes favoris' },
+    //},
     {
       path: '/:cheminInconnu(.*)*',
       name: 'introuvable',

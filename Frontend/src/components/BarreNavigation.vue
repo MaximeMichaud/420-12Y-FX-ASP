@@ -10,6 +10,7 @@ const LIENS_PAR_ROLE = {
     { nom: 'client-accueil', libelle: 'Mon espace' },
     { nom: 'mes-rendez-vous', libelle: 'Mes rendez-vous' },
     { nom: 'entreprises', libelle: 'Entreprises' },
+   // { nom: 'favoris', libelle: 'Mes favoris' }, // Pas de page pour les favoris
   ],
   entreprise: [
     { nom: 'entreprise-accueil', libelle: 'Mon entreprise' },

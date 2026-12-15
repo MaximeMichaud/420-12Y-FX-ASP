@@ -5,6 +5,8 @@ import { Categorie, Disponibilite, Entreprise, Service, User } from '../models/i
 import { notesParService } from '../utils/avis.js'
 import { clientConnecte } from '../utils/comptes.js'
 import { obtenirZoneCarree } from '../utils/distance.js'
+import { favorisDuClient } from '../utils/favoris.js'
+import favorisRoutes from './favoris.js'
 import HttpError from '../utils/HttpError.js'
 import { estVide, lireIdentifiant, rejeterInvalides } from '../utils/validation.js'
 
@@ -12,6 +14,8 @@ const router = Router()
 const RAYON_PAR_DEFAUT_KM = 25
 const PAR_PAGE_PAR_DEFAUT = 6
 const PAR_PAGE_MAXIMUM = 50
+
+router.use('/favoris', favorisRoutes)
 
 // La liste reste publique : le jeton, s’il est envoyé, sert seulement à trouver l’adresse du client.
 // Un jeton invalide ou expiré est ignoré : la personne voit la liste comme un visiteur.
@@ -27,9 +31,14 @@ const estCoordonnee = (valeur, maximum) => /^-?\d{1,3}(\.\d+)?$/.test(valeur) &&
 // rayon en km (rayonKm) autour de l’adresse du client connecté ou de la position du visiteur (lat, lng), page et parPage.
 router.get('/', lireSession, async (req, res) => {
   const { q, categorieId, tri, rayonKm, lat, lng, page, parPage } = req.query
+  const favoris = req.query.favoris
   rejeterInvalides({
     q: q === undefined || typeof q === 'string' ? null : 'Format invalide.',
     categorieId: estVide(categorieId) || /^\d{1,10}$/.test(categorieId) ? null : 'Catégorie invalide.',
+    favoris: estVide(favoris) || ['0', '1'].includes(favoris) ? null : 'Filtre de favoris invalide.',
+    /*
+    favorisId: estVide(favorisId) || /^\d{1,10}$/.test(categorieId) ? null : 'Catégorie invalide.',
+    */
     tri: estVide(tri) || ['prix_asc', 'prix_desc'].includes(tri) ? null : 'Tri attendu : prix_asc ou prix_desc.',
     rayonKm: estVide(rayonKm) || (/^\d{1,4}$/.test(rayonKm) && Number(rayonKm) > 0) ? null : 'Rayon invalide.',
     lat: estVide(lat) || estCoordonnee(lat, 90) ? null : 'Latitude invalide.',
@@ -75,11 +84,21 @@ router.get('/', lireSession, async (req, res) => {
     },
     attributes: attributs,
     include: { model: Categorie, as: 'categorie', attributes: attributsCategorie, where: { actif: true } },
+    /*
+    include: { model: Favoris, as: 'favoris', attributes: attributsFavoris, where: { actif: true } }, 
+    */
   })
 
   // Une entreprise reste dans la liste si un de ses services est gardé ; sans filtre de catégorie, son nom suffit, même sans service.
   where[Op.or] = [{ '$services.id$': { [Op.ne]: null } }, ...(estVide(categorieId) ? [nomContient('Entreprise.nom')] : [])]
   const filtre = { where, include: [COMPTE_ACTIF, services([], [])] }
+
+  if (favoris === '1') {
+    if (!req.utilisateur) throw new HttpError(401, 'Authentification requise.')
+    if (!client) throw new HttpError(403, 'Accès réservé aux clients.')
+    where[Op.or] = [{ '$services.id$': { [Op.ne]: null } }]
+    filtre.include.push(favorisDuClient(client.id))
+  }
 
   // 1. Combien d’entreprises correspondent en tout. distinct : chacune est comptée une fois, même avec plusieurs services gardés.
   const total = await Entreprise.count({ ...filtre, distinct: true })
@@ -135,6 +154,7 @@ router.get('/:id', async (req, res) => {
       order: [['categorie', 'nom', 'ASC'], ['nom', 'ASC']],
     }),
   ])
+  
 
   // Chaque service a sa propre note, jamais l’entreprise. Sans avis actif, la note est null.
   const notes = await notesParService(services.map((service) => service.id))
@@ -149,5 +169,6 @@ router.get('/:id', async (req, res) => {
     })),
   })
 })
+
 
 export default router

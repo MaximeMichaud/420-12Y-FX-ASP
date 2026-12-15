@@ -285,13 +285,40 @@ Chaque entreprise offre deux ou trois services et a des heures d’ouverture cha
 Il y a 30 entreprises pour présenter la recherche et le rayon avec une liste réaliste. Vingt sont à moins de 25 km de Québec. Les dix autres sont de plus en plus loin : Saint-Georges, Victoriaville, Trois-Rivières, Drummondville, Sherbrooke, Rivière-du-Loup, Montréal, Longueuil et Laval.
 
 Treize rendez-vous des deux clients, dans les trois premières entreprises, couvrent les trois statuts : confirmé, annulé et terminé. Quatre rendez-vous terminés ont un avis, dont un que l’administrateur a désactivé. Les dates sont calculées à partir du jour où `npm run seed` est lancé : les rendez-vous terminés sont passés, et les rendez-vous confirmés sont à venir. Dans l’exportation `bd/gestion-rdv.sql`, ces dates sont fixes (du 20 novembre au 22 décembre 2026) : une fois leur fin passée, les rendez-vous confirmés deviennent terminés à la première lecture des rendez-vous. Pour des dates à jour, créer une base vide et lancer `npm run seed`.
-
-## Exportation de la base
-
-Pour mettre à jour l’exportation après une modification des données :
-
-```sh
-mariadb-dump -u gestion_rdv -p --skip-dump-date --single-transaction gestion_rdv | sed -E -e '/enable the sandbox mode/d' -e 's/CONSTRAINT `[0-9]+` //' > bd/gestion-rdv.sql
-```
-
 `sed` garde l’exportation importable par les versions plus anciennes de MariaDB : il retire la première ligne « sandbox mode », que leur client ne comprend pas, et les noms `1`, `2`, etc. que MariaDB 12 donne aux clés étrangères de chaque table, car ces versions refusent deux contraintes du même nom dans une base.
+
+## Ajout final :
+
+Objectif : Un client peut avoir des entreprises favorites
+
+En clair : 
+
+1 : AJouter une entreprise à ses favoris
+En tant que client, je veux ajouter une entreprise à mes favoris afin de la retrouver facilement ultérieurement
+
+Donc : à partir de la page de l'entreprise, un client peut ajouter celle-ci en favoris.
+Un indicateur visuel est mis à jour immédiatement ap'rès l'ajout, sans rechargement de la page.
+Une même entreprise ne peut pas être ajoutée plus qu'une fois aux favoris d'un même client.
+Seule les entreprises actives peuvent être ajoutées aux favoris
+
+2 : Retirer une entreprise de ses favoris
+
+En tant que client, je veux retirer une entreprise de mes favoris afin de maintenir ma liste d'entreprises à jour
+
+Le client peut retirer une entreprise de ses favoris à partir de la page de cette entreprise. (Le même emplacement que pour l'ajout)
+
+Aussi : Peut retirer l'entreprise de ses favoris à partir de la liste de ses favoris.
+
+3 : Filtrer par ses entreprises favorites
+
+En tant que client, je veux filtrer les résultats de recherche de services afin d'accéder rapidement aux entreprises qui m'intéressent.
+
+Donc, un filtre permettant d'afficher uniquement les services offerts par les entreprises favorites est offert dans l'interface recherche.
+
+Le filtre est uniquement accessible aux clients authentifiées.
+
+Lorsque filtre activé/désactivé , si activé uniquement les services offerts par les entreprises favorites du client authentifié sont affichés.
+
+Le filtre doit rester fonctionnel avec tout le reste.
+
+Les services désactivées / entreprises désactivées ne doivent pas être prise en compte / être afficher.

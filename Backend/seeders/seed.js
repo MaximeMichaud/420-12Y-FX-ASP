@@ -184,6 +184,14 @@ for (const { client, entreprise, services, horaires, ...compte } of comptes) {
   }
 }
 
+/*
+const favoris = {}
+for (const nom of FAVORIS) {
+  const [favoris] = await Favoris.findOrCreate({ where: { nom } })
+  favoris[nom] = favoris.id
+}
+*/
+
 // Les dates dépendent du jour du lancement : les rendez-vous sont créés seulement si la table est vide,
 // sinon chaque relance en ajouterait de nouveaux.
 if ((await RendezVous.count()) === 0) {

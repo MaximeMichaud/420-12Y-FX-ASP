@@ -9,6 +9,7 @@ import Indisponibilite from './Indisponibilite.js'
 import RendezVous from './RendezVous.js'
 import Notification from './Notification.js'
 import Avis from './Avis.js'
+import Favoris from './Favoris.js'
 
 // Un compte a au plus une fiche : client ou entreprise selon son rôle. L’admin n’en a pas.
 User.hasOne(Client, {
@@ -31,6 +32,16 @@ Service.belongsTo(Entreprise, { as: 'entreprise', foreignKey: 'entrepriseId' })
 
 Categorie.hasMany(Service, { as: 'services', foreignKey: { name: 'categorieId', allowNull: false }, onDelete: 'RESTRICT' })
 Service.belongsTo(Categorie, { as: 'categorie', foreignKey: 'categorieId' })
+
+/*
+Favoris.hasMany(Service, { as: 'services', foreignKey: { name: 'favorisId', allowNull: false }, onDelete: 'RESTRICT' })
+Service.belongsTo(Favoris, { as: 'favoris', foreignKey: 'favorisId' })
+*/
+
+Client.hasMany(Favoris, { as: 'favoris', foreignKey: 'clientId', onDelete: 'CASCADE' })
+Favoris.belongsTo(Client, { as: 'client', foreignKey: 'clientId' })
+Entreprise.hasMany(Favoris, { as: 'favoris', foreignKey: 'entrepriseId', onDelete: 'CASCADE' })
+Favoris.belongsTo(Entreprise, { as: 'entreprise', foreignKey: 'entrepriseId' })
 
 // Un seul horaire par entreprise : ses plages d’ouverture de la semaine.
 Entreprise.hasMany(Disponibilite, { as: 'disponibilites', foreignKey: { name: 'entrepriseId', allowNull: false }, onDelete: 'RESTRICT' })
@@ -58,4 +69,4 @@ Notification.belongsTo(RendezVous, { as: 'rendezVous', foreignKey: 'rendezVousId
 RendezVous.hasOne(Avis, { as: 'avis', foreignKey: { name: 'rendezVousId', allowNull: false, unique: true }, onDelete: 'RESTRICT' })
 Avis.belongsTo(RendezVous, { as: 'rendezVous', foreignKey: 'rendezVousId' })
 
-export { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, Indisponibilite, RendezVous, Notification, Avis }
+export { sequelize, User, Client, Entreprise, Categorie, Service, Disponibilite, Indisponibilite, RendezVous, Notification, Avis, Favoris }
